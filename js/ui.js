@@ -262,6 +262,7 @@ function loop(ts){
   if(S&&S.ch){const k=1-Math.exp(-dt*1.3);for(const q of ['w','s','c','d'])V[q]+=(RT[q]-V[q])*k}
   const t=ts/1000;
   if(!$('#title').hidden&&$('#gate').hidden){Title.fit();Title.draw(t)}
+  if(!$('#title').hidden||!$('#gate').hidden)Logo.draw(t);
   if(S&&S.ch&&!$('#os').hidden){
     if(!$('#night').hidden&&nightCtx)drawDeskFrame(nightCtx,t,V,CH.look);
     else if(curApp==='life')roomR.draw(lifeCtx,t,V,CH.look);

@@ -115,3 +115,25 @@ const Title={
   }
 };
 addEventListener('resize',()=>{Title.w=0});
+
+/* ===== The logo: the HEARTH heart perched on top of the RETENTION wordmark, a hand gripping each side.
+   Drawn on tiny 44x40 canvases (class .logoHeart on the gate and the title) and redrawn every frame so it bobs and blinks. ===== */
+const Logo={
+  draw(t){
+    document.querySelectorAll('canvas.logoHeart').forEach(cv=>{
+      if(!cv.offsetParent)return;                       // hidden screens cost nothing
+      const x=cv.getContext('2d');x.clearRect(0,0,44,40);x.imageSmoothingEnabled=false;
+      const bob=(Math.sin(t*2.2)>.35)?1:0;
+      const h=tmp(32,32,'logoH');drawHearthy(h.x,t,0);
+      x.drawImage(h.c,6,bob);
+      // arms: a 2px pink line from the heart's sides down to a hand on the wordmark (mirrored for the right)
+      const arm=[[10,19],[9,21],[8,23],[7,25],[6,27],[5,29]];
+      for(const side of [0,1]){
+        const X=px=>side?42-px:px;
+        arm.forEach(([ax,ay],i)=>{ay+=i<2?bob:0;PR(x,OUT,X(ax)-1,ay-1,4,4)});
+        arm.forEach(([ax,ay],i)=>{ay+=i<2?bob:0;PR(x,'#ff7fae',X(ax),ay,2,2)});
+        const hx=side?37:3;PR(x,OUT,hx-1,30,6,6);PR(x,'#ffb0cf',hx,31,4,4);PR(x,'#ffd8e8',hx,31,4,1);   // the hand, flat on the letters
+      }
+    });
+  }
+};

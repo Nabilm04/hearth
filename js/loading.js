@@ -66,9 +66,15 @@ function showLoading(ch){
       Music.progress(Math.min(1,t/(N*DUR)));
       for(let r=0;r<N;r++)L[r]=idx>=N?.8+.2*Math.sin(t*3):r<idx?.7:r===idx?ease(Math.min(1,w*1.5)):0;
       if(idx>=N&&!ready){ready=true;if(FAST)setTimeout(finish,400);else go.hidden=false}
-      const bw=Math.min(W*.84,H*.7*1.75),bh=bw/1.75,ox=(W-bw)/2,oy=(H-bh)/2-H*.03;
+      const bw=Math.min(W*.84,H*.7*1.75),bh=bw/1.75,cx=W/2,cy=H/2-H*.03;
+      // the brain turns in the plane like a flat disc (one revolution every 16s): a rigid rotation about its centre,
+      // scaled so the longest reach of the brain always stays on screen
+      const ang=t*(Math.PI*2/16),ca=Math.cos(ang),sa=Math.sin(ang),reach=Math.hypot(bw/2,bh/2),fit=Math.min(1,Math.min(W,H)*.46/reach);
       x.fillStyle='#000';x.fillRect(0,0,W,H);
-      for(let i=0;i<nodes.length;i++){const n=nodes[i];P[i][0]=ox+(n.x+Math.sin(t*.6+n.y*6)*.003)*bw;P[i][1]=oy+(n.y+Math.cos(t*.5+n.x*6)*.003)*bh}
+      for(let i=0;i<nodes.length;i++){
+        const n=nodes[i],dx=(n.x-.5+Math.sin(t*.6+n.y*6)*.003)*bw,dy=(n.y-.5+Math.cos(t*.5+n.x*6)*.003)*bh;
+        P[i][0]=cx+(dx*ca-dy*sa)*fit;P[i][1]=cy+(dx*sa+dy*ca)*fit;
+      }
       // edge buckets are only rebuilt when a lit level crosses a bucket step
       const key=idx>=N?1000+Math.floor(L[0]*(BUCKETS-1)):idx*100+Math.floor(L[idx]*(BUCKETS-1));
       if(key!==bKey){
@@ -89,7 +95,7 @@ function showLoading(ch){
       for(let i=0;i<nodes.length;i++){
         const n=nodes[i],l=L[n.r],tw=.7+.3*Math.sin(t*2+n.ph);
         const pul=(idx===n.r&&idx<N)?1+.35*Math.sin(t*8+n.ph):1;
-        const sz=(l>.05?n.sz*(2.6+l*3):n.sz*2.6)*pul*3;
+        const sz=(l>.05?n.sz*(2.6+l*3):n.sz*2.6)*pul*3*Math.max(.7,fit);
         x.globalAlpha=l>.05?Math.min(1,.55+l*.45):(n.hot?.5*tw:.6*tw);
         x.drawImage(l>.05?SPR.lit:n.hot?SPR.hot:SPR.dim,P[i][0]-sz/2,P[i][1]-sz/2,sz,sz);
       }
