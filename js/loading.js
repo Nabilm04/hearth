@@ -51,7 +51,7 @@ function showLoading(ch){
     $('#loadSkip').onclick=finish;go.onclick=finish;
     const ease=u=>u*u*(3-2*u);
     /* everything the frame loop needs is allocated once, here */
-    const nodes=NET.nodes,E=NET.E,P=nodes.map(()=>[0,0]);
+    const nodes=NET.nodes,E=NET.E,P=nodes.map(()=>[0,0,1]);
     const BUCKETS=6,L=new Float32Array(N);
     const eA=new Int32Array(E.length),eB=new Int32Array(E.length),eRA=new Int8Array(E.length),eRB=new Int8Array(E.length);
     E.forEach(([i,j],k)=>{eA[k]=i;eB[k]=j;eRA[k]=nodes[i].r;eRB[k]=nodes[j].r});
@@ -67,13 +67,14 @@ function showLoading(ch){
       for(let r=0;r<N;r++)L[r]=idx>=N?.8+.2*Math.sin(t*3):r<idx?.7:r===idx?ease(Math.min(1,w*1.5)):0;
       if(idx>=N&&!ready){ready=true;if(FAST)setTimeout(finish,400);else go.hidden=false}
       const bw=Math.min(W*.84,H*.7*1.75),bh=bw/1.75,cx=W/2,cy=H/2-H*.03;
-      // the brain turns in the plane like a flat disc (one revolution every 16s): a rigid rotation about its centre,
-      // scaled so the longest reach of the brain always stays on screen
-      const ang=t*(Math.PI*2/16),ca=Math.cos(ang),sa=Math.sin(ang),reach=Math.hypot(bw/2,bh/2),fit=Math.min(1,Math.min(W,H)*.46/reach);
+      // the brain turns like a turntable: upright, rotating about its vertical axis (one turn every 10s), with a little
+      // perspective so the near side swells and the far side recedes as it passes edge-on
+      const ang=t*(Math.PI*2/10),ca=Math.cos(ang),sa=Math.sin(ang),D=bw*2.2,fit=1;
       x.fillStyle='#000';x.fillRect(0,0,W,H);
       for(let i=0;i<nodes.length;i++){
         const n=nodes[i],dx=(n.x-.5+Math.sin(t*.6+n.y*6)*.003)*bw,dy=(n.y-.5+Math.cos(t*.5+n.x*6)*.003)*bh;
-        P[i][0]=cx+(dx*ca-dy*sa)*fit;P[i][1]=cy+(dx*sa+dy*ca)*fit;
+        const z=dx*sa,pr=D/(D-z);                     // depth along the view axis -> perspective scale
+        P[i][0]=cx+dx*ca*pr;P[i][1]=cy+dy*pr;P[i][2]=pr;
       }
       // edge buckets are only rebuilt when a lit level crosses a bucket step
       const key=idx>=N?1000+Math.floor(L[0]*(BUCKETS-1)):idx*100+Math.floor(L[idx]*(BUCKETS-1));
@@ -95,7 +96,7 @@ function showLoading(ch){
       for(let i=0;i<nodes.length;i++){
         const n=nodes[i],l=L[n.r],tw=.7+.3*Math.sin(t*2+n.ph);
         const pul=(idx===n.r&&idx<N)?1+.35*Math.sin(t*8+n.ph):1;
-        const sz=(l>.05?n.sz*(2.6+l*3):n.sz*2.6)*pul*3*Math.max(.7,fit);
+        const sz=(l>.05?n.sz*(2.6+l*3):n.sz*2.6)*pul*3*P[i][2]*(.5+.5*Math.abs(ca));   // glows shrink as the brain narrows edge-on, so they don't pile into a blob
         x.globalAlpha=l>.05?Math.min(1,.55+l*.45):(n.hot?.5*tw:.6*tw);
         x.drawImage(l>.05?SPR.lit:n.hot?SPR.hot:SPR.dim,P[i][0]-sz/2,P[i][1]-sz/2,sz,sz);
       }
