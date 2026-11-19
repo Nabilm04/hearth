@@ -868,3 +868,7 @@ img.av{background:var(--pk-100);padding:4px}
 .tl .logoHeart{width:110px;height:100px;margin-bottom:-33px}
 .tl h1,.gt{position:relative}
 @media (max-width:760px){.logoHeart{width:99px;height:90px;margin-bottom:-30px}.tl .logoHeart{width:88px;height:80px;margin-bottom:-26px}}
+
+/* loading screen: the activation is pink, so the label and bar are too */
+#loadLab{color:var(--pk-100);text-shadow:0 0 10px var(--pk-400)}
+.lbar{border-color:var(--pk-400)}.lbar i{background:var(--pk-400)}
