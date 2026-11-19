@@ -56,46 +56,72 @@ function shotWindow(x,c,stage){
     x.save();x.globalAlpha=iease((p-.5)/.12);x.imageSmoothingEnabled=false;x.drawImage(stage.c,0,0,640,360);x.restore();
   }
 }
+/* shot 3: the HEARTH app page, in the brand pinks */
 function shotPhone(x,c){
   const p=c.p,skin=c.ch.look.skin;
   IR(x,'#06050f',0,0,160,100);
-  IR(x,'#2a2560',52,3,56,94);IR(x,'#0c0a20',54,5,52,90);IR(x,'#000',72,5,16,2);
-  IR(x,'#7a6bff',58,14,16,16);
-  [['.XX.XX.'],['XXXXXXX'],['XXXXXXX'],['.XXXXX.'],['..XXX..'],['...X...']].forEach((r,i)=>{[...r[0]].forEach((ch,j)=>{if(ch==='X')IR(x,'#ff7ab6',62+j,18+i+1,1,1)})});
-  pxText(x,'HEARTH',78,17,'#e9e6ff');
-  pxText(x,'ALWAYS THERE',57,36,'#a99cff');
-  pxText(x,'FREE 7-DAY',58,45,'#8d84c8');pxText(x,'TRIAL',58,52,'#8d84c8');
-  for(let i=0;i<5;i++){const sx=60+i*8,sy=60;IR(x,'#ffd36a',sx+2,sy,1,5);IR(x,'#ffd36a',sx,sy+2,5,1);IR(x,'#ffd36a',sx+1,sy+1,3,3)}
+  IR(x,PK[700],52,3,56,94);IR(x,PK[50],54,5,52,90);IR(x,'#12000a',72,5,16,2);
+  IR(x,PK[400],54,8,52,3);                                              // status band
+  // app icon: a cream tile with the mascot
+  IR(x,PK[300],58,15,20,20);IR(x,PK[100],59,16,18,18);miniHearthy(x,62,20,2,(c.t%4)<.14);
+  pxText(x,'HEARTH',82,18,PK.ink);pxText(x,'FRIEND',82,26,PK[700]);
+  pxText(x,'ALWAYS THERE',58,40,PK[500]);
+  for(let i=0;i<5;i++){const sx=58+i*8,sy=50;IR(x,PK[400],sx+2,sy,1,5);IR(x,PK[400],sx,sy+2,5,1);IR(x,PK[400],sx+1,sy+1,3,3)}
+  pxText(x,'4.9 STARS',58,57,PK.ink);pxText(x,'2M DOWNLOADS',58,64,PK[700]);
   const pressed=p>.42&&p<.5;
   if(p<.5){
-    IR(x,pressed?'#c0457f':'#ff7ab6',62,72,36,12);
-    pxText(x,'INSTALL',66+(pressed?1:0),76+(pressed?1:0),'#12000a');
+    IR(x,pressed?PK[700]:PK[500],62,72,36,12);IR(x,pressed?PK[700]:PK[700],62,83,36,1);
+    pxText(x,'INSTALL',67+(pressed?1:0),76+(pressed?1:0),'#fff');
   }else{
-    IR(x,'#14112e',62,74,36,8);IR(x,'#7a6bff',63,75,Math.round(34*clamp((p-.5)/.4,0,1)),6);
+    IR(x,PK[200],62,74,36,8);IR(x,PK[400],63,75,Math.round(34*clamp((p-.5)/.4,0,1)),6);
   }
   // thumb
   const tp=iease((p-.2)/.25);
   if(p>.2&&p<.62){const tx=100-14*tp,ty=100-24*tp-(p>.5?(p-.5)*40:0);IR(x,skin,tx,ty,9,16);IR(x,skin,tx+2,ty-4,5,5)}
-  // notification banner
-  if(p>.9){const by=-14+22*iease((p-.9)/.07);IR(x,'#e9e6ff',56,by,48,14);IR(x,'#7a6bff',58,by+2,6,6);pxText(x,'HEARTH',67,by+2,'#12102a');pxText(x,'HI!',67,by+8,'#5a4aa0')}
+  // the notification arrives over a dimmed page, below the status bar, so nothing overlaps the app's own text
+  if(p>.88){
+    const e=iease((p-.88)/.08);
+    x.fillStyle='rgba(58,24,48,'+(.55*e).toFixed(2)+')';x.fillRect(54,11,52,84);
+    const by=Math.round(4+18*e);
+    IR(x,PK[300],56,by-1,48,19);IR(x,PK[100],57,by,46,17);
+    IR(x,PK[200],59,by+2,9,9);miniHearthy(x,60,by+4,1);
+    pxText(x,'HEARTH',72,by+3,PK.ink);pxText(x,'HI',72,by+10,PK[700]);
+  }
 }
+/* shot 4: three screens showing the HEARTH Insights dashboard in miniature. The grey survey monitor is ignored on purpose. */
 function shotOffice(x,c){
   const p=c.p,e=iease(p),tick=c.tick;
-  IR(x,'#07061a',0,0,160,100);IR(x,'#0d0b26',0,78,160,22);
-  const panel=(px,w)=>{IR(x,'#2a2560',px-1,9,w+2,50);IR(x,'#0b0a22',px,10,w,48)};
-  panel(6,46);panel(57,46);panel(108,46);
-  // A: engagement climbing
-  pxText(x,'ENGAGEMENT',9,13,'#7dffb0');
-  pxText(x,String(Math.round(35+63*e))+'%',9,22,'#e9e6ff',2);
-  x.fillStyle='#7dffb0';
-  for(let i=0;i<=20;i++){const f=i/20;if(f>e)break;const py=54-(f*f*14+f*10+Math.sin(i*1.7)*1.2);IR(x,'#7dffb0',9+i*2,Math.round(py),2,2)}
-  // B: retention bars
-  pxText(x,'RETENTION',60,13,'#7dffb0');
-  for(let i=0;i<7;i++){const h=Math.round((8+i*4.5)*iease(p*1.5-i*.07));IR(x,i===6?'#ff7ab6':'#7dffb0',60+i*6,54-h,4,h)}
-  // C: the target
-  pxText(x,'TARGET 85',111,13,'#ff7ab6');
-  pxText(x,'85',117,26,tick%2?'#ff7ab6':'#ffd36a',3);
-  if(p>.55)pxText(x,'REACHED',113,48,'#7dffb0');
+  IR(x,'#0b0716',0,0,160,100);IR(x,'#120c20',0,78,160,22);
+  const panel=(px,w,title)=>{IR(x,PK[300],px-1,9,w+2,50);IR(x,PK[50],px,10,w,48);IR(x,PK[400],px,10,w,8);IR(x,PK[500],px,17,w,1);pxText(x,title,px+3,12,'#fff')};
+  // A: engagement gauge filling to the target
+  panel(6,46,'ENGAGEMENT');
+  {
+    const cx=29,cy=45,r1=9,r2=16,f=clamp(.35+.5*e,0,1)*(1/.85)*.85;
+    for(let j=cy-r2;j<=cy;j++)for(let i=cx-r2;i<=cx+r2;i++){
+      const d=Math.hypot(i+.5-cx,j+.5-cy);if(d<r1||d>r2)continue;
+      const fr=1-Math.atan2(-(j+.5-cy),i+.5-cx)/Math.PI;
+      IR(x,fr<=clamp(.35+.5*e,0,1)?PK[d>r2-1.5?500:400]:PK[200],i,j,1,1);
+    }
+    pxText(x,String(Math.round(35+50*e))+'%',18,47,PK.ink,2);
+  }
+  // B: leaderboard; HEARTH-07 climbs to number one
+  panel(57,46,'LEADERS');
+  {
+    const you=35+50*e,rows=[['03',66],['12',58],['19',54],['07',you]].sort((a,b)=>b[1]-a[1]);
+    rows.forEach((r,i)=>{
+      const ry=22+i*9,me=r[0]==='07';
+      if(me)IR(x,PK[400],58,ry-1,44,8);
+      pxText(x,String(i+1),60,ry,me?'#fff':PK[700]);pxText(x,r[0],66,ry,me?'#fff':PK.ink);
+      IR(x,me?'#fff':PK[200],76,ry+1,24*r[1]/100,3);
+    });
+  }
+  // C: the target, with the mascot celebrating
+  panel(108,46,'TARGET 85');
+  {
+    const bob=tick%2?0:1;miniHearthy(x,121,21+bob,4,false);
+    if(p>.55){pxText(x,'REACHED',120,50,PK[500]);
+      const r=rng(7);for(let i=0;i<14;i++){const cx=110+Math.floor(r()*42),cy=((r()*40+c.t*28)%40)+12;IR(x,[PK[400],PK[300],PK.mint,'#ffd36a'][i%4],cx,Math.floor(cy),2,2)}}
+  }
   // the grey column nobody is looking at
   IR(x,'#1a1838',115,66,40,24);IR(x,'#0b0a22',116,67,38,22);
   pxText(x,'SURVEY',118,70,'#6a6a96');
@@ -104,10 +130,10 @@ function shotOffice(x,c){
   [24,58,92].forEach((fx,i)=>{
     const up=p>.7&&i===1&&tick%2===0?1:0;
     IR(x,'#100e2e',fx,68,14,26);IR(x,'#100e2e',fx+3,60,8,9);
-    IR(x,'#2a7a5a',fx+3,60,8,1);IR(x,'#2a7a5a',fx,68,14,1);
+    IR(x,'#a3336d',fx+3,60,8,1);IR(x,'#a3336d',fx,68,14,1);
     if(p>.7&&i===1){IR(x,'#100e2e',fx-3,60-up,3,10);IR(x,'#100e2e',fx+14,60-up,3,10)}
   });
-  x.fillStyle='rgba(125,255,176,.06)';x.fillRect(0,0,160,60);
+  x.fillStyle='rgba(255,122,182,.07)';x.fillRect(0,0,160,60);
 }
 function shotRole(x,c){
   x.fillStyle='#000';x.fillRect(0,0,320,180);

@@ -735,3 +735,32 @@ img.av{background:var(--pk-100);padding:4px}
 .btn.pulse{animation:btnPulse 1s steps(2) infinite}
 @keyframes btnPulse{50%{background:var(--btnOn);box-shadow:var(--bevel),0 0 0 2px var(--acc),0 0 14px rgba(232,180,143,.55)}}
 #loadGo{margin-top:20px}
+
+/* ===== plan 2 / section 3: one brand. Everything HEARTH-branded uses the pinks ===== */
+/* boot: still a terminal (the model starting up), but with the HEARTH header and a pink progress bar */
+#boot{display:flex;flex-direction:column;gap:18px;padding:0 0 max(24px,5vh)}
+.bootHead{display:flex;align-items:center;gap:14px;background:var(--pk-400);color:#fff;padding:12px max(20px,6vw) 16px;box-shadow:inset 0 -5px 0 var(--pk-500)}
+.bootHead img{width:44px;height:44px;image-rendering:pixelated}
+.bootHead b{display:block;font-family:var(--px);font-size:16px;letter-spacing:.08em;text-shadow:0 2px 0 var(--pk-700)}
+.bootHead b i{font-style:normal}
+.bootHead span{font-family:var(--px);font-size:9px;letter-spacing:.1em}
+#boot #bootTxt{flex:1;padding:0 max(20px,6vw);font-size:clamp(17px,2.3vw,26px);line-height:1.4;overflow:hidden}
+#bootTxt u{text-decoration:none;color:var(--pk-300)}
+.bootBar{margin:0 max(20px,6vw);height:14px;background:#1a0f1c;box-shadow:inset 0 0 0 2px var(--pk-700)}
+.bootBar i{display:block;height:100%;width:0;background:var(--pk-400);transition:width .3s steps(6)}
+#bootGo{align-self:center}
+
+/* phone: HEARTH's own screens are pink; other apps on their phone stay neutral */
+.co.pk{background:var(--pk-50);color:var(--pk-ink)}
+.co.pk img{width:76px;height:76px}
+.co.pk .pr{color:var(--pk-700)}
+.co.pk ul{color:var(--pk-ink);justify-items:start}
+.co.pk li{position:relative;padding-left:22px;text-align:left}
+.co.pk li::before{content:"";position:absolute;left:0;top:6px;width:13px;height:13px;background:var(--pk-500);clip-path:polygon(0 55%,15% 40%,38% 65%,85% 10%,100% 25%,38% 95%)}
+.co.pk .dcb{background:var(--pk-700);color:#fff;box-shadow:inset 0 -4px 0 #7a2652,inset 0 2px 0 var(--pk-500);text-shadow:0 2px 0 #7a2652}
+.co.pk #bB{background:var(--pk-100);color:var(--pk-700);box-shadow:inset 0 0 0 2px var(--pk-300);text-shadow:none}
+.co.pk .dcb.sel{background:var(--pk-400);color:var(--pk-ink);text-shadow:none;box-shadow:inset 0 -4px 0 var(--pk-500)}
+.thh.pk{display:flex;gap:8px;align-items:center;background:var(--pk-400);color:#fff;text-shadow:0 2px 0 var(--pk-700)}
+.thh.pk img{width:20px;height:20px;image-rendering:pixelated}
+.n.pk{background:var(--pk-100);color:var(--pk-ink);box-shadow:inset 0 0 0 2px var(--pk-300)}
+.n.pk b{color:var(--pk-700)}

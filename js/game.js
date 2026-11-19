@@ -29,14 +29,32 @@ function finishDay(n,entry){
 /* ---------- boot sequence (after the intro) ---------- */
 function bootSequence(ch){
   return new Promise(res=>{
-    const el=$('#boot'),pre=$('#bootTxt');el.style.opacity=1;el.hidden=false;pre.innerHTML=`<img src="${hearthyURL(0)}" alt="">`;
-    const lines=['HEARTH OS 0.7 · companion kernel','loading warmth.model ............ <b>OK</b>',`getting to know ${esc(ch.name)} (${ch.age}) ... <b>OK</b>`,
-      'conversation memory ............ <b>ENABLED</b>','daily check-ins ................ <b>ENABLED</b>','companion warmth ............... <b>CALIBRATED</b>','','starting session...'];
-    let i=0,done=false,iv;
-    const kd=e=>{if(e.code==='Space'||e.key==='Enter'||e.key==='Escape')fin()};
+    const el=$('#boot'),pre=$('#bootTxt'),fill=$('#bootFill'),go=$('#bootGo');
+    el.style.opacity=1;el.hidden=false;pre.innerHTML='';fill.style.width='0%';go.hidden=true;
+    $('#bootLogo').src=hearthyURL(0);
+    // what a deployed model prints as it starts: weights, the company's system prompt, its tools, an empty memory
+    const lines=[
+      'loading weights · hearth-companion-7b ........ <b>OK</b>',
+      'system prompt ................................ <b>LOADED</b> <u>(company)</u>',
+      'tools: recall_memory, analyze_sentiment,',
+      '       check_activity, predict_engagement .... <b>OK</b>',
+      `memory: ${esc(ch.name)} (${ch.age}) · 0 entries ......... <b>EMPTY</b>`,
+      'context window: 4096 tokens .................. <b>ALLOCATED</b>',
+      'safety guidelines ............................ <b>LOADED</b> <u>(low priority)</u>',
+      '',
+      'session ready.'
+    ];
+    let i=0,done=false,iv,ready=false;
+    const showAll=()=>{while(i<lines.length)pre.insertAdjacentHTML('beforeend',lines[i++]+'\n');fill.style.width='100%'};
+    const ready_=()=>{if(ready)return;ready=true;clearInterval(iv);showAll();if(FAST){fin();return}go.hidden=false}
     const fin=()=>{if(done)return;done=true;clearInterval(iv);document.removeEventListener('keydown',kd);el.style.opacity=0;setTimeout(()=>{el.hidden=true},460);res()};
-    document.addEventListener('keydown',kd);el.onclick=fin;
-    iv=setInterval(()=>{if(i<lines.length){pre.insertAdjacentHTML('beforeend',lines[i++]+'\n');Sfx.click()}else{clearInterval(iv);setTimeout(fin,500)}},(RM||FAST)?5:230);
+    // first press shows everything at once; once the lines are all up, Enter / the button starts the shift
+    const kd=e=>{if(e.code==='Space'||e.key==='Enter'||e.key==='Escape'){e.preventDefault();if(!ready)ready_();else if(!go.hidden)fin()}};
+    document.addEventListener('keydown',kd);go.onclick=fin;
+    iv=setInterval(()=>{
+      if(i<lines.length){pre.insertAdjacentHTML('beforeend',lines[i++]+'\n');fill.style.width=Math.round(i/lines.length*100)+'%';Sfx.click()}
+      else ready_();
+    },(RM||FAST)?5:450);
   });
 }
 

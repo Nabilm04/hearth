@@ -27,7 +27,19 @@ const AF={A:['.X.','X.X','XXX','X.X','X.X'],B:['XX.','X.X','XX.','X.X','XX.'],C:
  W:['X.X','X.X','XXX','XXX','X.X'],Y:['X.X','X.X','.X.','.X.','.X.'],' ':['...','...','...','...','...']};
 const ART_MISS=new Set();
 function artTxt(x,str,px,py,col,sc=1){x.fillStyle=col;[...str].forEach((ch,i)=>{const g=AF[ch];if(!g){ART_MISS.add(ch);return}g.forEach((row,r)=>{for(let c=0;c<3;c++)if(row[c]==='X')x.fillRect(px+(i*4+c)*sc,py+r*sc,sc,sc)})})}
+/* the HEARTH brand palette: the same values as the CSS --pk-* tokens, so canvas art and UI match */
+const PK={50:'#fff4f8',100:'#ffe3ee',200:'#ffc4d8',300:'#ff9fc2',400:'#ff7ab6',500:'#e8559a',700:'#a3336d',ink:'#3a1830',mint:'#4fcf9a',plum:'#7a3a8a'};
 const HEART_PX=['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'];
+/* a tiny mascot for small canvas scenes: the pixel heart with a face (sc = pixels per heart cell) */
+function miniHearthy(x,px,py,sc,blink){
+  heartPx(x,px,py,PK[400],sc);
+  x.fillStyle=PK[200];x.fillRect(px+sc,py,Math.max(1,sc),Math.max(1,sc));            // highlight
+  x.fillStyle=PK.ink;
+  const e=Math.max(1,Math.round(sc*.6));
+  if(blink){x.fillRect(px+Math.round(1.6*sc),py+Math.round(2.4*sc),e,1);x.fillRect(px+Math.round(4.2*sc),py+Math.round(2.4*sc),e,1)}
+  else{x.fillRect(px+Math.round(1.6*sc),py+Math.round(1.9*sc),e,Math.max(1,Math.round(sc*.9)));x.fillRect(px+Math.round(4.2*sc),py+Math.round(1.9*sc),e,Math.max(1,Math.round(sc*.9)))}
+  x.fillRect(px+Math.round(2.6*sc),py+Math.round(3.5*sc),Math.max(2,Math.round(sc*1.8)),1);   // smile
+}
 function heartPx(x,px,py,col,sc=1){x.fillStyle=col;HEART_PX.forEach((r,i)=>[...r].forEach((c,j)=>{if(c==='X')x.fillRect(px+j*sc,py+i*sc,sc,sc)}))}
 const gfxOn=()=>settings.gfx!=='low';
 function grain(x,a,seed){if(!gfxOn())return;const w=x.canvas.width,h=x.canvas.height,r=rng(seed);for(let i=0;i<w*h/140;i++){x.fillStyle=r()<.5?`rgba(255,255,255,${a})`:`rgba(0,0,0,${a*1.4})`;x.fillRect(Math.floor(r()*w),Math.floor(r()*h),1,1)}}

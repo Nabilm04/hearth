@@ -35,7 +35,7 @@ $('#btnVoice').onclick=()=>Voice.setOn(!settings.voice);Voice.syncButtons();
 buildMenu();
 
 /* "press any key" gate: browsers only allow sound after a gesture, so the title music starts here */
-const gate=$('#gate'),hookHash=/(^|[#&])(d=|loadtest|intro|music|phone|lint)/.test(location.hash);
+const gate=$('#gate'),hookHash=/(^|[#&])(d=|loadtest|intro|music|phone|lint|boot)/.test(location.hash);
 if(hookHash||!settings.sound)gate.hidden=true;
 else{
   const go=()=>{if(gate.style.opacity==='0')return;document.removeEventListener('keydown',go);gate.style.opacity=0;setTimeout(()=>{gate.hidden=true},600);Sfx.init();Music.start('title')};
@@ -43,6 +43,7 @@ else{
 }
 const _q=new URLSearchParams(location.hash.slice(1));
 if(location.hash.includes('lint')){$('#title').hidden=true;gate.hidden=true;runLint()}
+else if(location.hash.includes('boot')){CH=newChar();$('#title').hidden=true;gate.hidden=true;bootSequence(CH)}   // test hook: #boot
 else if(location.hash.includes('d='))runGame(null,newChar());
 else if(location.hash.includes('loadtest')){Sfx.init();Music.to('loading');showLoading(newChar())}
 else if(_q.get('music')){Sfx.init();Music.start(_q.get('music')==='loading'?'loading':'title')}

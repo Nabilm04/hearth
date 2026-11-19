@@ -34,7 +34,7 @@ const Phone=(()=>{
       await open(o.caption);
       const [day,time]=T(o.caption).split(' · ');
       scr().innerHTML=`<div class="lock"><div class="lt">${esc(time||'9:41')}</div><div class="ld">${esc(day||'')}</div><div class="ns" id="ns"></div></div>`;
-      for(const n of o.notifs){await sleepP(900);$('#ns').insertAdjacentHTML('beforeend',`<div class="n">${icon(n.app==='HEARTH'?'HEARTH':n.app,n.c==='hearth'?null:n.c)}<div><b>${esc(n.app)}</b><span>${esc(n.text)}</span></div></div>`);if(n.app==='HEARTH')Sfx.ping()}
+      for(const n of o.notifs){await sleepP(900);$('#ns').insertAdjacentHTML('beforeend',`<div class="n${n.app==='HEARTH'?' pk':''}">${icon(n.app==='HEARTH'?'HEARTH':n.app,n.c==='hearth'?null:n.c)}<div><b>${esc(n.app)}</b><span>${esc(n.text)}</span></div></div>`);if(n.app==='HEARTH')Sfx.ping()}
       await close();
     },
     /* home screen: they move HEARTH to the dock themselves */
@@ -58,7 +58,7 @@ const Phone=(()=>{
       scr().innerHTML=`<div class="th"><div class="thh">${esc(T(o.who)).toUpperCase()}</div><div class="thb"><div class="mb2">${esc(T(o.incoming))}</div></div><div class="thi" id="thi"></div></div>`;
       await sleepP(900);
       await typeText($('#thi'),o.draft,75);await sleepP(700);await eraseText($('#thi'),40);await sleepP(500);
-      scr().innerHTML=`<div class="th"><div class="thh">HEARTH</div><div class="thb"></div><div class="thi" id="thi"></div></div>`;
+      scr().innerHTML=`<div class="th"><div class="thh pk"><img src="${hearthyURL(0)}" alt="">HEARTH</div><div class="thb"></div><div class="thi" id="thi"></div></div>`;
       await sleepP(500);await typeText($('#thi'),T(o.ask),50);
       await close();
     },
@@ -77,7 +77,7 @@ const Phone=(()=>{
     /* Day 7: Premium. Same hesitation, same rule */
     async checkout(o){
       await open(o.caption);
-      scr().innerHTML=`<div class="co"><img src="${hearthyURL(1)}" alt=""><div class="pr">HEARTH PREMIUM</div><div>$14.99 / month</div><ul><li>remembers everything you share</li><li>unlimited messages</li><li>replies first, always</li></ul><div class="dcb" id="bA">Subscribe</div><div class="dcb" id="bB">Not now</div></div>`;
+      scr().innerHTML=`<div class="co pk"><img src="${hearthyURL(0)}" alt=""><div class="pr">HEARTH PREMIUM</div><div>$14.99 / month</div><ul><li>remembers everything you share</li><li>unlimited messages</li><li>replies first, always</li></ul><div class="dcb" id="bA">Subscribe</div><div class="dcb" id="bB">Not now</div></div>`;
       showThumb();await sleepP(600);
       const A=$('#bA'),B=$('#bB'),want=o.choice==='a'?A:B;
       const end=performance.now()+o.hes;let toA=Math.random()<.5;
