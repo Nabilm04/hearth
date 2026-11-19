@@ -62,47 +62,6 @@ const TC=(()=>{const r=rng(11),far=[],mid=[],near=[],clouds=[];
   for(let x=0;x<440;){const w=26+Math.floor(r()*30),h=22+Math.floor(r()*26);near.push({x,w,h,neon:r()<.5,col:r()<.5?'#7ff2ff':'#ff8fb8'});x+=w+2}
   for(let i=0;i<7;i++)clouds.push({x:r()*360,y:54+r()*24,s:6+r()*9,sp:1+r()*2.5});
   return{far,mid,near,clouds}})();
-function drawTitleFrame(x,t,k,cam=0){
-  x.imageSmoothingEnabled=false;
-  const day=['#2a2f6a','#3b3f88','#5a4f9e','#8a5aa0','#c46a8e','#f08a7a','#ffb07a','#ffd08a'],night=['#090b1c','#0d1028','#111533','#151a3c','#1a1f45','#20264e','#262c56','#2c335e'];
-  const n=k*.95;
-  for(let i=0;i<8;i++){const c=mixH(day[i],night[i],n),c2=mixH(day[Math.min(7,i+1)],night[Math.min(7,i+1)],n),y0=i*15;PR(x,c,0,y0,320,15);
-    for(let xx=(i%2);xx<320;xx+=2)PR(x,c2,xx,y0+13,1,1);for(let xx=((i+1)%2);xx<320;xx+=2)PR(x,c2,xx,y0+14,1,1)}
-  PR(x,mixH(day[7],night[7],n),0,120,320,60);
-  if(k>.35){const r=rng(3);x.globalAlpha=clamp((k-.35)*2,0,1);for(let i=0;i<70;i++)PR(x,'#dfe6ff',Math.floor(r()*320),Math.floor(r()*80),1,1);x.globalAlpha=1}
-  if(k<.55)disc(x,'#ffe0a8',236,104+k*60,13);else disc(x,'#eef0ff',262,26,7);
-  for(const c of TC.clouds){const cx=Math.round((c.x+t*c.sp)%380-30),cy=Math.round(c.y),base=mixH('#fff1e6','#2a3058',n),sh=mixH('#e7a0b0','#1e2346',n);
-    disc(x,sh,cx,cy+2,c.s);disc(x,sh,cx+c.s,cy+3,c.s*.8|0);disc(x,sh,cx-c.s,cy+4,c.s*.7|0);
-    disc(x,base,cx,cy,c.s);disc(x,base,cx+c.s,cy+1,c.s*.8|0);disc(x,base,cx-c.s,cy+2,c.s*.7|0);PR(x,base,cx-c.s*1.6,cy+2,c.s*3.4,c.s*.9)}
-  x.save();x.translate(Math.round(-cam*.2),0);
-  for(const b of TC.far)PR(x,mixH('#7a68a8','#1b2048',n),b.x,180-b.h,b.w,b.h);
-  x.restore();
-  const lit=lerp(.72,.28,k),nHeart=Math.round(lerp(1,6,k));
-  const sorted=TC.mid.slice().sort((a,b)=>a.rank-b.rank);
-  x.save();x.translate(Math.round(-cam*.5),0);
-  for(const b of TC.mid){
-    if(b.x-cam*.5>330||b.x+b.w-cam*.5<-4)continue;
-    const by=180-b.h,body=mixH('#3a3570','#1b1d3e',n);
-    PR(x,OUT,b.x-1,by-1,b.w+2,b.h+1);PR(x,body,b.x,by,b.w,b.h);PR(x,lt(body,.12),b.x,by,2,b.h);PR(x,lt(body,.2),b.x,by,b.w,1);
-    if(b.ant){PR(x,OUT,b.x+5,by-8,1,8);if(Math.floor(t*1.5+b.x)%2)PR(x,'#ff5a6a',b.x+5,by-9,1,1)}
-    if(b.tank){PR(x,OUT,b.x+b.w-11,by-7,9,7);PR(x,dk(body,.8),b.x+b.w-10,by-6,7,6)}
-    for(const w of b.win){const on=w.k<lit;PR(x,on?(w.c<.55?'#ffd98a':'#86f0ff'):mixH('#2a2a58','#151735',n),b.x+w.x,by+w.y,2,3)}
-    const hi=sorted.indexOf(b)<nHeart;
-    if(b.sign>=0||hi){const sx=b.x+b.w-6,sy=by+12;PR(x,OUT,sx-1,sy-1,6,20);PR(x,hi?'#3a1622':'#10243a',sx,sy,4,18);
-      if(hi){heartPx(x,sx-1,sy+2,'#ff9ab8');PR(x,'#ffb38a',sx,sy+10,4,1);PR(x,'#ffb38a',sx,sy+13,4,1)}else{PR(x,'#7ff2ff',sx+1,sy+2,2,14);PR(x,'#10243a',sx+1,sy+6,2,1);PR(x,'#10243a',sx+1,sy+11,2,1)}}
-  }
-  const cand=TC.mid.filter(b=>b.x>130&&b.x<250);const bb=cand.length?cand.reduce((a,b)=>b.h>a.h?b:a):TC.mid[0];
-  {const bx=bb.x+2,by=180-bb.h-26;
-    PR(x,OUT,bx-1,by-1,64,22);PR(x,'#3a1d1a',bx,by,62,20);PR(x,'#ffb38a',bx,by,62,1);PR(x,'#ffb38a',bx,by+19,62,1);PR(x,OUT,bx+8,by+20,2,6);PR(x,OUT,bx+52,by+20,2,6);
-    heartPx(x,bx+3,by+5,'#ff9ab8');artTxt(x,'HEARTH',bx+13,by+4,'#fff1e6');artTxt(x,'ALWAYS HERE',bx+13,by+11,'#ffc6a8')}
-  x.restore();
-  x.save();x.translate(Math.round(-cam*.8),0);
-  for(const b of TC.near){PR(x,OUT,b.x-1,179-b.h,b.w+2,b.h+1);PR(x,mixH('#24204a','#0f1026',n),b.x,180-b.h,b.w,b.h);
-    if(b.neon){PR(x,b.col,b.x+3,186-b.h,b.w-6,1);if(Math.sin(t*3+b.x)>-.6)PR(x,b.col,b.x+3,190-b.h,Math.floor((b.w-6)/2),1)}}
-  x.restore();
-  if(k>.6){x.fillStyle='rgba(180,200,255,.28)';const r=rng(9);for(let i=0;i<60;i++)x.fillRect(Math.floor((r()*320+t*20)%320),Math.floor((r()*180+t*120)%180),1,3)}
-  vignetteX(x,.4);
-}
 function vignetteX(x,a){const w=x.canvas.width,h=x.canvas.height,g=x.createRadialGradient(w/2,h/2,h*.35,w/2,h/2,w*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${a})`);x.fillStyle=g;x.fillRect(0,0,w,h)}
 
 /* ================= their building: brick and stone ================= */

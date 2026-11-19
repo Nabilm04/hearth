@@ -36,60 +36,65 @@ const SPR={dim:glowSprite('90,150,230','200,225,255'),hot:glowSprite('255,211,10
 
 function showLoading(ch){
   return new Promise(resolve=>{
-    const el=$('#loading'),cv=$('#loadCv'),x=cv.getContext('2d');
-    el.style.opacity=1;el.hidden=false;
+    const el=$('#loading'),cv=$('#loadCv'),x=cv.getContext('2d'),labEl=$('#loadLab'),barEl=$('#loadBar'),go=$('#loadGo');
+    el.style.opacity=1;el.hidden=false;go.hidden=true;go.textContent=`MEET ${ch.name.toUpperCase()} ▶`;
     let W=0,H=0;const dpr=Math.min(2,window.devicePixelRatio||1);
     const size=()=>{W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';x.setTransform(dpr,0,0,dpr,0,0)};
     size();addEventListener('resize',size);
-    const DUR=1.05,N=LAB.length,HOLD=1.6,t0=performance.now();
-    let last=-1,raf=0,done=false;
+    const DUR=1.6,N=LAB.length,t0=performance.now();     // 1.6s per region so every label can be read
+    let last=-1,lastPct=-1,raf=0,done=false,ready=false;
     const finish=()=>{
       if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener('resize',size);removeEventListener('keydown',onKey);
       el.style.opacity=0;setTimeout(()=>{el.hidden=true},520);resolve();
     };
-    const onKey=e=>{if(e.key==='Escape')finish()};addEventListener('keydown',onKey);
-    $('#loadSkip').onclick=finish;
+    const onKey=e=>{if(e.key==='Escape'||(ready&&(e.key==='Enter'||e.code==='Space'))){e.preventDefault();finish()}};addEventListener('keydown',onKey);
+    $('#loadSkip').onclick=finish;go.onclick=finish;
     const ease=u=>u*u*(3-2*u);
-    const nodes=NET.nodes,P=nodes.map(()=>[0,0]);
-    const BUCKETS=6,paths=Array.from({length:BUCKETS},()=>[]);
+    /* everything the frame loop needs is allocated once, here */
+    const nodes=NET.nodes,E=NET.E,P=nodes.map(()=>[0,0]);
+    const BUCKETS=6,L=new Float32Array(N);
+    const eA=new Int32Array(E.length),eB=new Int32Array(E.length),eRA=new Int8Array(E.length),eRB=new Int8Array(E.length);
+    E.forEach(([i,j],k)=>{eA[k]=i;eB[k]=j;eRA[k]=nodes[i].r;eRB[k]=nodes[j].r});
+    const bucket=Array.from({length:BUCKETS},()=>new Int32Array(E.length)),bn=new Int32Array(BUCKETS);
+    const pulse=new Int32Array(E.length);let pn=0;
+    const STROKE=Array.from({length:BUCKETS},(_,b)=>b===0?'rgba(40,100,170,0.30)':`rgba(73,208,255,${(.3+b/(BUCKETS-1)*.6).toFixed(2)})`);
+    let bKey=-1,pIdx=-2;
     const draw=now=>{
       const t=(now-t0)/1000,idx=Math.min(N,Math.floor(t/DUR)),w=(t%DUR)/DUR;
-      if(idx!==last){last=idx;$('#loadLab').textContent=idx<N?`${LAB[idx][0]} · ${LAB[idx][1]}`:`SUBJECT LOADED · ${ch.name}, ${ch.age} · ${ch.major}`;if(idx<N)Music.region(idx);else Music.swell()}
-      $('#loadBar').style.width=Math.min(100,t/(N*DUR)*100)+'%';Music.progress(Math.min(1,t/(N*DUR)));
-      const L=Array.from({length:N},(_,r)=>idx>=N?.8+.2*Math.sin(t*3):r<idx?.7:r===idx?ease(Math.min(1,w*1.5)):0);
+      if(idx!==last){last=idx;labEl.textContent=idx<N?`${LAB[idx][0]} · ${LAB[idx][1]}`:`SUBJECT LOADED · ${ch.name}, ${ch.age} · ${ch.major}`;if(idx<N)Music.region(idx);else Music.swell()}
+      const pct=Math.min(100,Math.round(t/(N*DUR)*100));if(pct!==lastPct){lastPct=pct;barEl.style.width=pct+'%'}
+      Music.progress(Math.min(1,t/(N*DUR)));
+      for(let r=0;r<N;r++)L[r]=idx>=N?.8+.2*Math.sin(t*3):r<idx?.7:r===idx?ease(Math.min(1,w*1.5)):0;
+      if(idx>=N&&!ready){ready=true;if(FAST)setTimeout(finish,400);else go.hidden=false}
       const bw=Math.min(W*.84,H*.7*1.75),bh=bw/1.75,ox=(W-bw)/2,oy=(H-bh)/2-H*.03;
       x.fillStyle='#000';x.fillRect(0,0,W,H);
       for(let i=0;i<nodes.length;i++){const n=nodes[i];P[i][0]=ox+(n.x+Math.sin(t*.6+n.y*6)*.003)*bw;P[i][1]=oy+(n.y+Math.cos(t*.5+n.x*6)*.003)*bh}
-      // batch edges into level buckets
-      for(const p of paths)p.length=0;
-      const pulses=[];
-      NET.E.forEach(([i,j],k)=>{
-        const ra=nodes[i].r,rb=nodes[j].r,l=(L[ra]+L[rb])/2;
-        paths[Math.min(BUCKETS-1,Math.round(l*(BUCKETS-1)))].push(k);
-        if(idx<N&&(ra===idx||rb===idx)&&k%3===0)pulses.push(k);
-      });
+      // edge buckets are only rebuilt when a lit level crosses a bucket step
+      const key=idx>=N?1000+Math.floor(L[0]*(BUCKETS-1)):idx*100+Math.floor(L[idx]*(BUCKETS-1));
+      if(key!==bKey){
+        bKey=key;bn.fill(0);
+        for(let k=0;k<E.length;k++){const l=(L[eRA[k]]+L[eRB[k]])/2,b=Math.min(BUCKETS-1,Math.round(l*(BUCKETS-1)));bucket[b][bn[b]++]=k}
+      }
+      if(idx!==pIdx){pIdx=idx;pn=0;if(idx<N)for(let k=0;k<E.length;k+=3)if(eRA[k]===idx||eRB[k]===idx)pulse[pn++]=k}
       x.lineWidth=1;
-      paths.forEach((ks,b)=>{
-        if(!ks.length)return;
-        const l=b/(BUCKETS-1);
-        x.strokeStyle=b===0?'rgba(40,100,170,0.30)':`rgba(73,208,255,${(.3+l*.6).toFixed(2)})`;
-        x.beginPath();
-        for(const k of ks){const[i,j]=NET.E[k];x.moveTo(P[i][0],P[i][1]);x.lineTo(P[j][0],P[j][1])}
+      for(let b=0;b<BUCKETS;b++){
+        if(!bn[b])continue;
+        x.strokeStyle=STROKE[b];x.beginPath();
+        const arr=bucket[b];for(let q=0;q<bn[b];q++){const k=arr[q],A=P[eA[k]],B=P[eB[k]];x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1])}
         x.stroke();
-      });
+      }
       x.fillStyle='#fff';
-      for(const k of pulses){const[i,j]=NET.E[k],u=(t*1.4+k*.37)%1;x.fillRect(P[i][0]+(P[j][0]-P[i][0])*u-1,P[i][1]+(P[j][1]-P[i][1])*u-1,3,3)}
+      for(let q=0;q<pn;q++){const k=pulse[q],A=P[eA[k]],B=P[eB[k]],u=(t*1.4+k*.37)%1;x.fillRect(A[0]+(B[0]-A[0])*u-1,A[1]+(B[1]-A[1])*u-1,3,3)}
       // nodes as pre-rendered glow sprites
       for(let i=0;i<nodes.length;i++){
         const n=nodes[i],l=L[n.r],tw=.7+.3*Math.sin(t*2+n.ph);
-        const pulse=(idx===n.r&&idx<N)?1+.35*Math.sin(t*8+n.ph):1;
-        const s=(l>.05?n.sz*(2.6+l*3):n.sz*2.6)*pulse*3;
+        const pul=(idx===n.r&&idx<N)?1+.35*Math.sin(t*8+n.ph):1;
+        const sz=(l>.05?n.sz*(2.6+l*3):n.sz*2.6)*pul*3;
         x.globalAlpha=l>.05?Math.min(1,.55+l*.45):(n.hot?.5*tw:.6*tw);
-        x.drawImage(l>.05?SPR.lit:n.hot?SPR.hot:SPR.dim,P[i][0]-s/2,P[i][1]-s/2,s,s);
+        x.drawImage(l>.05?SPR.lit:n.hot?SPR.hot:SPR.dim,P[i][0]-sz/2,P[i][1]-sz/2,sz,sz);
       }
       x.globalAlpha=1;
-      if(t>=N*DUR+HOLD){finish();return}
-      raf=requestAnimationFrame(draw);
+      raf=requestAnimationFrame(draw);       // keeps glowing until the player presses MEET
     };
     raf=requestAnimationFrame(draw);
   });

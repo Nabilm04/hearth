@@ -28,12 +28,30 @@ const IR=(x,c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,
 /* ---------- shots 1 and 2 use the game's own art ---------- */
 const introRoom=makeRoomRenderer();
 const IVIEW={w:55,s:45,c:55,d:0}; // the first day: cosy, boxes still on the floor
-function shotCity(x,c){drawTitleFrame(x,c.t,.05,iease(c.p)*70)}
-function shotWindow(x,c){
+const introCity=new TitleScene(.05);                        // layered city (js/scene.js), drawn straight onto the hi-res canvas
+function shotCity(x,c){introCity.render(x,640,360,c.t,iease(c.p)*70)}
+/* their building is static at k=0: draw it once, upscale it 4x with nearest-neighbour, and zoom that bitmap.
+   Scaling one finished bitmap (instead of re-drawing every rect under a scale transform) removes the edge shimmer. */
+let _bldBig=null;
+function introBld(){
+  if(_bldBig)return _bldBig;
+  const a=layer(320,180);drawBuildingFrame(a.x,0,0);
+  const b=document.createElement('canvas');b.width=1280;b.height=720;const bx=b.getContext('2d');bx.imageSmoothingEnabled=false;bx.drawImage(a.c,0,0,1280,720);
+  return _bldBig=b;
+}
+function shotWindow(x,c,stage){
   const p=c.p,u=iease(p/.55);
-  x.fillStyle='#000';x.fillRect(0,0,320,180);
-  if(p<.63){x.save();x.translate(160,90);const sc=1+7*u*u;x.scale(sc,sc);x.translate(-BLD_WINDOW.x,-BLD_WINDOW.y);drawBuildingFrame(x,c.t,0);x.restore()}
-  if(p>=.5){x.save();x.globalAlpha=iease((p-.5)/.12);introRoom.draw(x,c.t,IVIEW,c.ch.look);x.restore()}
+  x.fillStyle='#000';x.fillRect(0,0,640,360);
+  if(p<.63){
+    const sc=1+7*u*u;
+    x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    x.setTransform(1,0,0,1,0,0);x.translate(320,180);x.scale(2*sc,2*sc);x.translate(-BLD_WINDOW.x,-BLD_WINDOW.y);
+    x.drawImage(introBld(),0,0,320,180);x.restore();
+  }
+  if(p>=.5){
+    stage.x.clearRect(0,0,320,180);introRoom.draw(stage.x,c.t,IVIEW,c.ch.look);
+    x.save();x.globalAlpha=iease((p-.5)/.12);x.imageSmoothingEnabled=false;x.drawImage(stage.c,0,0,640,360);x.restore();
+  }
 }
 function shotPhone(x,c){
   const p=c.p,skin=c.ch.look.skin;
@@ -98,8 +116,8 @@ const _small=layer(160,100);
 const wrapSmall=fn=>(x,c)=>{x.fillStyle='#000';x.fillRect(0,0,320,180);_small.x.clearRect(0,0,160,100);fn(_small.x,c);x.imageSmoothingEnabled=false;x.drawImage(_small.c,0,0,160,100,16,0,288,180)};
 
 const SHOTS=[
- {dur:9,cap:"Tonight, in a city of two million, a lot of people will go to bed without talking to anyone.",draw:shotCity,still:.9,start(){Sfx.ambient();Sfx.dark(.5)}},
- {dur:9,cap:"{name} moved here nine days ago. {major}, {age}. New city, no one to call.",draw:shotWindow,still:.95},
+ {dur:9,cap:"Tonight, in a city of two million, a lot of people will go to bed without talking to anyone.",draw:shotCity,hi:true,still:.9,start(){Sfx.ambient();Sfx.dark(.5)}},
+ {dur:9,cap:"{name} moved here nine days ago. {major}, {age}. New city, no one to call.",draw:shotWindow,hi:true,still:.95},
  {dur:8,cap:"{fam} said to try it.",draw:wrapSmall(shotPhone),still:.95,start(){this.pinged=false},tick(p){if(p>.92&&!this.pinged){this.pinged=true;Sfx.ping()}}},
  {dur:8,cap:"At HEARTH, every conversation that continues is a good day.",draw:wrapSmall(shotOffice),still:.9,start(){Sfx.reward('hook')}},
  {dur:7,cap:"You are HEARTH. For seven days, every reply is yours. Be there for them.",draw:shotRole,still:.9,big:true}
@@ -117,6 +135,7 @@ function playIntro(ch,startIdx=0){
     CH=ch;
     const el=$('#intro'),cv=$('#introCv'),x=cv.getContext('2d'),capEl=$('#introCap'),pips=$('#introPips');
     x.imageSmoothingEnabled=false;
+    const stage=layer(320,180);          // most shots are drawn at 320x180 and doubled onto the 640x360 canvas
     el.hidden=false;el.style.opacity=1;
     pips.innerHTML=SHOTS.map(()=>'<i></i>').join('');
     const still=FAST||RM; // settled frames, no timers
@@ -127,7 +146,7 @@ function playIntro(ch,startIdx=0){
       const step=now=>{
         if(g!==gen||done){res();return}
         if(capSkip){capEl.textContent=text;capDone=true;res();return}
-        const n=Math.min(text.length,Math.floor((now-s0)/1000*38/settings.speed));
+        const n=Math.min(text.length,Math.floor((now-s0)/1000*26/settings.speed));
         if(n!==shown){shown=n;capEl.textContent=text.slice(0,n)}
         if(n>=text.length){capDone=true;res();return}
         requestAnimationFrame(step);
@@ -136,19 +155,18 @@ function playIntro(ch,startIdx=0){
     });
     const render=(now)=>{
       const sh=SHOTS[idx],el_=still?sh.dur*sh.still:(now-t0)/1000,p=still?sh.still:Math.min(1,el_/sh.dur);
-      sh.draw(x,{p,t:now/1000,tick:Math.floor(now/250),ch});
+      const c={p,t:now/1000,tick:Math.floor(now/250),ch};
+      if(sh.hi)sh.draw(x,c,stage);
+      else{sh.draw(stage.x,c);x.imageSmoothingEnabled=false;x.drawImage(stage.c,0,0,640,360)}
       if(sh.tick)sh.tick(p);
-      if(!still){
-        const f=Math.min(el_/.35,capDone?(sh.dur-el_)/.35:1,1);
-        if(f<1){x.fillStyle=`rgba(0,0,0,${1-Math.max(0,f)})`;x.fillRect(0,0,320,180)}
-      }
+      if(!still){const f=Math.min(el_/.35,1);if(f<1){x.fillStyle=`rgba(0,0,0,${1-Math.max(0,f)})`;x.fillRect(0,0,640,360)}}   // fade in only; shots hold on their last frame
       return el_;
     };
     const startShot=i=>{
       idx=i;gen++;capDone=false;capSkip=false;t0=performance.now();
       const sh=SHOTS[i];
       [...pips.children].forEach((d,k)=>d.className=k<i?'done':k===i?'now':'');
-      capEl.className='icap'+(sh.big?' big':'');capEl.textContent='';
+      capEl.className='icap'+(sh.big?' big':'');capEl.textContent='';$('#introNext').classList.remove('pulse');
       $('#introNext').textContent=i===SHOTS.length-1?'BEGIN ▶':'NEXT ▶';
       if(sh.start)sh.start();
       typeCap(T(sh.cap),gen);
@@ -159,7 +177,7 @@ function playIntro(ch,startIdx=0){
     const frame=now=>{
       if(done)return;raf=requestAnimationFrame(frame);
       const sh=SHOTS[idx],el_=render(now);
-      if(el_>=sh.dur&&capDone)next();
+      $('#introNext').classList.toggle('pulse',capDone&&el_>=sh.dur*.9);   // the shot waits for the player
     };
     const kd=e=>{
       if(e.code==='Space'||e.key==='Enter'){e.preventDefault();adv()}

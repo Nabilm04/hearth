@@ -730,3 +730,8 @@ img.av{background:var(--pk-100);padding:4px}
 }
 .mxCard .lbl{align-items:baseline}
 .mxCard .lbl .sm{font-size:9px;letter-spacing:.04em}
+
+/* ===== plan 2 / section 1 ===== */
+.btn.pulse{animation:btnPulse 1s steps(2) infinite}
+@keyframes btnPulse{50%{background:var(--btnOn);box-shadow:var(--bevel),0 0 0 2px var(--acc),0 0 14px rgba(232,180,143,.55)}}
+#loadGo{margin-top:20px}

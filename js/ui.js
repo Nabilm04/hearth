@@ -12,7 +12,7 @@ const _lk=store.get('retention_lastk');const TITLE_K=_lk==null?.1:clamp(_lk*.6,.
 const V={w:50,s:40,c:55,d:8};
 let RT={w:50,s:40,c:55,d:8};
 const roomR=makeRoomRenderer();
-const titleCtx=$('#titleCv').getContext('2d'),lifeCtx=$('#room').getContext('2d');
+const lifeCtx=$('#room').getContext('2d');
 let nightCtx=null;
 
 /* ---------- dock + routing ---------- */
@@ -240,9 +240,8 @@ function loop(ts){
   const dt=Math.min(.1,(ts-lastTs)/1000);lastTs=ts;
   Fx.update(dt);
   if(S&&S.ch){const k=1-Math.exp(-dt*1.3);for(const q of ['w','s','c','d'])V[q]+=(RT[q]-V[q])*k}
-  acc+=dt;if(acc<1/30)return;acc=0;
   const t=ts/1000;
-  if(!$('#title').hidden&&$('#gate').hidden)drawTitleFrame(titleCtx,t,TITLE_K,Math.sin(t*.06)*30+30);
+  if(!$('#title').hidden&&$('#gate').hidden){Title.fit();Title.draw(t)}
   if(S&&S.ch&&!$('#os').hidden){
     if(!$('#night').hidden&&nightCtx)drawDeskFrame(nightCtx,t,V,CH.look);
     else if(curApp==='life')roomR.draw(lifeCtx,t,V,CH.look);
