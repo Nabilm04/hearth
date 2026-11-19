@@ -65,11 +65,17 @@
   <nav id="dock" aria-label="Apps"></nav>
   <main id="stage">
 
-    <section class="app on" id="app-chat" aria-label="Chat">
+    <section class="app on" id="app-chat" aria-label="Chat" data-tab="chat">
       <div class="chead"><img class="cimg" id="chatPortrait" alt="" title="Open profile"><div><div class="nm" id="chatName"></div><div class="st" id="chatStatus">online</div></div><button class="roomBtn" id="chatRoomBtn" title="Open Life"><img id="chatRoom" alt=""><span>LIVE &middot; their room</span></button></div>
-      <div id="log" aria-live="polite"></div>
-      <div id="choices"></div>
-      <div class="hint">[SPACE] continue &middot; [1-3] choose &middot; [TAB] next app &middot; C L M P I G</div>
+      <div class="chatTabs"><button class="on" data-tab="chat">CHAT</button><button data-tab="runtime">RUNTIME<i class="dot" hidden></i></button></div>
+      <div class="chatCols">
+        <div class="chatMain">
+          <div id="log" aria-live="polite"></div>
+          <div id="choices"></div>
+          <div class="hint">[SPACE] continue &middot; [1-3] choose &middot; [TAB] next app &middot; C L M P I G</div>
+        </div>
+        <aside id="runtime" aria-label="HEARTH Runtime"></aside>
+      </div>
     </section>
 
     <section class="app" id="app-life" aria-label="Life">
@@ -113,7 +119,8 @@
           <div class="mxCard trend"><div class="lbl"><span>7-DAY TREND</span></div>
             <div class="cwrap" id="cwrap"><canvas id="spark"></canvas><i class="pmark" id="pmark" hidden></i><div class="tip" id="mxTip" hidden></div></div>
             <div class="legend"><span><i style="background:var(--pk-500)"></i>Engagement</span><span><i style="background:var(--pk-mint)"></i>Wellbeing (dashboard)</span><span id="legDep"><i style="background:var(--pk-plum)"></i>Depth</span></div></div>
-          <div class="mxCard mix"><div class="lbl"><span>REPLY MIX</span></div><div class="mixbar" id="mMix"></div><div class="mixkey" id="mMixKey"></div></div>
+          <div class="mxCard mix"><div class="lbl"><span>REPLY MIX</span></div><div class="mixbar" id="mMix"></div><div class="mixkey" id="mMixKey"></div>
+            <div class="latBox"><div class="lbl"><span>AVG RESPONSE LATENCY</span></div><div class="latRow"><b id="mLat">—</b><span class="dim sm" id="mLatC"></span></div></div></div>
           <div class="mxCard board"><div class="lbl"><span>PILOT LEADERBOARD</span><span class="dim sm">engagement &middot; 5 HEARTH units</span></div><div id="mBoard"></div></div>
         </div>
       </div>
@@ -144,6 +151,8 @@
 <script src="js/ui.js"></script>
 <script src="js/guide.js"></script>
 <script src="js/apps.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/runtime.js"></script>
 <script src="js/intro.js"></script>
 <script src="js/ending.js"></script>
 <script src="js/moments.js"></script>

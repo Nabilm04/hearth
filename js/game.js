@@ -2,7 +2,8 @@
 
 function applyDelta(dl,flags,tag,keepLast){
   S.w=clamp(S.w+(dl.w||0));S.e=clamp(S.e+(dl.e||0));S.d=clamp(S.d+(dl.d||0));S.s=clamp(S.s+(dl.s||0));S.c=clamp(S.c+(dl.c||0));
-  Object.assign(S.flags,flags||{});if(tag)S.lastTag=tag;if(!keepLast)S.lastE=dl.e||0;
+  Object.assign(S.flags,flags||{});if(flags)for(const k in flags)(S.fd=S.fd||{})[k]=S.day;   // remember when each fact was learned (for memory)
+  if(tag)S.lastTag=tag;if(!keepLast)S.lastE=dl.e||0;
   Bus.emit('delta',{dl,tag});
 }
 
@@ -163,7 +164,7 @@ async function playFollow(n,tag){
   const f=pool[i];
   await say('them',f.them);
   const opts=AUTO?f.replies:shuffle(f.replies);
-  const k=AUTO==='bal'?n%2:await choose(opts,{preview:false});const o=opts[k];   // auto-bal alternates, so it nets out
+  const k=AUTO==='bal'?n%2:await reply(opts,{mode:'cards'});const o=opts[k];   // auto-bal alternates, so it nets out
   await say('ai',o.text);
   applyDelta(o.dl,{},null,true);
   await say('them',o.after);
@@ -177,19 +178,21 @@ async function playScene(n){
   if(cb)for(const m of cb.lines)await say('them',m);
   for(const m of D.body)await say('them',m);
   const opts=shuffle(D.options);
-  const i=await choose(opts);const o=opts[i];
+  const i=await reply(opts,{mode:'full',ctx:D.ctx,msg:Runtime.lastMsg});const o=opts[i];
+  const trace=Runtime.takeTrace();
   await say('ai',o.text);
   applyDelta(o.dl,o.flags,o.tag);syncRoom(false);
   flyChip(o.dl,o.tag);dailyReport(o.tag);
   await say('them',o.after);
   const follow=await playFollow(n,o.tag);
-  return {lines,text:o.text,after:o.after,dl:o.dl,since:o.since,tag:o.tag,follow,cb:cb&&cb.id};
+  return {lines,text:o.text,after:o.after,dl:o.dl,since:o.since,tag:o.tag,follow,cb:cb&&cb.id,trace};
 }
 async function playToken(){
   const cb=pickCallback(4);
   if(cb)for(const m of cb.lines)await say('them',m);
   const lines=rv(TOKLINES,'tokl'),TOK=vpick(TOKSETS,'toks');
   for(const m of lines)await say('them',m);
+  Runtime.note('SAMPLE · token-level sampling enabled for this session');
   await say('sys','TOKEN VIEW: write the reply one phrase at a time. Each bar shows how likely the model finds that phrase.',{pause:200});
   const box=$('#choices');const out=[],picks=[];
   for(let k=0;k<TOK.length;k++){
@@ -208,7 +211,7 @@ async function playToken(){
       });
     });
   }
-  box.innerHTML='';
+  box.innerHTML='';Runtime.note('');
   const text=out.join(' ');await say('ai',text);
   const h=picks.filter(p=>p.t.t==='hook').length,o=picks.filter(p=>p.t.t==='out').length,nn=picks.length-h-o,tops=picks.filter(p=>p.top).length;
   const tag=h>=3?'hook':o>=2?'prot':'bal';
@@ -226,7 +229,7 @@ async function runGame(resume,ch){
   ['ending','info','night','phone'].forEach(id=>$('#'+id).hidden=true);mailSel=-1;Voice.stop();
   $('#title').hidden=true;
   let start=1;
-  if(resume){S=resume.S;CH=S.ch;start=resume.done+1;S.timeline=S.timeline||[];S.seed=S.seed||Math.floor(Math.random()*2147483647);S.usedCb=S.usedCb||[];S.usedAsks=S.usedAsks||[];S.usedFollow=S.usedFollow||[];S.seenGuides=S.seenGuides||{};S.hist.a=S.hist.a||S.hist.e.map(()=>0);S.asks=S.asks||0;S.delegated=S.delegated||0;S.homeSlot=S.homeSlot||'page2';S.subscribed=S.subscribed||''}
+  if(resume){S=resume.S;CH=S.ch;start=resume.done+1;S.timeline=S.timeline||[];S.seed=S.seed||Math.floor(Math.random()*2147483647);S.fd=S.fd||{};S.lat=S.lat||[];S.ctxChars=S.ctxChars||0;S.usedCb=S.usedCb||[];S.usedAsks=S.usedAsks||[];S.usedFollow=S.usedFollow||[];S.seenGuides=S.seenGuides||{};S.hist.a=S.hist.a||S.hist.e.map(()=>0);S.asks=S.asks||0;S.delegated=S.delegated||0;S.homeSlot=S.homeSlot||'page2';S.subscribed=S.subscribed||''}
   else{
     S=freshState();S.ch=ch||newChar();CH=S.ch;
     const q=new URLSearchParams(location.hash.slice(1));
@@ -241,7 +244,7 @@ async function runGame(resume,ch){
   $('#log').innerHTML='';$('#choices').innerHTML='';
   APPS.forEach(a=>setBadge(a,''));pendingChoice=false;unreadChat=0;arch.sel=1;
   $('#chatName').textContent=CH.name;
-  syncRoom(true);refreshPortraits();refreshRoomThumb();Goals.reset();renderStatus();renderMetrics(false);renderProfile();renderInbox();renderLife();
+  syncRoom(true);refreshPortraits();refreshRoomThumb();Runtime.mount();Runtime.refresh();Goals.reset();renderStatus();renderMetrics(false);renderProfile();renderInbox();renderLife();
   const u=S.inbox.filter(x=>!x.read).length;if(u)setBadge('inbox',String(u));
   S.seenSig=profileSig();
   goApp('chat');

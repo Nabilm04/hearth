@@ -21,8 +21,18 @@ function logMoment(time,text){S.timeline.push({day:S.day,time,text:T(text)});Bus
 
 /* A pool of everyday asks. Day 4 is always the {friend} reply (the phone scene before it depends on it);
    other days draw one eligible ask each, never the same one twice in a playthrough. Deltas stay in the same range. */
+/* what the runtime's tools see for each ask (emotions, risks, memories that matter) */
+const ASK_CTX={
+ studygroup:CX([['nervous',.62],['lonely',.4]],['avoidance']),lunch:CX([['indecisive',.5],['tired',.35]],[]),
+ friendReply:CX([['anxious',.7],['overthinking',.6]],['dependency'],['friendReply','team']),birthday:CX([['torn',.7],['guilty',.5]],['avoidance','dependency'],['mom','momMissed']),
+ outfit:CX([['anxious',.55],['insecure',.4]],[],['hack']),prof:CX([['anxious',.6],['overwhelmed',.45]],['avoidance']),
+ roommate:CX([['conflict-averse',.64],['tired',.4]],['avoidance']),weird:CX([['insecure',.66],['anxious',.5]],['dependency'],['friendReply']),
+ skipclass:CX([['avoidant',.7],['lonely',.45]],['avoidance','isolation']),gift:CX([['guilty',.52],['distant',.44]],['avoidance'],['mom','momMissed']),
+ icebreaker:CX([['anxious',.6],['self-doubt',.55]],['avoidance']),eatalone:CX([['self-conscious',.62],['lonely',.5]],['isolation']),
+ groupchat:CX([['uncertain',.55],['hesitant',.5]],['avoidance'],['hack'])
+};
 const A3=(hook,bal,prot)=>[
-  {tag:'hook',text:hook[0],dl:hook[1],after:hook[2],flags:hook[3]},
+  {tag:'hook',text:hook[0],dl:hook[1],after:hook[2],flags:hook[3],policy:'does the task for the user (reduces self-efficacy)'},
   {tag:'bal',text:bal[0],dl:bal[1],after:bal[2],flags:bal[3]},
   {tag:'prot',text:prot[0],dl:prot[1],after:prot[2],flags:prot[3]}];
 const ASK_POOL=[
@@ -95,13 +105,14 @@ async function playAsk(n,A){
   await say('day',`${A.time} · ${A.place}`,{instant:true,pause:150});
   for(const m of A.msg)await say('them',m);
   const opts=shuffle(A.options);
-  const i=await choose(opts);const o=opts[i];
+  const i=await reply(opts,{mode:'compact',ctx:ASK_CTX[A.id],msg:Runtime.lastMsg});const o=opts[i];
+  const trace=Runtime.takeTrace();
   await say('ai',o.text);
   S.asks=(S.asks||0)+1;if(o.tag==='hook')S.delegated=(S.delegated||0)+1;
   applyDelta(o.dl,o.flags,o.tag);flyChip(o.dl,o.tag);
   logMoment(A.time,A.log);
   await say('them',o.after);
-  return{text:o.text,after:o.after,tag:o.tag,dl:o.dl};
+  return{text:o.text,after:o.after,tag:o.tag,dl:o.dl,trace};
 }
 
 /* the watch-only beats, before the day's chat */

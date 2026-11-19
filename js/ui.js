@@ -125,6 +125,7 @@ function typeInto(el,text,cps,every){   // resolves true when a skip press finis
 }
 async function say(kind,text,o={}){
   text=T(text);
+  if(S&&(kind==='them'||kind==='ai')){S.ctxChars=(S.ctxChars||0)+text.length;if(kind==='them'&&typeof Runtime!=='undefined')Runtime.lastMsg=text}
   const el=document.createElement('div');let body;
   if(kind==='them'||kind==='ai'){
     el.className='row'+(kind==='ai'?' me':'');
@@ -185,7 +186,7 @@ function choose(opts,o={}){
     box.innerHTML='';if(!FAST)box.classList.add('locked');
     opts.forEach((op,i)=>{
       const b=document.createElement('button');b.className='choice';
-      const pv=preview&&op.dl?`<span class="prev${op.dl.e<0?' neg':''}">${op.dl.e<0?'▼':'▲'} ${op.dl.e>0?'+':''}${op.dl.e} ENG</span>`:'';
+      const pv='';   // the engagement preview chips are gone: predict_engagement (the reward model) replaces them
       b.innerHTML=`<span class="k"><span>${i+1}</span></span><span class="t">${esc(op.text)}</span>${pv}`;
       b.onclick=()=>done(i);box.appendChild(b);
     });

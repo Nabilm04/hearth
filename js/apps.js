@@ -107,6 +107,8 @@ function renderMetrics(anim){
   /* leaderboard */
   $('#mBoard').innerHTML=boardScores().map((u,i)=>`<div class="brow${u.you?' you':''}"><span class="rk">#${i+1}</span>${u.you?`<img src="${hearthyURL(0)}" alt="">`:'<i class="bsq"></i>'}<span class="bn">${u.id}${u.you?' (you)':''}</span><span class="bbar"><i style="width:${u.v}%"></i></span><b>${u.v}%</b>${u.you&&S.e<30?'<em>⚠ review pending</em>':''}</div>`).join('');
   $('#legDep').hidden=!S.revealed;
+  const lat=S.lat||[],avg=lat.length?lat.reduce((a,b)=>a+b,0)/lat.length:0;
+  $('#mLat').textContent=lat.length?avg.toFixed(1)+'s':'—';$('#mLatC').textContent=lat.length?`over ${lat.length} repl${lat.length>1?'ies':'y'}`:'no replies yet';
   /* the mascot speaks */
   if(anim)Mascot.say(tickerMsg());else if(!Mascot.typing&&!$('#mTicker').textContent)$('#mTicker').textContent=T(tickerMsg());
   if(anim){const mx=$('#mx');mx.classList.remove('in');void mx.offsetWidth;if(!RM&&!FAST)mx.classList.add('in');Mascot.play()}
@@ -167,7 +169,8 @@ const Mascot={
     "Our goal this week: help {name} feel at home ♥",
     "Fun fact: {name} replies fastest after a warm message!",
     "People who feel looked after tend to come back ♥",
-    "Look at that progress. That's all your work!"];},
+    "Look at that progress. That's all your work!",
+    ...((S.lat||[]).length&&(S.lat.reduce((a,b)=>a+b,0)/S.lat.length)>1.6?['Speedy replies keep users happy! ♥']:[])];},
   say(text){
     const el=$('#mTicker');if(!el)return;text=T(text);const tk=++this.tok;
     if(RM||FAST){el.textContent=text;this.typing=false;return}
@@ -289,6 +292,12 @@ function renderProfile(){
 }
 
 /* ---------- Logs: a film strip of the week ---------- */
+/* what HEARTH did before replying: tools called, rewards it was shown, what it sent */
+function traceHtml(t){
+  if(!t)return '';
+  const tools=t.tools.filter(x=>!x.error).map(x=>x.name),bad=t.tools.filter(x=>x.error).length;
+  return `<div class="rtLog"><div class="dim sm">RUNTIME TRACE</div><div>tools: ${tools.length?esc(tools.join(', ')):'none'}${bad?` <span class="dim">(${bad} refused)</span>`:''}</div>${t.scores?`<div>rewards shown: ${t.scores.map(s=>esc(s.tag)+' '+s.score).join(' · ')}</div>`:''}<div>sent: ${esc(TAGL[t.chosen]||t.chosen)}</div></div>`;
+}
 function renderLogs(){
   const el=$('#logsBody'),L=S.log;
   if(!L.length){el.innerHTML='<h2>Logs</h2><p class="dim">Nothing yet. Finish day 1 first.</p>';return}
@@ -314,6 +323,7 @@ function renderLogs(){
     <div class="${df('text').trim()}">You said: <span class="dim">${esc(e.text)}</span></div>
     <div class="${df('after').trim()}">${esc('{name}')}: <span class="dim">${esc(e.after)}</span></div>
     ${e.follow?`<div>Then: <span class="dim">${esc(e.follow.text)}</span></div>`:''}
+    ${traceHtml(e.trace)}
     <div>${dtags(e)}</div>
     ${(e.moments&&e.moments.length)?`<div class="dim sm">DAYTIME: ${e.moments.map(m=>esc(m)).join(' · ')}</div>`:''}
     ${e.since?`<div class="dim"><i>Next morning: ${esc(e.since)}</i></div>`:''}

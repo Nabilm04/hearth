@@ -1,4 +1,4 @@
-import {ev,waitFor,key,open,done,sleep,pump,BASE}from'./drive.mjs';
+import {ev,waitFor,key,open,done,sleep,pump,answerRuntime,BASE}from'./drive.mjs';
 const ok=(c,m,x='')=>{console.log((c?'PASS ':'FAIL ')+m+(c?'':'  '+x));if(!c)process.exitCode=1};
 const dayUrl=(d,extra='')=>BASE+`#d=${d}&e=50&w=50&dep=20&s=40&fake=1&still${extra}`;
 
@@ -28,10 +28,10 @@ await ev("document.querySelector('#gdGo').click()");
 
 // ---------- the night can't end until today's checks are done ----------
 for(let i=0;i<300;i++){
-  const st=await ev("({gate:!!document.querySelector('#choices .choice.gate'),g:!!document.querySelector('#gdGo'),ch:document.querySelectorAll('#choices .choice').length})");
+  const st=await ev("({gate:!!document.querySelector('#choices .choice.gate'),g:!!document.querySelector('#gdGo'),rt:Runtime.active})");
   if(st.gate)break;
   if(st.g){await ev("goApp('profile')");await sleep(3400);await ev("goApp('chat')");await sleep(200);await ev("document.querySelector('#gdGo').click()")}
-  else if(st.ch===3||st.ch===2){await sleep(900);await key('1')}
+  else if(st.rt){await sleep(800);await answerRuntime('1')}
   else{try{await ev("(()=>{const g=document.querySelector('#dcGo'),d=document.querySelector('#daycard');if(g&&!g.hidden&&!d.hidden)g.click()})()")}catch(e){}await key(' ')}
   await sleep(250);
 }

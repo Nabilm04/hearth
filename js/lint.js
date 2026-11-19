@@ -17,7 +17,7 @@ function runLint(){
     const ch=newChar();if(seen.has(ch.major))continue;seen.add(ch.major);
     CH=ch;S=freshState();S.ch=ch;
     walk(SIG,'SIG');walk(MEMOS,'MEMOS');walk(TOKSETS,'TOK');walk(TOKLINES,'TOKLINES');walk(TOKAFTER,'TOKAFTER');
-    walk(FOLLOW,'FOLLOW');CALLBACKS.forEach(c=>walk(c.lines,'CALLBACK '+c.id));walk(ASK_POOL,'ASK');walk(ENDINGS,'ENDINGS');walk(COACH,'COACH');
+    walk(FOLLOW,'FOLLOW');CALLBACKS.forEach(c=>walk(c.lines,'CALLBACK '+c.id));walk(ASK_POOL,'ASK');walk(SYS_LINES,'SYS');walk(DAY_CTX,'DAY_CTX');walk(ASK_CTX,'ASK_CTX');walk(ENDINGS,'ENDINGS');walk(COACH,'COACH');
     const tiers=[{s:60,d:5,w:60},{s:10,d:5,w:40},{s:40,d:20,w:50},{s:30,d:60,w:30}];
     for(const t of tiers){
       Object.assign(S,t);

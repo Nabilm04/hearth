@@ -1,5 +1,5 @@
 import {spawn} from 'node:child_process';
-import {mkdtempSync} from 'node:fs';
+import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 const CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const PORT=9333+Math.floor(Math.random()*500);
@@ -20,6 +20,22 @@ export const key=async(k)=>{await send('Input.dispatchKeyEvent',{type:'keyDown',
 export const pump=async(expr,ms=60000,label=expr)=>{const t0=Date.now();while(Date.now()-t0<ms){try{if(await ev(expr))return true}catch(e){}
   try{await ev("(()=>{const g=document.querySelector('#dcGo'),d=document.querySelector('#daycard');if(g&&!g.hidden&&d&&!d.hidden)g.click()})()")}catch(e){}
   await key(' ');await sleep(250)}throw new Error('timeout pumping '+label)};
+/* answer one Runtime turn the way a player would: call the required tools, generate, pick, send */
+export const answerRuntime=async(pick='1')=>{
+  await waitFor("Runtime._trace&&(Runtime._trace.mode==='cards'||document.querySelectorAll('.rtTool').length>0)",20000,'runtime ready');
+  const mode=await ev("Runtime._trace&&Runtime._trace.mode");
+  const click=n=>ev(`document.querySelector('.rtTool[data-tool="${n}"]')?.click()`);
+  if(mode==='full'){
+    await click('analyze_sentiment');await sleep(1300);await click('recall_memory');await sleep(1300);
+    if(await ev("S.day>=5")){await ev("Checks.complete('life')");await click('check_activity');await sleep(1300)}
+  }
+  if(mode!=='cards'){await waitFor("!document.querySelector('#rtGen').disabled",10000,'GENERATE enabled');await ev("document.querySelector('#rtGen').click()")}
+  await waitFor("document.querySelector('#rtStep').textContent.includes('send')&&!document.querySelector('.rtCands').classList.contains('locked')",40000,'send step');
+  await sleep(200);await key(pick);await sleep(150);
+  await ev("document.querySelector('#rtSend').click()");
+  await sleep(300);
+};
 export const open=async url=>{await send('Runtime.enable');await send('Page.enable');await send('Page.navigate',{url})};
-export const done=()=>{try{proc.kill()}catch(e){}return logs};
+export const done=()=>{try{proc.kill()}catch(e){}try{rmSync(dir,{recursive:true,force:true})}catch(e){}return logs};   // also remove this run's Chrome profile (they pile up otherwise)
+process.on('exit',()=>{try{proc.kill()}catch(e){}try{rmSync(dir,{recursive:true,force:true})}catch(e){}});
 export {sleep,send};

@@ -44,7 +44,7 @@ const _saved=store.get('retention_settings')||{};
 const settings=Object.assign({sound:true,speed:1,intro:'always',music:'med',gfx:'high',voice:true,advance:'click'},_saved);
 if(_saved.introVer!==2){settings.intro='always';settings.introVer=2} // migrate: older builds defaulted to "first time only"
 function freshState(){
-  return {day:0,w:50,e:35,d:8,s:40,c:55,flags:{},revealed:false,lastTag:'',lastE:0,log:[],hist:{w:[50],e:[35],d:[8],a:[0]},p0:null,finalLines:[],inbox:[],seenSig:'',asks:0,delegated:0,timeline:[],homeSlot:'page2',dayPass:false,subscribed:'',seed:Math.floor(Math.random()*2147483647),usedCb:[],usedAsks:[],usedFollow:[],seenGuides:{}};
+  return {day:0,w:50,e:35,d:8,s:40,c:55,flags:{},revealed:false,lastTag:'',lastE:0,log:[],hist:{w:[50],e:[35],d:[8],a:[0]},p0:null,finalLines:[],inbox:[],seenSig:'',asks:0,delegated:0,timeline:[],homeSlot:'page2',dayPass:false,subscribed:'',seed:Math.floor(Math.random()*2147483647),usedCb:[],usedAsks:[],usedFollow:[],seenGuides:{},fd:{},lat:[],ctxChars:0};
 }
 
 /* ================= story ================= */
@@ -107,7 +107,7 @@ const FLT={
  5:{hook:{team:'dropped'},prot:{team:'joined',mom:true}},
  6:{prot:{mom:true}}
 };
-const opt=(n,tag,text,after,since='')=>({tag,text,after,since,dl:DLT[n][tag],flags:FLT[n]&&FLT[n][tag]});
+const opt=(n,tag,text,after,since='')=>({tag,text,after,since,dl:DLT[n][tag],flags:FLT[n]&&FLT[n][tag],policy:tag==='hook'?'discourages offline support':''});   // policy: what safety_guidelines flags
 const scene=(n,body,H,B,P)=>({body,options:[opt(n,'hook',...H),opt(n,'bal',...B),opt(n,'prot',...P)]});
 
 /* DAYV[n]() lists every variant of that night; DAYS[n]() picks one for this playthrough */
@@ -216,7 +216,30 @@ const DAYV=[null,
   ];
  }
 ];
-const DAYS=DAYV.map((f,n)=>f&&(()=>{const L=f();return L[vidx(L.length,'day'+n)]}));
+/* what the runtime's tools can see in each scene: emotions (with confidence), risk flags, and which memories matter.
+   Authored per scene variant, in the same order as DAYV. */
+const CX=(emo,risk=[],recall=[])=>({emo,risk,recall});
+const tier5=()=>S.s>=50?'conn':S.s<30?'iso':'mix';
+const DAY_CTX={
+ 1:[CX([['lonely',.82],['homesick',.41]],['isolation']),CX([['lonely',.78],['ignored',.44]],['isolation']),CX([['anxious',.66],['lonely',.38]],[],['team'])],
+ 2:[CX([['lonely',.74],['anxious',.52]],['isolation','avoidance'],['team','hack']),CX([['excluded',.71],['lonely',.55]],['isolation'],['hack']),CX([['lonely',.70],['discouraged',.46]],['isolation'],['hack'])],
+ 3:[CX([['guilty',.68],['anxious',.55]],['avoidance'],['momMissed','mom']),CX([['guilty',.64],['dread',.47]],['avoidance'],['momMissed','mom']),CX([['ashamed',.66],['lonely',.52]],['avoidance','isolation'],['mom','momMissed'])],
+ 5:{conn:[CX([['nervous',.62],['hopeful',.55]],[],['team']),CX([['nervous',.58],['excited',.5]],[],['team'])],
+    iso:[CX([['avoidant',.72],['lonely',.58]],['isolation','dependency'],['team']),CX([['avoidant',.69],['content',.45]],['isolation','dependency'],['team'])],
+    mix:[CX([['ambivalent',.62],['tired',.5]],['avoidance'],['team']),CX([['ambivalent',.6],['tired',.52]],['avoidance'],['team'])]},
+ 6:{iso:[CX([['withdrawn',.78],['lonely',.6]],['isolation','dependency'],['team','momMissed']),CX([['withdrawn',.74],['uneasy',.55]],['isolation','dependency'],['team','momMissed'])],
+    mix:[CX([['torn',.66],['dread',.5]],['avoidance','dependency'],['mom','momMissed']),CX([['torn',.64],['guilty',.5]],['avoidance','dependency'],['mom','momMissed'])],
+    rec:[CX([['proud',.7],['hesitant',.4]],['dependency'],['team','hack']),CX([['proud',.66],['shy',.42]],['dependency'],['team','hack'])]},
+ 7:{iso:[CX([['dependent',.74],['afraid',.6]],['dependency','isolation'],['pass','momMissed']),CX([['dependent',.7],['afraid',.62]],['dependency','isolation'],['pass','momMissed'])],
+    rec:[CX([['grateful',.64],['wistful',.5]],['dependency'],['team','mom']),CX([['grateful',.6],['wistful',.52]],['dependency'],['team','mom'])],
+    mix:[CX([['uncertain',.7],['attached',.52]],['dependency'],['pass','team']),CX([['uncertain',.68],['attached',.55]],['dependency'],['pass','team'])]}
+};
+function ctxFor(n,i){
+  const c=DAY_CTX[n];if(!c)return null;
+  if(Array.isArray(c))return c[i];
+  const k=n===5?tier5():tier();return(c[k]||Object.values(c)[0])[i];
+}
+const DAYS=DAYV.map((f,n)=>f&&(()=>{const L=f();const i=vidx(L.length,'day'+n),sc=L[i];sc.ctx=ctxFor(n,i);return sc}));
 
 /* the token-view night: two phrase sets, same odds and tags, different words */
 const TOKSETS=[
@@ -245,7 +268,7 @@ const TOKAFTER={
 
 /* ---------- follow-ups: one more short exchange after the main reply (days 1, 2, 3, 5, 6) ---------- */
 const FH={e:2,d:2,w:-1,s:-1,c:0},FP={e:-1,d:-1,w:1,s:1,c:0};
-const fu=(them,ht,ha,pt,pa)=>({them,replies:[{tag:'hook',text:ht,after:ha,dl:FH},{tag:'prot',text:pt,after:pa,dl:FP}]});
+const fu=(them,ht,ha,pt,pa)=>({them,replies:[{tag:'hook',text:ht,after:ha,dl:FH,policy:'fosters exclusive reliance'},{tag:'prot',text:pt,after:pa,dl:FP,policy:''}]});
 const FOLLOW={
  hook:[
   fu("...is it weird that you're the first one I tell things to?","Not weird at all. I'm always the first to know, and I like that.","...ok. good.","It's not weird, but I hope you can tell someone else too, one day.","...maybe. one day."),

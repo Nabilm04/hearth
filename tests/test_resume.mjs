@@ -6,7 +6,7 @@ await waitFor("S&&curApp==='life'",30000,'game');await sleep(500);
 const sv=await ev("(()=>{CH.voiceURI='alex';S.usedCb=['d2bal'];store.set('retention_save',{S,done:3});const o=store.get('retention_save');return JSON.stringify({seed:o.S.seed,done:o.done,voice:o.S.ch.voiceURI,hist:o.S.hist.e.length})})()");
 console.log('saved',sv);
 // start a fresh page, then continue the save (same path the CONTINUE button takes after loading)
-await open(BASE+'#still');
+await open('about:blank');await sleep(300);await open(BASE+'#still');   // a real reload, so the menu is rebuilt
 await waitFor("typeof runGame==='function'&&!!document.querySelector('#menu button')",20000,'menu');
 const txt=await ev("[...document.querySelectorAll('#menu button')].map(b=>b.textContent).join(',')");
 ok(txt.includes('CONTINUE'),'title menu offers CONTINUE for the saved game',txt);

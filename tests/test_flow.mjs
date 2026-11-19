@@ -1,4 +1,4 @@
-import {ev,waitFor,key,open,done,sleep,pump,BASE}from'./drive.mjs';
+import {ev,waitFor,key,open,done,sleep,pump,answerRuntime,BASE}from'./drive.mjs';
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
 await open(BASE+'#d=3&e=50&w=50&dep=20&s=40&fake=1&still');
 // ---- guide ----
@@ -19,12 +19,9 @@ await ev("document.querySelector('#gdGo').click()");
 // ---- daytime ask: ready beat, locked choices ----
 await pump("!!document.querySelector('#choices .ready')",90000,'ready beat');
 ok(true,'"waiting for your reply" beat shown before choices');
-await waitFor("document.querySelectorAll('#choices .choice').length===3",5000,'3 choices');
-ok(await ev("document.querySelector('#choices').classList.contains('locked')"),'choices are locked right after appearing');
-await key('1');await sleep(150);
-ok(await ev("document.querySelectorAll('#choices .choice').length===3"),'a premature 1 key does not pick');
-await sleep(800);
-ok(await ev("!document.querySelector('#choices').classList.contains('locked')"),'choices unlock after ~0.6s');
+await waitFor("Runtime.active&&document.querySelectorAll('.rtTool').length>0",10000,'runtime turn');
+ok(true,'the reply happens in the RUNTIME console');
+await answerRuntime('2');
 // ---- skip semantics: pick, then look at the typing of the reply ----
 await key('2');
 await pump("document.querySelectorAll('#log .row.me').length>=1",20000,'ai reply bubble');
@@ -33,10 +30,10 @@ const t0=Date.now();
 await pump("document.querySelectorAll('#log .row').length>=4",30000,'them reply');
 // ---- let it run to the end-of-night gate (skipping with Space) ----
 for(let i=0;i<200;i++){
-  const st=await ev("({gate:!!document.querySelector('#choices .choice.gate'),g:!!document.querySelector('#gdGo'),ch:document.querySelectorAll('#choices .choice').length,ready:!!document.querySelector('#choices .ready')})");
+  const st=await ev("({gate:!!document.querySelector('#choices .choice.gate'),g:!!document.querySelector('#gdGo'),rt:Runtime.active,ch:0})");
   if(st.gate)break;
   if(st.g){await ev("goApp('profile')");await sleep(3400);await ev("goApp('chat')");await sleep(200);await ev("document.querySelector('#gdGo').click()")}
-  else if(st.ch===3||st.ch===2){await sleep(900);await key('1')}
+  else if(st.rt){await sleep(800);await answerRuntime('1')}
   else await key(' ');
   await sleep(250);
 }
