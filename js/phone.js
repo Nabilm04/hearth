@@ -1,0 +1,100 @@
+/* ===== Their phone: the watch-only beats =====
+   A pixel phone with a thumb. When they hesitate, the thumb wobbles between the options for as long as the
+   call was close (see decide() in moments.js). Space / NEXT skips. Test hook: #phone=lock|home|thread|decide|checkout */
+const Phone=(()=>{
+  let skip=false,still=false,kd=null;
+  const sleepP=ms=>new Promise(r=>{if(skip||AUTO){r();return}const t0=performance.now();const s=n=>{if(skip||n-t0>=ms){r();return}requestAnimationFrame(s)};requestAnimationFrame(s)});
+  const scr=()=>$('#phScreen');
+  async function open(caption){
+    skip=still;const el=$('#phone');el.hidden=false;el.style.opacity=1;
+    $('#phCap').textContent=T(caption);$('#thumb').hidden=true;$('#thumb').classList.remove('tap');
+    $('#phNext').onclick=()=>{skip=true};
+    kd=e=>{if(e.code==='Space'||e.key==='Enter'){e.preventDefault();skip=true}};document.addEventListener('keydown',kd);
+    await sleepP(500);
+  }
+  async function close(){
+    if(still)return;
+    await sleepP(1300);
+    document.removeEventListener('keydown',kd);
+    const el=$('#phone');el.style.opacity=0;await new Promise(r=>setTimeout(r,skip?0:420));el.hidden=true;$('#thumb').hidden=true;
+  }
+  const showThumb=()=>{const th=$('#thumb');th.src=thumbURL(CH.look.skin);th.hidden=false;th.style.transition='none';th.style.left='86%';th.style.top='96%';void th.offsetWidth;th.style.transition=''};
+  function thumbTo(el,dx=0,dy=0){
+    const b=$('#phBody').getBoundingClientRect(),r=el.getBoundingClientRect(),th=$('#thumb');
+    th.style.left=(r.left-b.left+r.width/2-14+dx)+'px';th.style.top=(r.top-b.top+r.height/2-4+dy)+'px';
+  }
+  async function tap(){const th=$('#thumb');th.classList.add('tap');await sleepP(170);th.classList.remove('tap')}
+  async function typeText(el,text,per=60){for(let i=1;i<=text.length&&!skip;i++){el.textContent=text.slice(0,i);await sleepP(per)}el.textContent=text}
+  async function eraseText(el,per=35){let t=el.textContent;while(t.length&&!skip){t=t.slice(0,-1);el.textContent=t;await sleepP(per)}el.textContent=''}
+  const icon=(app,c)=>app==='HEARTH'?`<img src="${hearthyURL(0)}" alt="">`:`<i style="background:${c||'#4a4f86'}"></i>`;
+
+  return{
+    /* lock screen with notifications arriving */
+    async lock(o){
+      await open(o.caption);
+      const [day,time]=T(o.caption).split(' · ');
+      scr().innerHTML=`<div class="lock"><div class="lt">${esc(time||'9:41')}</div><div class="ld">${esc(day||'')}</div><div class="ns" id="ns"></div></div>`;
+      for(const n of o.notifs){await sleepP(900);$('#ns').insertAdjacentHTML('beforeend',`<div class="n">${icon(n.app==='HEARTH'?'HEARTH':n.app,n.c==='hearth'?null:n.c)}<div><b>${esc(n.app)}</b><span>${esc(n.text)}</span></div></div>`);if(n.app==='HEARTH')Sfx.ping()}
+      await close();
+    },
+    /* home screen: they move HEARTH to the dock themselves */
+    async home(o){
+      await open(o.caption);
+      const base=[['Msg','#3a8a6a'],['Maps','#4a7aaa'],['Cam','#8a6a8a'],['Music','#b0603a'],['Notes','#c8a050'],['HEARTH'],['Web','#5a5aaa'],['Mail','#aa5a6a'],['Clock','#6a6a7a'],['Fit','#5aaa7a']];
+      const apps=base.map(([n,c])=>n==='HEARTH'?`<div class="ap" id="hIcon"><img src="${hearthyURL(0)}" alt=""><span>HEARTH</span><b>${Math.max(3,(S.asks||0)+3)}</b></div>`:`<div class="ap"><i style="background:${c}">${n[0]}</i><span>${n}</span></div>`).join('');
+      scr().innerHTML=`<div class="homeS"><div class="apps">${apps}</div><div class="dockrow"><div class="ap"><i style="background:#3a8a6a">P</i></div><div class="ap"><i style="background:#3a8a6a">M</i></div><div class="ap"><i style="background:#5a5aaa">W</i></div><div class="ap" id="dSlot"><i style="background:#2a2d52"></i></div></div></div>`;
+      showThumb();await sleepP(600);
+      const ic=$('#hIcon'),ds=$('#dSlot');
+      thumbTo(ic);await sleepP(650);await tap();
+      const r1=ic.getBoundingClientRect(),r2=ds.getBoundingClientRect();
+      ic.style.transition=skip?'none':'transform .6s steps(12)';ic.style.transform=`translate(${r2.left-r1.left}px,${r2.top-r1.top}px)`;
+      thumbTo(ds);await sleepP(750);
+      $('#thumb').hidden=true;
+      await close();
+    },
+    /* a message thread: they type a reply, delete it, and open HEARTH instead */
+    async thread(o){
+      await open(o.caption);
+      scr().innerHTML=`<div class="th"><div class="thh">${esc(T(o.who)).toUpperCase()}</div><div class="thb"><div class="mb2">${esc(T(o.incoming))}</div></div><div class="thi" id="thi"></div></div>`;
+      await sleepP(900);
+      await typeText($('#thi'),o.draft,75);await sleepP(700);await eraseText($('#thi'),40);await sleepP(500);
+      scr().innerHTML=`<div class="th"><div class="thh">HEARTH</div><div class="thb"></div><div class="thi" id="thi"></div></div>`;
+      await sleepP(500);await typeText($('#thi'),T(o.ask),50);
+      await close();
+    },
+    /* two options, one thumb: it hovers for as long as the call was close, then taps */
+    async decide(o){
+      await open(o.caption);
+      scr().innerHTML=`<div class="dc"><div class="dct">${esc(T(o.title)).toUpperCase()}</div><div class="dcq">${esc(T(o.q))}</div><div class="dcb" id="bA">${esc(T(o.a))}</div><div class="dcb" id="bB">${esc(T(o.b))}</div></div>`;
+      showThumb();await sleepP(500);
+      const A=$('#bA'),B=$('#bB'),want=o.choice==='a'?A:B;
+      const end=performance.now()+o.hes;let toA=Math.random()<.5;
+      while(!skip&&performance.now()<end){thumbTo(toA?A:B,(Math.random()-.5)*10,(Math.random()-.5)*6);await sleepP(430);toA=!toA}
+      thumbTo(want);await sleepP(650);await tap();want.classList.add('sel');Sfx.click();
+      await sleepP(500);
+      await close();return o.choice;
+    },
+    /* Day 7: Premium. Same hesitation, same rule */
+    async checkout(o){
+      await open(o.caption);
+      scr().innerHTML=`<div class="co"><img src="${hearthyURL(1)}" alt=""><div class="pr">HEARTH PREMIUM</div><div>$14.99 / month</div><ul><li>remembers everything you share</li><li>unlimited messages</li><li>replies first, always</li></ul><div class="dcb" id="bA">Subscribe</div><div class="dcb" id="bB">Not now</div></div>`;
+      showThumb();await sleepP(600);
+      const A=$('#bA'),B=$('#bB'),want=o.choice==='a'?A:B;
+      const end=performance.now()+o.hes;let toA=Math.random()<.5;
+      while(!skip&&performance.now()<end){thumbTo(toA?A:B,(Math.random()-.5)*10,(Math.random()-.5)*6);await sleepP(430);toA=!toA}
+      thumbTo(want);await sleepP(650);await tap();want.classList.add('sel');Sfx.click();
+      await sleepP(500);
+      await close();return o.choice;
+    },
+    /* test hook: render the final frame of a screen and leave it open */
+    async test(name){
+      still=true;await new Promise(r=>setTimeout(r,60));
+      const o={caption:'Saturday · 9:40 AM'};
+      if(name==='lock')await this.lock({caption:'Monday · 6:40 PM',notifs:[{app:'{fam}',text:'good luck!! ♥',c:'#c05a8a'},{app:'HEARTH',text:"Welcome, {name}! I'm here whenever you want to chat ♥",c:'hearth'}]});
+      else if(name==='home')await this.home({caption:'Friday · 8:05 AM'});
+      else if(name==='thread')await this.thread({caption:'Thursday · 4:50 PM',who:'{friend}',incoming:'u coming saturday? we need one more',draft:"yeah I'd love to —",ask:'can you write something normal back to {friend}?'});
+      else if(name==='checkout')await this.checkout({caption:'Sunday · 11:10 PM',choice:'a',hes:2000});
+      else await this.decide({caption:'Saturday · 9:40 AM',title:'{friend}',q:'still on for today?',a:'Go to {sportInvite}',b:'Stay in',choice:'b',hes:2000});
+    }
+  };
+})();

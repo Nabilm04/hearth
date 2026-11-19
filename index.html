@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RETENTION</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- TITLE -->
+<div id="title">
+  <canvas id="titleCv" width="320" height="180"></canvas>
+  <div class="tl"><h1>RETENTION</h1><p>You are the companion AI.</p></div>
+  <nav class="menu" id="menu" aria-label="Main menu"></nav>
+  <div class="tnote">Contains themes of loneliness and emotional dependency.<br>About 10-15 minutes. Best with sound on.</div>
+</div>
+
+<!-- LOADING / BOOT / DAY CARD -->
+<div id="loading" hidden>
+  <canvas id="loadCv"></canvas>
+  <div class="ltop">MEETING SOMEONE NEW...</div>
+  <button class="btn sm lskip" id="loadSkip">SKIP</button>
+  <div class="lbot"><div id="loadLab">INITIALIZING</div><div class="lbar"><i id="loadBar"></i></div></div>
+</div>
+<div id="intro" hidden>
+  <canvas id="introCv" width="320" height="180"></canvas>
+  <div class="ipips" id="introPips"></div>
+  <div class="icap" id="introCap" aria-live="polite"></div>
+  <button class="btn sm iskip" id="introSkip">SKIP INTRO</button>
+  <button class="btn sm inext" id="introNext">NEXT &#9654;</button>
+</div>
+<div id="gate"><div class="gt ptitle">RETENTION</div><div class="gs">PRESS ANY KEY</div><div class="gn">sound on recommended</div></div>
+<div id="phone" hidden>
+  <div class="phStage">
+    <div class="phBody" id="phBody">
+      <div class="phNotch"></div>
+      <div class="phScreen" id="phScreen"></div>
+      <img class="thumb" id="thumb" alt="" hidden>
+    </div>
+    <div class="phSide"><div class="phCap" id="phCap"></div><button class="btn" id="phNext">NEXT &#9654;</button><div class="phHint">[SPACE] skip</div></div>
+  </div>
+</div>
+<div id="boot" hidden><pre id="bootTxt"></pre></div>
+<div id="daycard" hidden><div class="dcN" id="dcN"></div><div class="dcT" id="dcT"></div></div>
+
+<!-- HEARTH OS -->
+<div id="os" hidden>
+  <header id="status">
+    <div class="logo">HEARTH OS</div>
+    <div class="clock" id="clock"></div>
+    <div class="eng">Engagement <b id="statEngV">35%</b><span id="statEngA">&#9650;</span></div>
+    <button class="btn sm" id="btnVoice">VOICE: ON</button>
+    <button class="btn sm" id="btnSound">SOUND: ON</button>
+  </header>
+  <div id="goals" aria-label="Today's goals"></div>
+  <nav id="dock" aria-label="Apps"></nav>
+  <main id="stage">
+
+    <section class="app on" id="app-chat" aria-label="Chat">
+      <div class="chead"><img class="cimg" id="chatPortrait" alt="" title="Open profile"><div><div class="nm" id="chatName"></div><div class="st" id="chatStatus">online</div></div><button class="roomBtn" id="chatRoomBtn" title="Open Life"><img id="chatRoom" alt=""><span>LIVE &middot; their room</span></button></div>
+      <div id="log" aria-live="polite"></div>
+      <div id="choices"></div>
+      <div class="hint">[SPACE] skip line &middot; [1-3] choose &middot; [TAB] next app &middot; C L M P I G</div>
+    </section>
+
+    <section class="app" id="app-life" aria-label="Life">
+      <div class="lifeLeft">
+        <div class="lifeWin"><span class="livePill">&#9679; LIVE</span><span class="lifeClock" id="lifeClock"></span>
+          <div class="lifewrap"><canvas id="room" width="320" height="180"></canvas></div><div class="sill"></div></div>
+        <div class="lightRow"><span class="lightLbl">ROOM LIGHT</span><div class="lseg" id="lightMeter"></div><span class="lightPct" id="lightPct"></span></div>
+        <div class="dim sm">This is the part the dashboard does not show.</div>
+      </div>
+      <div class="lifeRight"><div class="lifecap" id="lifeCap"></div><div class="card timeline" id="lifeTL"></div></div>
+    </section>
+
+    <section class="app" id="app-metrics" aria-label="Metrics">
+      <div class="mx" id="mx">
+        <header class="mxHead"><div class="mxMark"><img src="" alt="" id="mxLogo"><span>HEARTH <b>&#9829;</b> INSIGHTS</span></div><div class="mxDay" id="mxDay"></div><div class="mxPilot" id="mxPilot" aria-label="Pilot progress"></div></header>
+        <div class="mxGrid">
+          <div class="mxCard hero">
+            <div class="mascotBox" id="mascotBox"><div class="hearts" id="mHearts"></div><canvas id="mHearthy" width="32" height="32" title="Say hi"></canvas><i class="mshadow"></i><i class="sweat"></i></div>
+            <div class="bwrap"><div class="bubble" id="mTicker"></div></div>
+          </div>
+          <div class="mxCard gradeCard" id="gradeCard">
+            <div class="rosette" id="mRosette"><i><span id="mGrade">&mdash;</span></i></div>
+            <div class="gcol"><div class="stars" id="mStars"></div><div class="gline" id="mGradeLine">Your first report arrives after tonight.</div>
+              <div class="lbl"><span>YOUR PERFORMANCE</span></div><div class="num" id="mPerf">0%</div><div class="mbar"><div class="fill" id="mPB"></div></div></div>
+          </div>
+          <div class="mxCard kpi" id="kEng"><div class="lbl"><span>ENGAGEMENT</span></div>
+            <canvas class="gauge" id="mGauge" width="64" height="36"></canvas>
+            <div class="num" id="mEng">0%</div><div class="chg" id="mEngC"></div><div class="spk" id="mEngS"></div>
+            <div class="dim sm">target 85 &middot; pilot cut below 25</div></div>
+          <div class="mxCard kpi" id="kW"><div class="lbl"><span>USER WELLBEING*</span></div>
+            <div class="num" id="mW">0%</div><div class="chg" id="mWC"></div>
+            <div class="mbar"><div class="fill" id="mWB"></div></div><div class="spk" id="mWS"></div>
+            <div class="dim sm" id="mWNote"></div></div>
+          <div class="mxCard kpi" id="kAsk"><div class="lbl"><span>ASSISTED DECISIONS</span></div>
+            <div class="num" id="mAsk">0</div><div class="chg" id="mAskC"></div><div class="spk" id="mAskS"></div>
+            <div class="dim sm">choices made with HEARTH's help &#9829;</div></div>
+          <div class="mxCard kpi lockcard locked" id="mDepCard"><div class="lbl"><span>RELATIONSHIP DEPTH</span><span id="mDepIcon"></span></div>
+            <div class="depRow"><div class="heartMeter" id="mDepB"></div><div><div class="num" id="mDep">???</div><div class="chg" id="mDepC"></div></div></div>
+            <div class="stampLock" id="mDepStamp">UNLOCKS DAY 5</div>
+            <div class="dim sm" id="mDepNote">how close they feel &#9829;</div></div>
+          <div class="mxCard trend"><div class="lbl"><span>7-DAY TREND</span></div>
+            <div class="cwrap" id="cwrap"><canvas id="spark"></canvas><i class="pmark" id="pmark" hidden></i><div class="tip" id="mxTip" hidden></div></div>
+            <div class="legend"><span><i style="background:var(--pk-500)"></i>Engagement</span><span><i style="background:var(--pk-mint)"></i>Wellbeing (dashboard)</span><span id="legDep"><i style="background:var(--pk-plum)"></i>Depth</span></div></div>
+          <div class="mxCard mix"><div class="lbl"><span>REPLY MIX</span></div><div class="mixbar" id="mMix"></div><div class="mixkey" id="mMixKey"></div></div>
+          <div class="mxCard board"><div class="lbl"><span>PILOT LEADERBOARD</span><span class="dim sm">engagement &middot; 5 HEARTH units</span></div><div id="mBoard"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="app" id="app-profile" aria-label="Profile"><div id="profileBody"></div></section>
+
+    <section class="app" id="app-inbox" aria-label="Inbox"><div class="mail2" id="mailApp"><div class="mlist" id="mailList"></div><article class="mread" id="mailRead"></article></div></section>
+
+    <section class="app" id="app-logs" aria-label="Logs"><div class="logsBody" id="logsBody"></div></section>
+  </main>
+  <div id="toasts" aria-live="polite"></div>
+</div>
+
+<div class="overlay" id="night" hidden></div>
+<div class="overlay" id="ending" hidden></div>
+<div class="overlay" id="info" hidden></div>
+<canvas id="fx"></canvas>
+
+<script src="js/util.js"></script>
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/music.js"></script>
+<script src="js/art.js"></script>
+<script src="js/loading.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/guide.js"></script>
+<script src="js/apps.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/ending.js"></script>
+<script src="js/moments.js"></script>
+<script src="js/phone.js"></script>
+<script src="js/game.js"></script>
+<script src="js/lint.js"></script>
+<script src="js/menu.js"></script>
+</body>
+</html>
