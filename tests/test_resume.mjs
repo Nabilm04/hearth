@@ -20,6 +20,6 @@ ok(await ev("S.day===4"),'resume continues at day 4');
 await ev("document.querySelector('#os').hidden=true;document.querySelector('#title').hidden=false;[...document.querySelectorAll('#menu button')].find(b=>b.textContent==='SETTINGS').click()");
 await sleep(200);
 ok(await ev("!!document.querySelector('#sVoc')"),'settings has a VOICES toggle');
-await ev("document.querySelector('#sVoc').click()");
-ok(await ev("settings.voice===false&&document.querySelector('#sVoc').textContent==='VOICES: OFF'"),'VOICES toggle works and persists to settings');
+const v0=await ev("settings.vmode");await ev("document.querySelector('#sVoc').click()");ok(await ev("settings.vmode")!==v0,'clicking VOICES changes the tier ('+v0+' → '+await ev("settings.vmode")+')');
+ok(await ev("document.querySelector('#sVoc').textContent.startsWith('VOICES: ')&&['studio','system','off'].includes(settings.vmode)"),'VOICES button cycles the voice tier and persists it');
 console.log(done().join('\n')||'no console errors');process.exit(process.exitCode||0);

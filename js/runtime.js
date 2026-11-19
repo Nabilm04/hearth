@@ -143,6 +143,7 @@ const Runtime={
       b.innerHTML=`<span class="k">${i+1}</span><span class="txt"></span><span class="meta"></span>`;$c.appendChild(b);return b;
     });
     const texts=order.map(op=>T(op.text));
+    Voice.prepareMany(order.flatMap(op=>[['ai',op.text],['them',op.after]]));   // HEARTH's drafts and {name}'s answers are voiced while you read
     await new Promise(res=>{
       const t0=performance.now();skipFlag=false;
       const step=now=>{

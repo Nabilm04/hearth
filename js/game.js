@@ -116,6 +116,9 @@ async function nightScreen(n,entry){
 /* ---------- a day ---------- */
 async function playDay(n){
   S.day=n;renderStatus();Goals.reset();
+  // the day's voice lines start generating now, while the day card waits for the player (STUDIO voices are slower than speech)
+  const A=askFor(n);
+  Voice.prepareMany([...(A?A.msg:[]),sigFor(n),...(DAYS[n]?DAYS[n]().body:[])].map(t=>['them',t]));
   await dayCard(n);
   if(!DBGAPP)goApp('chat');
   S.homeSlot=HOME_SLOT[n]||S.homeSlot;
@@ -128,7 +131,7 @@ async function playDay(n){
   if(n===3)await guide('life',"Something changed in {name}'s room since last night. Open LIFE (L).");
   if(n===4||n===7)bounceDock('life');
   if(n===6)await guide('logs','Look back at Day 1. Read how {name} used to talk. Open LOGS (G).');
-  let ask=null;const A=askFor(n);
+  let ask=null;
   if(A)ask=await playAsk(n,A);                   // a small daytime ask in chat
   await say('day',`DAY ${n} · ${TIMES[n]}`,{instant:true,pause:120});
   glance(n);                                     // their room, inline: what happened since last night
@@ -173,8 +176,9 @@ async function playFollow(n,tag){
 async function playScene(n){
   const D=DAYS[n]();
   const lines=[sigFor(n),...D.body];
-  await say('them',lines[0]);
   const cb=pickCallback(n);                       // {name} remembers something from earlier in the week
+  Voice.prepareMany([lines[0],...(cb?cb.lines:[]),...D.body].map(t=>['them',t]));   // pre-generate the scene's voice lines in order
+  await say('them',lines[0]);
   if(cb)for(const m of cb.lines)await say('them',m);
   for(const m of D.body)await say('them',m);
   const opts=shuffle(D.options);

@@ -6,12 +6,12 @@ function buildMenu(){
   if(save&&save.S&&save.S.ch&&save.done<7)items.push(['CONTINUE',()=>launch(save)]);
   items.push(['SETTINGS',()=>{
     const draw=()=>info(`<h1>SETTINGS</h1>
-      <div class="btns"><button class="btn" id="sSnd">SOUND: ${settings.sound?'ON':'OFF'}</button>${Voice.ok?`<button class="btn" id="sVoc">VOICES: ${settings.voice?'ON':'OFF'}</button>`:''}<button class="btn" id="sMus">MUSIC: ${(settings.music||'med').toUpperCase()}</button><button class="btn" id="sGfx">GRAPHICS: ${(settings.gfx||'high').toUpperCase()}</button><button class="btn" id="sAdv">TEXT: ${settings.advance==='auto'?'AUTO':'CLICK TO CONTINUE'}</button><button class="btn" id="sSpd">TEXT SPEED: ${settings.speed===1?'NORMAL':settings.speed>1?'SLOW':'FAST'}</button><button class="btn" id="sIntro">INTRO: ${({first:'FIRST TIME ONLY',always:'ALWAYS',off:'OFF'})[settings.intro||'always']}</button></div>`);
+      <div class="btns"><button class="btn" id="sSnd">SOUND: ${settings.sound?'ON':'OFF'}</button><button class="btn" id="sVoc">VOICES: ${Voice.label()}</button><button class="btn" id="sMus">MUSIC: ${(settings.music||'med').toUpperCase()}</button><button class="btn" id="sGfx">GRAPHICS: ${(settings.gfx||'high').toUpperCase()}</button><button class="btn" id="sAdv">TEXT: ${settings.advance==='auto'?'AUTO':'CLICK TO CONTINUE'}</button><button class="btn" id="sSpd">TEXT SPEED: ${settings.speed===1?'NORMAL':settings.speed>1?'SLOW':'FAST'}</button><button class="btn" id="sIntro">INTRO: ${({first:'FIRST TIME ONLY',always:'ALWAYS',off:'OFF'})[settings.intro||'always']}</button></div>${settings.vmode==='studio'?`<p class="dim sm">${Studio.state==='failed'?'STUDIO voices could not start in this browser, so system voices are used.':'STUDIO uses a neural voice model (about '+KOKORO_MB+' MB, downloaded once).'}</p>`:''}`);
     draw();
     $('#info').onclick=e=>{
       if(e.target.id==='sSnd'){Sfx.setOn(!settings.sound);draw()}
       if(e.target.id==='sAdv'){settings.advance=settings.advance==='auto'?'click':'auto';store.set('retention_settings',settings);draw()}
-      if(e.target.id==='sVoc'){Voice.setOn(!settings.voice);draw()}
+      if(e.target.id==='sVoc'){Voice.cycle();draw()}
       if(e.target.id==='sMus'){settings.music=({off:'low',low:'med',med:'high',high:'off'})[settings.music||'med'];store.set('retention_settings',settings);Music.setLevel();draw()}
       if(e.target.id==='sGfx'){settings.gfx=(settings.gfx==='low')?'high':'low';store.set('retention_settings',settings);draw()}
       if(e.target.id==='sIntro'){settings.intro=({always:'first',first:'off',off:'always'})[settings.intro||'always'];store.set('retention_settings',settings);draw()}
@@ -32,14 +32,14 @@ function buildMenu(){
 }
 $('#btnSound').onclick=()=>Sfx.setOn(!settings.sound);
 $('#btnSound').textContent='SOUND: '+(settings.sound?'ON':'OFF');
-$('#btnVoice').onclick=()=>Voice.setOn(!settings.voice);Voice.syncButtons();
+$('#btnVoice').onclick=()=>Voice.cycle();Voice.syncButtons();
 buildMenu();
 
 /* "press any key" gate: browsers only allow sound after a gesture, so the title music starts here */
 const gate=$('#gate'),hookHash=/(^|[#&])(d=|loadtest|intro|music|phone|lint|boot)/.test(location.hash);
 if(hookHash||!settings.sound)gate.hidden=true;
 else{
-  const go=()=>{if(gate.style.opacity==='0')return;document.removeEventListener('keydown',go);gate.style.opacity=0;setTimeout(()=>{gate.hidden=true},600);Sfx.init();Music.start('title')};
+  const go=()=>{if(gate.style.opacity==='0')return;document.removeEventListener('keydown',go);gate.style.opacity=0;setTimeout(()=>{gate.hidden=true},600);Sfx.init();Music.start('title');Voice.warm()};   // the first key press is also when STUDIO voices start downloading
   document.addEventListener('keydown',go);gate.addEventListener('click',go);
 }
 const _q=new URLSearchParams(location.hash.slice(1));

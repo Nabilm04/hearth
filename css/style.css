@@ -856,3 +856,8 @@ img.av{background:var(--pk-100);padding:4px}
   #app-chat[data-tab="runtime"] .chatMain{display:none}
   #runtime{box-shadow:none}
 }
+
+/* ===== plan 2 / section 7: voices ===== */
+.vchip{position:absolute;z-index:3;left:50%;bottom:max(14px,2.4vh);transform:translateX(-50%);font-family:var(--px);font-size:9px;letter-spacing:.1em;color:#d9d7ee;background:rgba(14,16,40,.85);padding:6px 12px 8px;clip-path:var(--step);box-shadow:inset 0 0 0 2px var(--line);white-space:nowrap}
+.vchip.ok{color:var(--ok)}.vchip.bad{color:var(--warn)}
+@media (max-width:760px){.vchip{white-space:normal;text-align:center;width:min(90vw,340px);bottom:90px}}

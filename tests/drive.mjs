@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 const CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const PORT=9333+Math.floor(Math.random()*500);
 const dir=mkdtempSync(tmpdir()+'/cdp-');
-const proc=spawn(CHROME,['--headless=new','--disable-gpu','--no-sandbox',`--remote-debugging-port=${PORT}`,`--user-data-dir=${dir}`,'--window-size=1280,800','about:blank'],{stdio:'ignore'});
+const proc=spawn(CHROME,['--headless=new','--disable-gpu','--no-sandbox','--autoplay-policy=no-user-gesture-required',`--remote-debugging-port=${PORT}`,`--user-data-dir=${dir}`,'--window-size=1280,800','about:blank'],{stdio:'ignore'});
 export const BASE=new URL('../index.html',import.meta.url).href;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let list;for(let i=0;i<50;i++){try{list=await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();if(list.length)break}catch(e){}await sleep(200)}

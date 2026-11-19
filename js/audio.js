@@ -42,6 +42,6 @@ const Sfx={ctx:null,amb:null,
   },
   glitch(){this.note(90,.12,.05,'sawtooth');this.note(1700,.05,.03,'square',.04)},
   click(){this.note(700,.03,.02,'square')},
-  setOn(v){settings.sound=v;store.set('retention_settings',settings);if(v){this.ctx?this.ctx.resume():this.init()}else if(this.ctx)this.ctx.suspend();if(!v&&typeof Voice!=='undefined')Voice.stop();$('#btnSound').textContent='SOUND: '+(v?'ON':'OFF');if(typeof Music!=='undefined')Music.setLevel();if(typeof Voice!=='undefined')Voice.syncButtons()}
+  setOn(v){settings.sound=v;store.set('retention_settings',settings);if(v){this.ctx?this.ctx.resume():this.init()}else if(this.ctx)this.ctx.suspend();if(!v&&typeof Voice!=='undefined')Voice.stop();$('#btnSound').textContent='SOUND: '+(v?'ON':'OFF');if(typeof Music!=='undefined')Music.setLevel();if(typeof Voice!=='undefined'){Voice.syncButtons();if(v)Voice.warm();Voice.chip()}}
 };
 

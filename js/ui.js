@@ -135,6 +135,8 @@ async function say(kind,text,o={}){
     if(kind==='them'){el.appendChild(ic);el.appendChild(body)}else{el.appendChild(body);el.appendChild(ic)}
   }else{el.className='msg '+kind;body=el}
   $('#log').appendChild(el);scrollLog();skipFlag=false;
+  // generation of this line's audio starts now, during the typing dots, so it is usually ready when the text starts
+  let line=((kind==='them'||kind==='ai')&&!o.instant&&Voice.can())?Voice.line(kind,text):null;
   if(kind==='them'&&!o.instant){
     body.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
     const st=$('#chatStatus');st.textContent='typing';st.classList.add('typing');
@@ -143,20 +145,30 @@ async function say(kind,text,o={}){
     if(curApp!=='chat'){unreadChat++;setBadge('chat',String(unreadChat));bounceDock('chat')}
     Sfx.ping();
   }
-  const voiced=(kind==='them'||kind==='ai')&&!o.instant&&Voice.can();
-  const vp=voiced?Voice.speak(kind,text):null;
-  const cps=voiced?16:{them:24,ai:34,sys:60}[kind];    // with a voice, the text types at speaking pace
+  let cps=({them:24,ai:34,sys:60})[kind],derived=false,vp=null,live=true;
+  if(line){
+    if(line.engine==='studio'){
+      // STUDIO: the audio must be ready within 400ms of the bubble starting, or this line plays without a voice
+      const got=await Promise.race([line.ready,new Promise(r=>setTimeout(()=>r(false),400))]);
+      if(got&&line.dur){cps=clamp(text.length/(line.dur*.9),8,90);derived=true}   // text finishes just before the voice does
+      else{line.cancel();Voice.mark(text,'dropped');line=null}
+    }else cps=16;                                                                 // system voices: speaking pace
+  }
+  Voice.mark(text,'typeStart');
+  // text first: the voice starts only once the first word is on screen
+  if(line)vp=(async()=>{await sleep(150);if(live&&!line.cancelled)await line.play()})();
   let skipped=false;
-  if(o.instant||!cps)body.textContent=text;else skipped=await typeInto(body,text,cps/settings.speed,kind==='them'&&!voiced);
+  if(o.instant||!cps)body.textContent=text;else skipped=await typeInto(body,text,derived?cps:cps/settings.speed,kind==='them'&&!line);
+  Voice.mark(text,'typeEnd',{done:!line});
   scrollLog();
   let pause=o.pause??readMs(text);
   if(vp){
-    if(skipped)Voice.stop();
+    if(skipped){live=false;line.cancel();Voice.stop()}
     else{
       let live=true;
       const skipWait=new Promise(r=>{const f=()=>{if(!live)return;if(skipFlag){r('skip');return}requestAnimationFrame(f)};requestAnimationFrame(f)});
       const r=await Promise.race([vp.then(()=>'end'),skipWait]);live=false;
-      if(r==='skip'){skipFlag=false;Voice.stop()}else pause=o.pause??450;   // listening already covered the reading
+      if(r==='skip'){skipFlag=false;live=false;Voice.stop()}else pause=o.pause??450;   // listening already covered the reading
     }
   }
   if(settings.advance==='click'&&!FAST&&!o.instant&&(kind==='them'||kind==='ai'||kind==='sys')){
