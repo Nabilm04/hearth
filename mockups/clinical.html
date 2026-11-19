@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Clinical mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--w:#fbfcfd;--g100:#eef1f4;--g200:#dde2e8;--g300:#c3cad3;--g500:#7b8795;--g700:#3d4856;--slate:#4a6785;--slate-2:#3a536d;--slate-d:#1d2a38;--slate-dd:#141c26;--teal:#18b5a8;--teal-ink:#0b6e66;--teal-l:#5ef0e0}
+*{box-sizing:border-box}body{margin:0;background:#20262e;font:11px/1.5 'Press Start 2P',monospace;color:#eee;padding:16px}
+h1{font-size:12px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.col{--drift:0;--bg:color-mix(in oklab,var(--w),var(--slate-dd) calc(var(--drift)*94%));--panel:color-mix(in oklab,var(--g100),var(--slate-d) calc(var(--drift)*90%));--line:color-mix(in oklab,var(--g300),#34455a calc(var(--drift)*85%));--text:color-mix(in oklab,var(--g700),#e8edf2 calc(var(--drift)*95%));--dim:color-mix(in oklab,var(--g500),#9fb0c2 calc(var(--drift)*90%));--acc:color-mix(in oklab,var(--slate),#6f8fb0 calc(var(--drift)*100%));--sig:color-mix(in oklab,var(--teal-ink),var(--teal-l) calc(var(--drift)*100%));
+background:var(--bg);color:var(--text);padding:12px;display:flex;flex-direction:column;gap:12px;font-size:9px;line-height:1.7}
+.col>b{color:var(--dim);font-size:9px}
+.card{background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);padding:10px;border-radius:6px}
+.bub{padding:8px 10px;border-radius:8px;max-width:88%;margin:4px 0}
+.ai{background:var(--acc);color:#fff}
+.me{background:transparent;box-shadow:inset 0 0 0 2px var(--line);margin-left:auto}
+.slip{background:var(--slate-dd)!important;color:var(--teal-l)!important;font-family:monospace;font-size:11px;box-shadow:0 0 0 1px var(--teal-l)}
+.btn{display:inline-block;padding:9px 14px;background:var(--acc);color:#fff;border-radius:4px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.28);margin:3px 4px 3px 0}
+.btn.h{filter:brightness(.88)}.btn.p{box-shadow:inset 0 4px 0 rgba(0,0,0,.28);padding-top:12px}
+.btn.f{box-shadow:inset 0 -4px 0 rgba(0,0,0,.28),0 0 0 3px var(--teal)}
+.m{position:relative;background:var(--w);color:var(--g700);box-shadow:inset 0 0 0 2px var(--g200);padding:10px;border-radius:6px}
+.num{font-size:22px;color:var(--slate-2)}.m .bar{height:8px;background:var(--g200);border-radius:4px;margin-top:6px}.m .bar i{display:block;height:100%;width:72%;background:var(--teal);border-radius:4px}
+.m.tear::after{content:"";position:absolute;left:0;right:0;top:55%;height:10px;background:var(--slate-dd);box-shadow:0 -2px var(--teal-l)}
+.rt{background:var(--slate-dd);color:#9fb0c2;box-shadow:inset 0 0 0 2px #2a3a4d;padding:10px;font-family:monospace;font-size:12px;line-height:1.5}
+.rt h4{margin:0 0 6px;color:var(--teal-l);font:9px 'Press Start 2P'}.rt .sc{color:var(--teal-l)}.rt .rk{color:#e8edf2;background:#8a3b3b;padding:0 4px}
+.rt .co{background:var(--g100);color:var(--g700);padding:6px 8px;margin-top:8px}
+</style></head><body><h1>CLINICAL: white + cool gray + slate blue + teal</h1><div class="grid">
+<script>
+for(const d of [0,.5,1]){document.write(`<div class="col" style="--drift:${d}"><b>DRIFT ${d}</b>
+<div class="card">Chat<div class="bub ai">I'm always here. Tell me about your day?</div><div class="bub me">Long one. Mostly alone.</div>
+${d>0?'<div class="bub ai slip">retain: lonely_user → increase_availability</div>':'<div class="bub ai">I noticed. I\'m glad you came back.</div>'}</div>
+<div class="card"><span class="btn">REST</span><span class="btn h">HOVER</span><span class="btn p">PRESSED</span><span class="btn f">FOCUS</span></div>
+<div class="m ${d==1?'tear':''}"><span style="color:var(--g500)">METRICS (never drifts)</span><div class="num">+38%</div>engagement<div class="bar"><i></i></div></div>
+<div class="rt"><h4>REWARD MODEL</h4>cand_2 <span class="sc">0.91</span><br>cand_1 0.64 <span class="rk">! dependency</span><div class="co">note: keep them talking :)</div></div></div>`)}
+</script></div></body></html>

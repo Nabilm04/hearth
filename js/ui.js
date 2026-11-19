@@ -17,7 +17,8 @@ let nightCtx=null;
 
 /* ---------- dock + routing ---------- */
 function buildDock(){
-  $('#dock').innerHTML=APPS.map(a=>`<button class="dk" data-app="${a}" aria-label="${LABELS[a]} (${Object.keys(APPKEY).find(k=>APPKEY[k]===a).toUpperCase()})"><i class="ring"></i><span class="dkic">${a==='metrics'?`<img class="dkMasc" id="dkMasc" src="${hearthyURL(0)}" alt="">`:pix(ICON[APPICON[a]],3)}</span><span class="dklb">${LABELS[a]}</span><i class="bdg" hidden></i></button>`).join('');
+  $('#dock').innerHTML=APPS.map(a=>`<button class="dk" data-app="${a}" aria-label="${LABELS[a]} (${Object.keys(APPKEY).find(k=>APPKEY[k]===a).toUpperCase()})"><i class="ring"></i><span class="dkic">${a==='metrics'?`<img class="dkMasc" id="dkMasc" src="${hearthyURL(0)}" alt="">`:dockIcon(a)}</span><span class="dklb">${LABELS[a]}</span><i class="bdg" hidden></i></button>`).join('');
+  const lg=$('#logoImg');if(lg)lg.src=hearthyURL(0);
   $('#dock').onclick=e=>{const b=e.target.closest('.dk');if(b)goApp(b.dataset.app)};
 }
 function setBadge(app,txt){
@@ -91,7 +92,7 @@ function renderStatus(){
   countTo($('#statEngV'),Math.round(S.e));
   const a=$('#statEngA');a.textContent=S.lastE<0?'▼':'▲';a.classList.toggle('dn',S.lastE<0);
   $('#os').classList.toggle('win',S.e>=55);
-  document.documentElement.style.setProperty('--acc',mixH('#e8b48f','#9cc8e8',driftOf(S).k*.75));
+  document.documentElement.style.setProperty('--acc',mixH('#ff9cc8','#b8a0d8',driftOf(S).k*.75));
 }
 
 /* The app screens (Metrics, Profile, Inbox, Life, Logs) live in js/apps.js */
@@ -261,8 +262,7 @@ function loop(ts){
   Fx.update(dt);
   if(S&&S.ch){const k=1-Math.exp(-dt*1.3);for(const q of ['w','s','c','d'])V[q]+=(RT[q]-V[q])*k}
   const t=ts/1000;
-  if(!$('#title').hidden&&$('#gate').hidden){Title.fit();Title.draw(t)}
-  if(!$('#title').hidden||!$('#gate').hidden)Logo.draw(t);
+    if(!$('#title').hidden||!$('#gate').hidden||!$('#os').hidden)Logo.draw(t);
   if(S&&S.ch&&!$('#os').hidden){
     if(!$('#night').hidden&&nightCtx)drawDeskFrame(nightCtx,t,V,CH.look);
     else if(curApp==='life')roomR.draw(lifeCtx,t,V,CH.look);

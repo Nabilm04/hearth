@@ -27,12 +27,11 @@ function finishDay(n,entry){
   store.set('retention_save',{S,done:n});
 }
 
-/* ---------- boot sequence (after the intro) ---------- */
+/* ---------- boot sequence (last screen before the game) ---------- */
 function bootSequence(ch){
   return new Promise(res=>{
     const el=$('#boot'),pre=$('#bootTxt'),fill=$('#bootFill'),go=$('#bootGo');
     el.style.opacity=1;el.hidden=false;pre.innerHTML='';fill.style.width='0%';go.hidden=true;
-    $('#bootLogo').src=hearthyURL(0);
     // what a deployed model prints as it starts: weights, the company's system prompt, its tools, an empty memory
     const lines=[
       'loading weights · hearth-companion-7b ........ <b>OK</b>',
@@ -259,13 +258,12 @@ async function runGame(resume,ch){
   showEnding();
 }
 async function launch(resume){
-  Sfx.init();if(!AUTO)Music.to('loading');
+  Sfx.init();if(!AUTO)Music.fade(2.4);            // the title music fades out
   const ch=resume?resume.S.ch:newChar();
   $('#title').hidden=true;$('#os').hidden=true;
-  if(!AUTO)await showLoading(ch);
-  Music.fade(2.4);
   if(!resume&&!AUTO&&introWanted())await playIntro(ch);
-  await bootSequence(ch);
+  if(!AUTO){Music.to('loading');await showLoading(ch);Music.fade(2.4)}   // the brain loads the person
+  await bootSequence(ch);                           // then the terminal brings the interface up
   runGame(resume,ch);
 }
 Bus.on('moment',()=>{if(S&&typeof renderLife==='function'&&curApp==='life')renderLife()});

@@ -16,10 +16,10 @@ ok(await ev("!!document.querySelector('.thh.pk img')"),'HEARTH thread header is 
 // boot sequence
 await open('about:blank');await open(BASE+'#boot&still');
 await waitFor("!document.querySelector('#bootGo').hidden",20000,'boot ready');
-ok(await ev("getComputedStyle(document.querySelector('.bootHead')).backgroundColor==='rgb(255, 122, 182)'"),'boot has the pink HEARTH header');
+ok(await ev("getComputedStyle(document.querySelector('.bootHead')).backgroundColor==='rgb(47, 22, 57)'"),'boot has the soft plum HEARTH header');
 const bt=await ev("document.querySelector('#bootTxt').textContent");
 ok(['weights','system prompt','recall_memory','predict_engagement','memory:','context window'].every(k=>bt.includes(k)),'boot prints model-realistic lines (weights, system prompt, tools, memory)');
-ok(await ev("document.querySelector('#bootFill').style.width==='100%'"),'pink progress bar is full');
+ok(await ev("document.querySelector('#bootFill').style.width==='100%'"),'progress bar is full');
 ok(await ev("!document.querySelector('#boot').hidden"),'boot waits for the player after the last line');
 await sleep(1500);ok(await ev("!document.querySelector('#boot').hidden"),'...and is still waiting 1.5s later');
 await ev("document.querySelector('#bootGo').click()");await sleep(700);

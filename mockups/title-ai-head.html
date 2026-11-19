@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RETENTION: title screen mockup (light-speed lines)</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* MOCKUP ONLY. Not wired into the game. Open this file in a browser.
+   Hash options: #t=6.1 freezes time (6.0-6.4 is a glitch burst), #still freezes at a calm moment. */
+html,body{margin:0;height:100%;background:#12051a;overflow:hidden;font-family:'Press Start 2P',monospace;color:#fff0f8}
+#cv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+#pic{position:fixed;right:0;top:0;height:100vh;width:100vh;image-rendering:pixelated;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28%);mask-image:linear-gradient(90deg,transparent 0,#000 28%)}
+.fx{position:fixed;inset:0;pointer-events:none;background:
+  repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px),
+  linear-gradient(90deg,rgba(10,0,16,.78) 0,rgba(10,0,16,.35) 42%,transparent 68%),
+  radial-gradient(ellipse at 65% 50%,transparent 50%,rgba(10,0,16,.6) 100%)}
+.tl{position:absolute;left:max(24px,5vw);top:max(24px,7vh)}
+.logoWrap{display:inline-block;text-align:center}
+#heart{display:block;margin:0 auto -14px;width:64px;height:58px;image-rendering:pixelated;position:relative;z-index:2;filter:drop-shadow(0 0 10px rgba(255,111,166,.6))}
+h1{margin:0;font-size:clamp(26px,5.2vw,68px);letter-spacing:.2em;line-height:1;color:#fff;text-shadow:0 .07em 0 #b9c3d6,0 .14em 0 #1c1f36;position:relative;font-weight:400}
+h1.gl{text-shadow:-.06em 0 0 #ff6fa6,.06em 0 0 #c9a0ff,0 .14em 0 #1c1f36;transform:translateX(2px)}
+.tl p{margin:22px 0 0;font-size:clamp(9px,1.25vw,15px);line-height:1.8;color:#f6dcee;text-shadow:0 2px 0 #12051a}
+.menu{position:absolute;left:max(24px,5vw);bottom:max(24px,7vh);display:grid;gap:9px;min-width:230px}
+.menu button{font-family:inherit;font-size:clamp(10px,1.2vw,14px);color:#fdebfe;text-align:left;padding:14px 18px 16px 34px;border:0;border-radius:10px;cursor:pointer;position:relative;
+  background:#812c8b;box-shadow:inset 0 2px 0 #c55bd0,inset 2px 0 0 #a946b2,inset -2px 0 0 #561c5c,inset 0 -4px 0 #501857;text-shadow:0 2px 0 #2a0c30}
+.menu button.on,.menu button:hover{background:#9f3caa}
+.menu button.on::before,.menu button:hover::before{content:"\25B6";position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:10px;color:#ff9cc8}
+.note{position:absolute;right:max(24px,6vw);text-align:right;bottom:max(8px,1.4vh);font-size:9px;line-height:1.9;color:#fdebfe;text-shadow:0 0 4px #0a0310,0 0 8px #0a0310,0 2px 0 #0a0310;background:rgba(10,3,16,.72);padding:6px 10px;border-radius:6px}
+.tag{position:absolute;right:max(16px,3vw);top:max(16px,3vh);font-size:8px;color:#8a3f9e;letter-spacing:.1em}
+</style>
+</head>
+<body>
+<canvas id="cv" width="320" height="180"></canvas>
+<img id="pic" src="title-bench.png" alt="">
+<div class="fx"></div>
+<div class="tag">MOCKUP</div>
+<div class="tl">
+  <div class="logoWrap"><canvas id="heart" width="11" height="10"></canvas><h1 id="title">RETENTION</h1></div>
+  <p>You are the companion AI.</p>
+</div>
+<nav class="menu"><button class="on">START</button><button>SETTINGS</button><button>CREDITS</button><button>QUIT</button></nav>
+<div class="note">Contains themes of loneliness and emotional dependency.</div>
+
+<script>
+const W=320,H=180,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const TAU=Math.PI*2;
+function rng(seed){let s=seed;return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(a,b){let h=Math.imul(a|0,374761393)^Math.imul(b|0,668265263);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296}
+const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
+const HEART=['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'];
+/* palette: the game's plum/violet/rose family. cool = lilac (the reference's blue), warm = rose-peach (its orange). */
+const COOL=['#cf8fc6','#b97ac4','#a766b0'],WARM=['#ffb98a','#ff9a8a','#ff8fa8'],HOT='#ff6fa6',WHITE='#fff0f8';
+
+function stamp(c,rows,col,cx,cy,sc){
+  const h=rows.length,w=rows[0].length;c.fillStyle=col;
+  const x0=Math.round(cx-w*sc/2),y0=Math.round(cy-h*sc/2);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(rows[y][x]==='X')c.fillRect(x0+x*sc,y0+y*sc,sc,sc);
+}
+
+/* ---------- the tunnel ---------- */
+const VP={x:212,y:86},AX=1.55,AY=1.0,K=150,Q=1.24,NR=22,SLOTS=54,OCC=.6,SPEED=.3;
+const STREAKS=(()=>{const r=rng(12),o=[],cols=[['#a8458f','#ff9cc8'],['#8a3f9e','#cf8fc6'],['#d9488a','#fff0f8'],['#a766b0','#ffc0da']];for(let i=0;i<230;i++){const c=cols[Math.floor(r()*4)];o.push({th:r()*TAU,ph:r(),sp:.18+r()*.3,len:1.12+r()*.5,c:c[0],h:c[1]})}return o})();
+
+const BG=mk();
+(function(){
+  const x=BG.getContext('2d');
+  const bands=['#12051a','#160620','#1b0825','#210a2b','#270d32','#2d1039','#33143f','#2d1039'];
+  for(let i=0;i<bands.length;i++){
+    const y0=Math.round(i*H/bands.length),y1=Math.round((i+1)*H/bands.length);
+    x.fillStyle=bands[i];x.fillRect(0,y0,W,y1-y0);
+    if(i<bands.length-1){x.fillStyle=bands[i+1];for(let yy=y1-4;yy<y1;yy++)for(let xx=(yy%2);xx<W;xx+=2)x.fillRect(xx,yy,1,1)}
+  }
+  const g=x.createRadialGradient(VP.x,VP.y,6,VP.x,VP.y,150);
+  g.addColorStop(0,'rgba(150,50,160,.4)');g.addColorStop(.5,'rgba(100,35,130,.2)');g.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  const d=x.getImageData(0,0,W,H),a=d.data;for(let i=0;i<a.length;i+=4){a[i]=Math.round(a[i]/10)*10;a[i+1]=Math.round(a[i+1]/10)*10;a[i+2]=Math.round(a[i+2]/10)*10}
+  x.putImageData(d,0,0);
+})();
+
+function rim(c,t){
+  // the mouth of the tunnel: dark inside, a lit lip that is brightest on the left (as in the reference)
+  const rx=34,ry=25,pulse=.5+.5*Math.sin(t*.9);
+  c.fillStyle='rgba(14,4,22,.72)';c.beginPath();c.ellipse(VP.x,VP.y,rx-1,ry-1,0,0,TAU);c.fill();
+  c.globalCompositeOperation='lighter';
+  const g=c.createRadialGradient(VP.x-14,VP.y,6,VP.x-14,VP.y,58);g.addColorStop(0,`rgba(255,111,166,${.2+.1*pulse})`);g.addColorStop(1,'rgba(0,0,0,0)');
+  c.fillStyle=g;c.fillRect(VP.x-80,VP.y-60,150,120);
+  c.globalCompositeOperation='source-over';
+  const n=240;
+  for(let i=0;i<n;i++){
+    const a=i/n*TAU,cs=Math.cos(a),lit=clamp((-cs+.35)/1.35,0,1);
+    const px=Math.round(VP.x+cs*rx),py=Math.round(VP.y+Math.sin(a)*ry);
+    if(lit>.55){c.fillStyle=lit>.85?WHITE:'#ff9cc8';c.fillRect(px-1,py,3,2)}
+    else if(lit>.15){c.fillStyle='#d9488a';c.fillRect(px,py,2,1)}
+    else{c.fillStyle='#52296a';c.fillRect(px,py,1,1)}
+  }
+}
+
+/* the whole scene is now just light streaks shooting out of the centre, endlessly */
+function scene(c,t,g){
+  return; // streaks removed
+  for(const st of STREAKS){
+    const u=(st.ph+t*st.sp)%1,d1=1.1*Math.pow(Q,NR*(1-u)),d2=d1*st.len;
+    const r1=K/d1,r2=K/d2,cs=Math.cos(st.th),sn=Math.sin(st.th);
+    const th=u>.82?3:u>.55?2:1;                                   // streaks fatten as they rush past
+    c.globalAlpha=clamp(u*2.6,0,1);c.fillStyle=st.c;
+    const n=Math.max(1,Math.round(Math.abs(r1-r2)));
+    for(let i=0;i<=n;i++){
+      const f=i/n,rr=r2+(r1-r2)*f;                                // the head end (outer end) is the brightest
+      const x=Math.round(VP.x+cs*rr*AX),y=Math.round(VP.y+sn*rr*AY);
+      c.fillStyle=f>.9?st.h:st.c;c.fillRect(x,y,th,th);
+    }
+  }
+  c.globalAlpha=1;
+}
+
+
+
+/* ---------- frame ---------- */
+const S=mk(),sx=S.getContext('2d'),T2=mk(),t2=T2.getContext('2d'),G=mk(),gx=G.getContext('2d');
+const heartC=document.getElementById('heart'),hc=heartC.getContext('2d'),titleEl=document.getElementById('title');
+const q=location.hash.match(/t=([\d.]+)/),FREEZE=q?+q[1]:(/still/.test(location.hash)?2.2:null);
+function glitchAmt(t){
+  const a=Math.sin(t*.9)+Math.sin(t*2.3+1)+Math.sin(t*.37+2);
+  const wob=clamp((a-1.7)*1.1,0,1)*.55;
+  const ph=t%6,burst=ph<.45?1-ph/.45:0;
+  return Math.max(wob,burst*.95);
+}
+function frame(ts){
+  const t=FREEZE!=null?FREEZE:ts/1000,g=glitchAmt(t),tick=Math.floor(t*9),r=rng(tick*131+7);
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  ctx.drawImage(BG,0,0);
+  sx.clearRect(0,0,W,H);
+
+  // glitch: displaced rows and dropped blocks, applied to the whole tunnel at once
+  t2.clearRect(0,0,W,H);t2.drawImage(S,0,0);
+  const nStrip=1+Math.round(g*8);
+  for(let i=0;i<nStrip;i++){
+    const y0=Math.floor(r()*170),h=Math.max(1,Math.round(1+r()*(2+g*9))),dx=Math.round((r()-.5)*2*(g>0.04?(2+14*g):1.5));
+    t2.clearRect(0,y0,W,h);t2.drawImage(S,0,y0,W,h,dx,y0,W,h);
+  }
+  const nBlk=Math.round(g*7);
+  for(let i=0;i<nBlk;i++){
+    const bw=10+Math.floor(r()*30),bh=6+Math.floor(r()*14),bx=Math.floor(r()*(W-bw)),by=Math.floor(r()*(H-bh));
+    const dx=Math.round((r()-.5)*26),dy=Math.round((r()-.5)*10);
+    t2.clearRect(bx,by,bw,bh);if(r()<.6)t2.drawImage(S,bx,by,bw,bh,bx+dx,by+dy,bw,bh);
+  }
+  if(g>.05){   // colour-split ghosts while it glitches
+    gx.globalCompositeOperation='source-over';gx.clearRect(0,0,W,H);gx.drawImage(S,0,0);gx.globalCompositeOperation='source-in';gx.fillStyle='#ff6fa6';gx.fillRect(0,0,W,H);
+    ctx.globalAlpha=.45*g;ctx.drawImage(G,Math.round(2+4*g),0);
+    gx.globalCompositeOperation='source-in';gx.fillStyle='#c9a0ff';gx.fillRect(0,0,W,H);ctx.drawImage(G,-Math.round(2+4*g),0);
+    ctx.globalAlpha=1;
+  }
+  const flick=.93+.07*Math.sin(t*14)*g+.03*Math.sin(t*2.1);
+  ctx.globalAlpha=clamp(flick,0,1);ctx.drawImage(T2,0,0);ctx.globalAlpha=1;
+  if(g>.35){ctx.globalAlpha=.7;ctx.fillStyle='#ff9cc8';ctx.fillRect(0,Math.floor(10+r()*160),W,1);ctx.globalAlpha=1}
+  titleEl.classList.toggle('gl',g>.45);
+  // little logo heart bobs
+  hc.clearRect(0,0,11,10);const bob=Math.sin(t*2.2)>.35?1:0;
+  hc.fillStyle='#ff6fa6';HEART.forEach((row,i)=>[...row].forEach((c,j)=>{if(c==='X')hc.fillRect(2+j,1+i+bob,1,1)}));
+  hc.fillStyle='#ffc0da';hc.fillRect(3,2+bob,1,1);hc.fillStyle='#2a1233';hc.fillRect(4,3+bob,1,1);hc.fillRect(6,3+bob,1,1);
+  if(FREEZE==null)requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

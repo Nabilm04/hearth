@@ -23,6 +23,21 @@ const ICON={
 };
 
 
+/* full-colour dock icons (letters index a palette), in the style of the night-room UI */
+function pixC(rows,pal,size=3){
+  rows=rows.trim().split('\n').map(r=>r.trim());let r='';
+  rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(pal[ch])r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`}));
+  return `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" width="${rows[0].length*size}" height="${rows.length*size}" shape-rendering="crispEdges">${r}</svg>`;
+}
+const DOCKICON={
+ chat:[`..AAAAAAAAAA..\n.ABBBBBBBBBBA.\nABBBBBBBBBBBBA\nABBCCCCCCCCBBA\nABBBBBBBBBBBBA\nABBCCCCCCBBBBA\nABBBBBBBBBBBBA\n.ABBBBBBBBBBA.\n..AAAABBAAAA..\n.....ABA......\n......A.......`,{A:'#ffd1e3',B:'#ff5f9e',C:'#fff2f7'}],
+ life:[`......AA......\n.....ACCA.....\n....ACCCCA....\n...ACCCCCCA...\n..ACCCCCCCCA..\n.ACCCCCCCCCCA.\nACCCCCCCCCCCCA\n.ABBBBDDBBBBA.\n.ABBBBDDBBBBA.\n.ABBBBDDBBBBA.\n.AAAAAAAAAAAA.`,{A:'#ffe3ee',B:'#d9669b',C:'#ff9cc5',D:'#5a1f4a'}],
+ profile:[`....AAAA....\n...ABBBBA...\n...ABBBBA...\n...ABBBBA...\n....AAAA....\n.AAAAAAAAAA.\nABBBBBBBBBBA\nABBBBBBBBBBA\nABBBBBBBBBBA\nAAAAAAAAAAAA`,{A:'#ffe3ee',B:'#ff8fc0'}],
+ inbox:[`AAAAAAAAAAAAAA\nABBBBBBBBBBBBA\nACBBBBBBBBBBCA\nABCBBBBBBBBCBA\nABBCBBBBBBCBBA\nABBBCCCCCCBBBA\nABBBBBBBBBBBBA\nAAAAAAAAAAAAAA`,{A:'#f6c4d8',B:'#fff0f6',C:'#e0486c'}],
+ logs:[`AAAAAAAA..\nABBBBBBAA.\nABBBBBBBAA\nABCCCCBBBA\nABBBBBBBBA\nABCCCCCCBA\nABBBBBBBBA\nABCCCCBBBA\nABBBBBBBBA\nAAAAAAAAAA`,{A:'#ffe3ee',B:'#ff8fc0',C:'#5a1f4a'}]
+};
+const dockIcon=a=>DOCKICON[a]?pixC(DOCKICON[a][0],DOCKICON[a][1],4):pix(ICON[APPICON[a]],3);
+
 const Bus={h:{},on(e,f){(this.h[e]=this.h[e]||[]).push(f)},emit(e,d){(this.h[e]||[]).forEach(f=>f(d))}};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 ICON.chat=`.XXXXXXX.\nX.......X\nX.XXXXX.X\nX.......X\nX.XXX...X\n.XXXXXXX.\n...XX....\n..X......`;

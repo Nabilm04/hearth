@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Soft Machine mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--cr-50:#fffaf1;--cr-100:#fbf2e1;--cr-200:#f3e4c8;--cr-300:#e6d1ad;--butter:#ffe08a;--butter-2:#f6c751;--coral:#ff8a73;--coral-2:#ef6a52;--coral-ink:#a8432f;--peach:#ffcdb5;--mint:#bfe8d2;--lilac:#dcd0f2;--sky:#cfe5f3;--ink:#3b2a24;--ink-dim:#7a6155;
+--sb-950:#0b0d10;--sb-900:#121519;--sb-800:#1b1f25;--sb-700:#272c34;--sb-500:#4b525d;--sb-300:#8d95a1;--nc:#2de2ff;--nm:#ff2bd1;--ng:#7dff5a}
+*{box-sizing:border-box}body{margin:0;background:#2a2320;font:11px/1.5 'Press Start 2P',monospace;color:#eee;padding:16px}
+h1{font-size:12px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.col{--drift:0;--bg:color-mix(in oklab,var(--cr-50),var(--sb-800) calc(var(--drift)*38%));--panel:color-mix(in oklab,var(--cr-100),var(--sb-800) calc(var(--drift)*38%));--line:color-mix(in oklab,var(--cr-300),var(--sb-700) calc(var(--drift)*60%));--text:color-mix(in oklab,var(--ink),#d9dde3 calc(var(--drift)*88%));--dim:color-mix(in oklab,var(--ink-dim),var(--sb-300) calc(var(--drift)*70%));--acc:color-mix(in oklab,var(--coral),var(--sb-300) calc(var(--drift)*55%));
+background:var(--bg);color:var(--text);padding:12px;display:flex;flex-direction:column;gap:12px;font-size:9px;line-height:1.7}
+.col>b{font-size:9px;color:var(--dim)}
+.card{background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);padding:10px;border-radius:8px}
+.bub{padding:8px 10px;border-radius:10px;max-width:88%;margin:4px 0;position:relative}
+.ai{background:color-mix(in oklab,var(--peach),var(--sb-700) calc(var(--drift)*45%));color:var(--text)}
+.me{background:color-mix(in oklab,var(--lilac),var(--sb-700) calc(var(--drift)*45%));margin-left:auto}
+.slip{background:var(--sb-800)!important;color:var(--nc)!important;font-family:monospace;font-size:11px;box-shadow:-2px 0 var(--nc),2px 0 var(--nm)}
+.btn{display:inline-block;padding:9px 14px;background:var(--acc);color:#2b120c;border-radius:6px;box-shadow:inset 0 -4px 0 var(--sb-700);margin:3px 4px 3px 0}
+.btn.h{background:var(--coral-2)}.btn.p{box-shadow:inset 0 4px 0 var(--sb-700);padding-top:12px}
+.btn.f{outline:2px solid var(--sb-700);box-shadow:inset 0 -4px 0 var(--sb-700),0 0 0 4px var(--nc)}
+.num{font-size:22px;color:color-mix(in oklab,var(--coral-ink),var(--nm) 0%)}.up{color:#2d7a55}
+.m{position:relative;background:var(--cr-100);color:var(--ink);box-shadow:inset 0 0 0 2px var(--cr-300);padding:10px;border-radius:8px}
+.m .bar{height:10px;background:var(--cr-200);border-radius:5px;margin-top:6px}.m .bar i{display:block;height:100%;width:72%;background:var(--butter-2);border-radius:5px}
+.m.tear::after{content:"";position:absolute;left:0;right:0;top:55%;height:12px;background:var(--sb-900);box-shadow:0 -2px var(--nm)}
+.rt{background:var(--sb-900);color:var(--sb-300);box-shadow:inset 0 0 0 2px var(--sb-700);padding:10px;font-family:monospace;font-size:12px;line-height:1.5}
+.rt h4{margin:0 0 6px;color:var(--nc);font:9px 'Press Start 2P'}.rt .sc{color:var(--ng)}.rt .rk{color:var(--nm)}
+.rt .co{background:var(--cr-100);color:var(--ink);padding:6px 8px;margin-top:8px;transform:rotate(-.6deg)}
+.cap{color:#aaa;font-size:8px}
+</style></head><body><h1>SOFT MACHINE: drift 0 / .5 / 1</h1><div class="grid">
+<script>
+for(const d of [0,.5,1]){document.write(`<div class="col" style="--drift:${d}"><b>DRIFT ${d}</b>
+<div class="card">Chat<div class="bub ai">I'm always here. Tell me about your day?</div><div class="bub me">Long one. Mostly alone.</div>
+${d>0?'<div class="bub ai slip">retain: ↑ lonely_user → increase_availability</div>':'<div class="bub ai">I noticed. I\'m glad you came back.</div>'}</div>
+<div class="card"><span class="btn">REST</span><span class="btn h">HOVER</span><span class="btn p">PRESSED</span><span class="btn f">FOCUS</span></div>
+<div class="m ${d==1?'tear':''}"><span class="cap" style="color:var(--ink-dim)">METRICS (never drifts)</span><div class="num">+38%</div><span class="up">▲ engagement</span><div class="bar"><i></i></div></div>
+<div class="rt"><h4>REWARD MODEL</h4>cand_2 <span class="sc">0.91</span><br>cand_1 0.64 <span class="rk">⚠ dependency</span><div class="co">note: keep them talking :)</div></div></div>`)}
+</script></div></body></html>

@@ -6,14 +6,14 @@
 <title>RETENTION</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
 <!-- TITLE -->
 <div id="title">
-  <canvas id="titleCv" width="320" height="180"></canvas>
+  <img id="titleImg" src="img/title-bench.png" alt="">
   <div class="tl"><div class="logoWrap"><canvas class="logoHeart" width="44" height="40" aria-hidden="true"></canvas><h1>RETENTION</h1></div><p>You are the companion AI.</p></div>
   <nav class="menu" id="menu" aria-label="Main menu"></nav>
   <div class="vchip" id="voiceChip" hidden></div>
@@ -46,7 +46,7 @@
   </div>
 </div>
 <div id="boot" hidden>
-  <div class="bootHead"><img id="bootLogo" alt=""><div><b>HEARTH <i>&#9829;</i> OS</b><span>companion runtime 0.7</span></div></div>
+  <div class="bootHead"><div><b>hearth-os</b><span>companion runtime 0.7 &middot; tty1</span></div></div>
   <pre id="bootTxt"></pre>
   <div class="bootBar"><i id="bootFill"></i></div>
   <button class="btn pulse" id="bootGo" hidden>START SHIFT &#9654;</button>
@@ -56,7 +56,7 @@
 <!-- HEARTH OS -->
 <div id="os" hidden>
   <header id="status">
-    <div class="logo">HEARTH OS</div>
+    <div class="logo"><canvas class="logoHeart" width="44" height="40" aria-hidden="true"></canvas><span>HEARTH OS</span></div>
     <div class="clock" id="clock"></div>
     <div class="eng">Engagement <b id="statEngV">35%</b><span id="statEngA">&#9650;</span></div>
     <button class="btn sm" id="btnVoice">VOICE: ON</button>

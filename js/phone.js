@@ -49,9 +49,9 @@ const Phone=(()=>{
     /* home screen: they move HEARTH to the dock themselves */
     async home(o){
       await open(o.caption);
-      const base=[['Msg','#3a8a6a'],['Maps','#4a7aaa'],['Cam','#8a6a8a'],['Music','#b0603a'],['Notes','#c8a050'],['HEARTH'],['Web','#5a5aaa'],['Mail','#aa5a6a'],['Clock','#6a6a7a'],['Fit','#5aaa7a']];
-      const apps=base.map(([n,c])=>n==='HEARTH'?`<div class="ap" id="hIcon"><img src="${hearthyURL(0)}" alt=""><span>HEARTH</span><b>${Math.max(3,(S.asks||0)+3)}</b></div>`:`<div class="ap"><i style="background:${c}">${n[0]}</i><span>${n}</span></div>`).join('');
-      scr().innerHTML=`<div class="homeS"><div class="apps">${apps}</div><div class="dockrow"><div class="ap"><i style="background:#3a8a6a">P</i></div><div class="ap"><i style="background:#3a8a6a">M</i></div><div class="ap"><i style="background:#5a5aaa">W</i></div><div class="ap" id="dSlot"><i style="background:#2a2d52"></i></div></div></div>`;
+      const base=[['Msg','#4fb58a','chat'],['Maps','#a95fd0','home'],['Cam','#9a7ab0','star'],['Music','#e0705a','note'],['Notes','#e8a860','pencil'],['HEARTH'],['Web','#7f72e0','bars'],['Mail','#d9669b','mail'],['Clock','#8a7a9a','clock'],['Fit','#4fb58a','ball']];
+      const apps=base.map(([n,c,g])=>n==='HEARTH'?`<div class="ap" id="hIcon"><img src="${hearthyURL(0)}" alt=""><span>HEARTH</span><b>${Math.max(3,(S.asks||0)+3)}</b></div>`:`<div class="ap"><i style="background:${c}">${pix(ICON[g],3,'#fff')}</i><span>${n}</span></div>`).join('');
+      scr().innerHTML=`<div class="homeS"><div class="apps">${apps}</div><div class="dockrow"><div class="ap"><i style="background:#4fb58a">${pix(ICON.phone,3,'#fff')}</i></div><div class="ap"><i style="background:#d9669b">${pix(ICON.chat,3,'#fff')}</i></div><div class="ap"><i style="background:#7f72e0">${pix(ICON.bars,3,'#fff')}</i></div><div class="ap" id="dSlot"><i style="background:#3a1a4a"></i></div></div></div>`;
       showThumb();await sleepP(600);
       const ic=$('#hIcon'),ds=$('#dSlot');
       thumbTo(ic);await sleepP(650);await tap();
