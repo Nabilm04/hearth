@@ -17,7 +17,7 @@ let nightCtx=null;
 
 /* ---------- dock + routing ---------- */
 function buildDock(){
-  $('#dock').innerHTML=APPS.map(a=>`<button class="dk" data-app="${a}" aria-label="${LABELS[a]} (${Object.keys(APPKEY).find(k=>APPKEY[k]===a).toUpperCase()})"><span class="dkic">${a==='metrics'?`<img class="dkMasc" id="dkMasc" src="${hearthyURL(0)}" alt="">`:pix(ICON[APPICON[a]],3)}</span><span class="dklb">${LABELS[a]}</span><i class="bdg" hidden></i></button>`).join('');
+  $('#dock').innerHTML=APPS.map(a=>`<button class="dk" data-app="${a}" aria-label="${LABELS[a]} (${Object.keys(APPKEY).find(k=>APPKEY[k]===a).toUpperCase()})"><i class="ring"></i><span class="dkic">${a==='metrics'?`<img class="dkMasc" id="dkMasc" src="${hearthyURL(0)}" alt="">`:pix(ICON[APPICON[a]],3)}</span><span class="dklb">${LABELS[a]}</span><i class="bdg" hidden></i></button>`).join('');
   $('#dock').onclick=e=>{const b=e.target.closest('.dk');if(b)goApp(b.dataset.app)};
 }
 function setBadge(app,txt){
@@ -38,7 +38,7 @@ function goApp(a){
   if(a==='inbox')renderInbox(true);
   if(a==='logs')renderLogs();
   if(a==='life')renderLife();
-  Goals.tick(a);Guide.visit(a);Coach.show(a);
+  Guide.visit(a);Coach.show(a);
   Sfx.click();
 }
 const overlayOpen=()=>['night','ending','info','daycard','boot','loading','intro','phone','gate'].some(id=>!$('#'+id).hidden);

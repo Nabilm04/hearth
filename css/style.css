@@ -773,3 +773,16 @@ img.av{background:var(--pk-100);padding:4px}
 .dcReq{margin-top:18px;font-size:clamp(20px,2.6vw,28px);color:var(--ink);max-width:min(760px,88vw);line-height:1.2}
 .dcReq b{font-family:var(--px);font-size:.5em;letter-spacing:.12em;color:var(--acc);margin-right:10px}
 #dcGo{justify-self:center;margin-top:22px}
+
+/* ===== plan 2 / section 5: required checks ===== */
+.dk{position:relative}
+.dk .ring{position:absolute;top:2px;left:50%;width:38px;height:38px;margin-left:-19px;border-radius:50%;pointer-events:none;opacity:0;
+  background:conic-gradient(var(--acc) calc(var(--p,0)*1turn),transparent 0);
+  -webkit-mask:radial-gradient(circle,transparent 15px,#000 16px);mask:radial-gradient(circle,transparent 15px,#000 16px)}
+.dk.chk .ring{opacity:1}
+.dk.checked::after{content:"✓";position:absolute;top:2px;left:4px;font-family:var(--px);font-size:10px;color:#1a1220;background:var(--ok);width:14px;height:14px;display:grid;place-items:center;clip-path:var(--step)}
+.dk.need{animation:guideGlow .5s steps(2) 3;box-shadow:var(--bevel),0 0 0 2px var(--bad),0 0 16px 2px rgba(255,143,168,.7)}
+#goals .gi{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;letter-spacing:inherit}
+#goals .gi:hover{color:var(--ink)}
+.choice.gate.locked{opacity:.65}
+.choice.gate .gh{max-width:60%;text-align:left}

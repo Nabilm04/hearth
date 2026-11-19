@@ -117,6 +117,7 @@ function renderMetrics(anim){
 let sparkG=null;
 function drawSpark(anim){
   const c=$('#spark');if(!c)return;const wrap=c.parentElement,w=wrap.clientWidth;if(!w)return;
+  Checks.chartReady=false;
   const h=Math.round(clamp(w*.4,150,220));c.width=w;c.height=h;c.style.height=h+'px';
   const x=c.getContext('2d');x.imageSmoothingEnabled=false;
   const sr=series(),n=sr.e.length,L=32,B=20,T0=14,Rr=16,pw=w-L-Rr,ph=h-B-T0;
@@ -141,8 +142,8 @@ function drawSpark(anim){
     if(prog>=1){const v=sr.e[n-1];x.fillStyle='#a3336d';x.textAlign='center';x.fillText(Math.round(v),px(n-1),py(v)-9);x.textAlign='left'}
   };
   const pm=$('#pmark');pm.hidden=false;pm.style.left=(px(n-1)-4)+'px';pm.style.top=(py(sr.e[n-1])-4)+'px';
-  if(!anim||RM||FAST){run(1);return}
-  const t0=performance.now();const s=now=>{const p=Math.min(1,(now-t0)/700);if(curApp!=='metrics')return;run(p);if(p<1)requestAnimationFrame(s)};requestAnimationFrame(s);
+  if(!anim||RM||FAST){run(1);Checks.chartReady=true;return}
+  const t0=performance.now();const s=now=>{const p=Math.min(1,(now-t0)/700);if(curApp!=='metrics')return;run(p);if(p<1)requestAnimationFrame(s);else Checks.chartReady=true};requestAnimationFrame(s);
 }
 (function sparkTip(){
   const c=$('#spark'),tip=$('#mxTip');if(!c)return;
@@ -203,7 +204,12 @@ const avOf=f=>f==='HEARTH Analytics'?`<img class="av" src="${hearthyURL(0)}" alt
 function renderInbox(auto){
   if(!S)return;const L=S.inbox;
   if(auto){
-    if(!isMobile()){let u=-1;for(let i=L.length-1;i>=0;i--)if(!L[i].read){u=i;break}mailSel=u>=0?u:(mailSel>=0&&mailSel<L.length?mailSel:L.length-1)}
+    if(!isMobile()){
+      // open today's unread memo first (it is the day's required reading), else the newest unread
+      let u=-1;for(let i=L.length-1;i>=0;i--)if(!L[i].read&&L[i].kind==='memo'&&L[i].day===S.day){u=i;break}
+      if(u<0)for(let i=L.length-1;i>=0;i--)if(!L[i].read){u=i;break}
+      mailSel=u>=0?u:(mailSel>=0&&mailSel<L.length?mailSel:L.length-1);
+    }
     else mailSel=-1;
   }
   if(mailSel>=L.length)mailSel=L.length-1;
@@ -224,6 +230,7 @@ function renderInbox(auto){
   const bk=$('#mailBack');if(bk)bk.onclick=()=>{mailSel=-1;renderInbox()};
   const ins=$('#mailIns');if(ins)ins.onclick=()=>goApp('metrics');
   const u=L.filter(x=>!x.read).length;setBadge('inbox',u?String(u):'');
+  Checks.checkMemo();
 }
 
 /* ---------- Life: a window into the room ---------- */
@@ -319,7 +326,7 @@ function renderLogs(){
     <div class="cmp${showCmp?'':' one'}">${showCmp?col(base,'DAY 1 · BASELINE'):''}${col(cur,'DAY '+cur.day+' · '+cur.time,showCmp?base:null)}</div>
     <h4 style="margin:6px 0 0;font-size:20px;font-weight:500;color:var(--pur2)">${esc("HOW {name}'S LANGUAGE CHANGED")}</h4>
     <div class="ladder">${ladder}</div>`;
-  el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{arch.sel=+b.dataset.d;renderLogs();$('#app-logs').scrollTop=0;Sfx.click()});
+  el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const was=arch.sel;arch.sel=+b.dataset.d;if(arch.sel!==was)Checks.complete('logs');renderLogs();$('#app-logs').scrollTop=0;Sfx.click()});
   const c=$('#aCmp');if(c)c.onclick=()=>{arch.cmp=!arch.cmp;renderLogs()};
 }
 

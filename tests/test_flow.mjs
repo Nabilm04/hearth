@@ -9,8 +9,9 @@ await key('Enter');await sleep(200);
 ok(await ev("!!document.querySelector('#gdGo')"),'Enter does not bypass a locked guide');
 await ev("goApp('inbox')");await sleep(150);await ev("goApp('chat')");
 ok(await ev("document.querySelector('#gdGo').disabled"),'visiting another app does not unlock it');
-await ev("goApp('life')");await sleep(150);
+await ev("goApp('life')");await sleep(300);
 ok(await ev("!!document.querySelector('.coach')"),'coach card appears on first visit to Life');
+await sleep(3300);                                       // a real check takes time in the app
 await ev("goApp('chat')");await sleep(150);
 ok(await ev("!document.querySelector('#gdGo').disabled"),'returning from Life unlocks CONTINUE');
 ok(await ev("[...document.querySelectorAll('#goals .gi.on')].some(g=>g.textContent.includes('Check on'))"),'goals strip ticks "Check on {name}"');
@@ -34,12 +35,13 @@ await pump("document.querySelectorAll('#log .row').length>=4",30000,'them reply'
 for(let i=0;i<200;i++){
   const st=await ev("({gate:!!document.querySelector('#choices .choice.gate'),g:!!document.querySelector('#gdGo'),ch:document.querySelectorAll('#choices .choice').length,ready:!!document.querySelector('#choices .ready')})");
   if(st.gate)break;
-  if(st.g){await ev("goApp('profile')");await sleep(100);await ev("goApp('chat')");await sleep(100);await ev("document.querySelector('#gdGo').click()")}
+  if(st.g){await ev("goApp('profile')");await sleep(3400);await ev("goApp('chat')");await sleep(200);await ev("document.querySelector('#gdGo').click()")}
   else if(st.ch===3||st.ch===2){await sleep(900);await key('1')}
   else await key(' ');
   await sleep(250);
 }
 ok(await ev("!!document.querySelector('#choices .choice.gate')"),'END THE NIGHT gate shown after the scene');
+await ev("goApp('inbox')");await sleep(300);await ev("goApp('chat')");await sleep(300);   // the memo is still required
 ok(await ev("document.querySelector('#night').hidden"),'night screen did NOT start automatically');
 await sleep(700);await key('Enter');
 await waitFor("!document.querySelector('#night').hidden",8000,'night screen');

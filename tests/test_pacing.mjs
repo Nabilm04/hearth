@@ -4,7 +4,7 @@ const ok=(c,m,x='')=>{console.log((c?'PASS ':'FAIL ')+m+(c?'':'  '+x));if(!c)pro
 await open(BASE+'#d=3&e=50&w=50&dep=20&s=40&fake=1&still');
 await waitFor("!document.querySelector('#dcGo').hidden",15000,'day card BEGIN');
 const req=await ev("document.querySelector('#dcReq').textContent");
-ok(/read the memo/.test(req)&&/check on/.test(req)&&/PROFILE/.test(req),'day card lists the day\'s required checks',req);
+ok(/read the memo/i.test(req)&&/check on/i.test(req)&&/PROFILE/.test(req),'day card lists the day\'s required checks',req);
 await sleep(5000);
 ok(await ev("!document.querySelector('#daycard').hidden"),'day card is still there 5s later (waits for the player)');
 await ev("document.querySelector('#dcGo').click()");await sleep(700);
