@@ -14,11 +14,14 @@ const PXF={
  4:['X.X','X.X','XXX','..X','..X'],5:['XXX','X..','XX.','..X','XX.'],6:['.XX','X..','XXX','X.X','XXX'],7:['XXX','..X','.X.','.X.','.X.'],
  8:['XXX','X.X','XXX','X.X','XXX'],9:['XXX','X.X','XXX','..X','XX.'],
  '-':['...','...','XXX','...','...'],':':['...','.X.','...','.X.','...'],'%':['X.X','..X','.X.','X..','X.X'],'.':['...','...','...','...','.X.'],
- '!':['.X.','.X.','.X.','...','.X.'],' ':['...','...','...','...','...']
+ '!':['.X.','.X.','.X.','...','.X.'],' ':['...','...','...','...','...'],
+ J:['..X','..X','..X','X.X','.X.'],K:['X.X','X.X','XX.','X.X','X.X'],P:['XX.','X.X','XX.','X..','X..'],Q:['.X.','X.X','X.X','.X.','..X'],
+ V:['X.X','X.X','X.X','X.X','.X.'],X:['X.X','X.X','.X.','X.X','X.X'],Z:['XXX','..X','.X.','X..','XXX']
 };
+const PX_MISS=new Set();   // characters pxText was asked for but has no glyph for (checked by #lint)
 function pxText(x,str,px,py,col,sc=1){
   x.fillStyle=col;
-  [...str].forEach((ch,i)=>{const g=PXF[ch];if(!g)return;
+  [...str].forEach((ch,i)=>{const g=PXF[ch];if(!g){PX_MISS.add(ch);return}
     g.forEach((row,r)=>{for(let c=0;c<3;c++)if(row[c]==='X')x.fillRect(px+(i*4+c)*sc,py+r*sc,sc,sc)})});
 }
 const pxW=(str,sc=1)=>(str.length*4-1)*sc;

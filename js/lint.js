@@ -27,6 +27,14 @@ function runLint(){
     S.day=4;S.e=50;walk(profileData(S,false),'profile');walk(profileData(S,true),'profile0');
     walk(Mascot.lines(),'mascot');
   }
+  /* pixel-font glyphs: draw every intro shot once and report any character the bitmap fonts can't draw */
+  try{
+    PX_MISS.clear();ART_MISS.clear();
+    const st=layer(320,180),big=layer(640,360);
+    SHOTS.forEach(sh=>{const c={p:.95,t:1,tick:2,ch:CH};if(sh.hi)sh.draw(big.x,c,st);else sh.draw(st.x,c)});
+    drawBuildingFrame(st.x,1,.6);
+    PX_MISS.forEach(g=>bad.add('missing pixel-font glyph: "'+g+'"'));ART_MISS.forEach(g=>bad.add('missing art-font glyph: "'+g+'"'));
+  }catch(e){bad.add('glyph check failed: '+e.message)}
   const out=bad.size?`LINT FAIL (${bad.size})\n`+[...bad].join('\n'):`LINT OK · ${count} strings · ${seen.size} archetypes`;
   console.log(out);
   const pre=document.createElement('pre');pre.id='lintOut';pre.textContent=out;pre.style.cssText='position:fixed;inset:0;z-index:999;background:#000;color:#0f0;padding:16px;font:14px monospace;white-space:pre-wrap;overflow:auto';

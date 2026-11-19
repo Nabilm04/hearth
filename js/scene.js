@@ -47,15 +47,17 @@ function TitleScene(k){
       PR(x,OUT,bx0-1,by-1,b.w+2,b.h+1);PR(x,body,bx0,by,b.w,b.h);PR(x,lt(body,.12),bx0,by,2,b.h);PR(x,lt(body,.2),bx0,by,b.w,1);
       if(b.ant){PR(x,OUT,bx0+5,by-8,1,8);ants.push({x:bx0+5,y:by-9,seed:b.x})}
       if(b.tank){PR(x,OUT,bx0+b.w-11,by-7,9,7);PR(x,dk(body,.8),bx0+b.w-10,by-6,7,6)}
+      if(b.hearth){      // billboard: 62px wide, centred on the tower, both legs standing on its roof
+        const sx0=bx0+Math.round((b.w-62)/2),sy0=by-26;
+        PR(x,OUT,sx0-1,sy0-1,64,22);PR(x,'#3a1d1a',sx0,sy0,62,20);PR(x,'#ffb38a',sx0,sy0,62,1);PR(x,'#ffb38a',sx0,sy0+19,62,1);
+        PR(x,OUT,sx0+10,sy0+20,2,6);PR(x,OUT,sx0+50,sy0+20,2,6);
+        heartPx(x,sx0+3,sy0+5,'#ff9ab8');artTxt(x,'HEARTH',sx0+13,sy0+4,'#fff1e6');artTxt(x,'ALWAYS HERE',sx0+13,sy0+11,'#ffc6a8');
+      }
       for(const w of b.win){const on=w.k<lit;PR(x,on?(w.c<.55?'#ffd98a':'#86f0ff'):mixH('#2a2a58','#151735',n),bx0+w.x,by+w.y,2,3)}
       const hi=sorted.indexOf(b)<nHeart;
       if(b.sign>=0||hi){const sx=bx0+b.w-6,sy=by+12;PR(x,OUT,sx-1,sy-1,6,20);PR(x,hi?'#3a1622':'#10243a',sx,sy,4,18);
         if(hi){heartPx(x,sx-1,sy+2,'#ff9ab8');PR(x,'#ffb38a',sx,sy+10,4,1);PR(x,'#ffb38a',sx,sy+13,4,1)}else{PR(x,'#7ff2ff',sx+1,sy+2,2,14);PR(x,'#10243a',sx+1,sy+6,2,1);PR(x,'#10243a',sx+1,sy+11,2,1)}}
     }
-    const cand=TC.mid.filter(b=>b.x>130&&b.x<250);const bb=cand.length?cand.reduce((a,b)=>b.h>a.h?b:a):TC.mid[0];
-    {const bx=bb.x+2+O,by=180-bb.h-26;
-      PR(x,OUT,bx-1,by-1,64,22);PR(x,'#3a1d1a',bx,by,62,20);PR(x,'#ffb38a',bx,by,62,1);PR(x,'#ffb38a',bx,by+19,62,1);PR(x,OUT,bx+8,by+20,2,6);PR(x,OUT,bx+52,by+20,2,6);
-      heartPx(x,bx+3,by+5,'#ff9ab8');artTxt(x,'HEARTH',bx+13,by+4,'#fff1e6');artTxt(x,'ALWAYS HERE',bx+13,by+11,'#ffc6a8')}
   }
   /* ---- near rooftops ---- */
   const near=layer(520,180);
@@ -108,7 +110,8 @@ const Title={
     if(!this.scene)this.scene=new TitleScene(TITLE_K);
     if(!this.w)this.fit();
     const cv=$('#titleCv');
-    this.scene.render(cv.getContext('2d'),this.w,this.h,t,camOverride!==undefined?camOverride:Math.sin(t*.06)*30+30);
+    const hook=/[#&]title=(\d+)/.exec(location.hash);          // test hook: #title=30 freezes the camera at 30
+    this.scene.render(cv.getContext('2d'),this.w,this.h,hook?0:t,camOverride!==undefined?camOverride:hook?+hook[1]:Math.sin(t*.06)*30+30);
   }
 };
 addEventListener('resize',()=>{Title.w=0});

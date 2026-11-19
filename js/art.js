@@ -25,7 +25,8 @@ const AF={A:['.X.','X.X','XXX','X.X','X.X'],B:['XX.','X.X','XX.','X.X','XX.'],C:
  I:['XXX','.X.','.X.','.X.','XXX'],K:['X.X','X.X','XX.','X.X','X.X'],L:['X..','X..','X..','X..','XXX'],M:['X.X','XXX','XXX','X.X','X.X'],N:['XXX','X.X','X.X','X.X','X.X'],
  O:['.X.','X.X','X.X','X.X','.X.'],R:['XX.','X.X','XX.','X.X','X.X'],S:['.XX','X..','.X.','..X','XX.'],T:['XXX','.X.','.X.','.X.','.X.'],U:['X.X','X.X','X.X','X.X','XXX'],
  W:['X.X','X.X','XXX','XXX','X.X'],Y:['X.X','X.X','.X.','.X.','.X.'],' ':['...','...','...','...','...']};
-function artTxt(x,str,px,py,col,sc=1){x.fillStyle=col;[...str].forEach((ch,i)=>{const g=AF[ch];if(!g)return;g.forEach((row,r)=>{for(let c=0;c<3;c++)if(row[c]==='X')x.fillRect(px+(i*4+c)*sc,py+r*sc,sc,sc)})})}
+const ART_MISS=new Set();
+function artTxt(x,str,px,py,col,sc=1){x.fillStyle=col;[...str].forEach((ch,i)=>{const g=AF[ch];if(!g){ART_MISS.add(ch);return}g.forEach((row,r)=>{for(let c=0;c<3;c++)if(row[c]==='X')x.fillRect(px+(i*4+c)*sc,py+r*sc,sc,sc)})})}
 const HEART_PX=['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'];
 function heartPx(x,px,py,col,sc=1){x.fillStyle=col;HEART_PX.forEach((r,i)=>[...r].forEach((c,j)=>{if(c==='X')x.fillRect(px+j*sc,py+i*sc,sc,sc)}))}
 const gfxOn=()=>settings.gfx!=='low';
@@ -56,9 +57,13 @@ function drawSeat(x,px,py,look,k,t,s=1){
 /* ================= title city: flat layered skyline, dusk to night ================= */
 const TC=(()=>{const r=rng(11),far=[],mid=[],near=[],clouds=[];
   for(let x=-10;x<440;){const w=14+r()*24,h=40+r()*50;far.push({x,w,h});x+=w-2}
-  for(let x=-6;x<440;){const w=22+Math.floor(r()*26),h=60+Math.floor(r()*70),win=[];
+  let hasTower=false;
+  for(let x=-6;x<440;){let w=22+Math.floor(r()*26),h=60+Math.floor(r()*70);
+    const tower=!hasTower&&x>=150;       // the HEARTH tower: always wide and tall enough to carry the billboard
+    if(tower){w=Math.max(w,72);h=Math.max(h,96);hasTower=true}
+    const win=[];
     for(let wy=6;wy<h-6;wy+=5)for(let wx=3;wx<w-4;wx+=4)win.push({x:wx,y:wy,k:r(),c:r()});
-    mid.push({x,w,h,win,ant:r()<.4,tank:r()<.25,sign:r()<.5?Math.floor(r()*3):-1,rank:r()});x+=w+Math.floor(r()*3)}
+    mid.push({x,w,h,win,ant:!tower&&r()<.4,tank:!tower&&r()<.25,sign:r()<.5?Math.floor(r()*3):-1,rank:r(),hearth:tower});x+=w+Math.floor(r()*3)}
   for(let x=0;x<440;){const w=26+Math.floor(r()*30),h=22+Math.floor(r()*26);near.push({x,w,h,neon:r()<.5,col:r()<.5?'#7ff2ff':'#ff8fb8'});x+=w+2}
   for(let i=0;i<7;i++)clouds.push({x:r()*360,y:54+r()*24,s:6+r()*9,sp:1+r()*2.5});
   return{far,mid,near,clouds}})();
@@ -97,7 +102,11 @@ function drawBuildingFrame(x,t,k){
   });
   PR(x,OUT,0,168,320,1);PR(x,'#5a5a7a',0,169,320,5);PR(x,'#3a3a58',0,174,320,6);
   PR(x,OUT,48,96,3,72);PR(x,'#2a2a3a',49,96,1,72);PR(x,OUT,44,92,11,5);PR(x,Math.sin(t*9)>.97&&k>.5?'#a08060':'#ffd08a',45,93,9,3);
-  if(k>.3){const ax=262,ay=128;PR(x,OUT,ax-1,ay-1,30,40);PR(x,'#2a1a20',ax,ay,28,38);PR(x,'#ffb38a',ax,ay,28,1);heartPx(x,ax+10,ay+6,'#ff9ab8');artTxt(x,'HEARTH',ax+3,ay+16,'#ffe6d6');PR(x,'#ffc6a8',ax+4,ay+25,20,1);PR(x,'#ffc6a8',ax+6,ay+28,16,1)}
+  if(k>.3){      // HEARTH pole sign: anchored to the pavement like the street lamp, so it can't float off the wall
+    const sx=292,sy=130,sh=26;
+    PR(x,OUT,sx+11,sy+sh,4,168-(sy+sh));PR(x,'#3a2a30',sx+12,sy+sh,2,168-(sy+sh));PR(x,OUT,sx+8,166,10,3);PR(x,'#3a2a30',sx+9,167,8,1);
+    PR(x,OUT,sx-1,sy-1,28,sh+2);PR(x,'#2a1a20',sx,sy,26,sh);PR(x,'#ffb38a',sx,sy,26,1);PR(x,'#ffb38a',sx,sy+sh-1,26,1);
+    heartPx(x,sx+9,sy+3,'#ff9ab8');artTxt(x,'HEARTH',sx+2,sy+11,'#ffe6d6');PR(x,'#ffc6a8',sx+4,sy+18,18,1);PR(x,'#ffc6a8',sx+6,sy+21,14,1)}
   if(k>.5){x.fillStyle='rgba(180,200,255,.25)';const rr2=rng(9);for(let i=0;i<50;i++)x.fillRect(Math.floor((rr2()*320+t*20)%320),Math.floor((rr2()*180+t*110)%180),1,3)}
   const g=x.createRadialGradient(160,72,2,160,72,30+20*k);g.addColorStop(0,k>.4?'rgba(127,216,255,.18)':'rgba(255,220,140,.12)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(110,30,100,90);
 }
