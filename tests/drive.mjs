@@ -16,6 +16,10 @@ const send=(method,params={})=>new Promise(r=>{const i=++id;pend.set(i,r);ws.sen
 export const ev=async expr=>{const r=await send('Runtime.evaluate',{expression:expr,awaitPromise:true,returnByValue:true});if(r.result.exceptionDetails)throw new Error('eval: '+JSON.stringify(r.result.exceptionDetails.exception?.description||r.result.exceptionDetails.text));return r.result.result.value};
 export const waitFor=async(expr,ms=30000,label=expr)=>{const t0=Date.now();while(Date.now()-t0<ms){try{if(await ev(expr))return true}catch(e){}await sleep(100)}throw new Error('timeout waiting for '+label)};
 export const key=async(k)=>{await send('Input.dispatchKeyEvent',{type:'keyDown',key:k,text:k.length===1?k:undefined,code:k===' '?'Space':k==='Enter'?'Enter':'Digit'+k});await send('Input.dispatchKeyEvent',{type:'keyUp',key:k,code:k===' '?'Space':k==='Enter'?'Enter':'Digit'+k})};
+/* click-to-continue mode needs the player: press Space (and BEGIN on the day card) until a condition holds */
+export const pump=async(expr,ms=60000,label=expr)=>{const t0=Date.now();while(Date.now()-t0<ms){try{if(await ev(expr))return true}catch(e){}
+  try{await ev("(()=>{const g=document.querySelector('#dcGo'),d=document.querySelector('#daycard');if(g&&!g.hidden&&d&&!d.hidden)g.click()})()")}catch(e){}
+  await key(' ');await sleep(250)}throw new Error('timeout pumping '+label)};
 export const open=async url=>{await send('Runtime.enable');await send('Page.enable');await send('Page.navigate',{url})};
 export const done=()=>{try{proc.kill()}catch(e){}return logs};
 export {sleep,send};

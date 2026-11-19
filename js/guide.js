@@ -14,6 +14,10 @@ const Goals={
   }
 };
 
+/* what each day requires the player to check before the night can end (enforced in plan 2, section 5; shown on the day card) */
+const DAY_REQS={1:['life'],2:['memo','metrics'],3:['memo','life','profile'],4:['memo','life'],5:['memo','metrics'],6:['memo','logs','life'],7:['memo','life','profile']};
+const REQ_LABEL={memo:'read the memo',life:'check on {name}',metrics:'open METRICS',profile:'open PROFILE',logs:'open LOGS'};
+
 const COACH={
   life:["{name}'s ROOM","This is {name}'s room. It gets lighter or darker with how they're really doing. The dashboard doesn't show this."],
   metrics:["THE COMPANY'S VIEW","This is what the company sees. Compare 'Wellbeing' here with what you saw in Life."],

@@ -1,4 +1,4 @@
-import {ev,waitFor,key,open,done,sleep,send,BASE}from'./drive.mjs';
+import {ev,waitFor,key,open,done,sleep,send,pump,BASE}from'./drive.mjs';
 const ok=(c,m,x='')=>{console.log((c?'PASS ':'FAIL ')+m+(c?'':'  '+x));if(!c)process.exitCode=1};
 await send('Page.enable');
 await send('Page.addScriptToEvaluateOnNewDocument',{source:`
@@ -7,7 +7,7 @@ await send('Page.addScriptToEvaluateOnNewDocument',{source:`
  const vs=[{name:'Alex',lang:'en-US',voiceURI:'alex'},{name:'Samantha',lang:'en-US',voiceURI:'sam'},{name:'Fred',lang:'en-GB',voiceURI:'fred'},{name:'Amelie',lang:'fr-FR',voiceURI:'am'}];
  Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>vs,speak(u){window.__spoken.push({text:u.text,voice:u.voice&&u.voice.name,rate:u.rate,pitch:u.pitch});setTimeout(()=>u.onend&&u.onend(),1200)},cancel(){window.__cancels++},addEventListener(){}},configurable:true});`});
 await open(BASE+'#d=2&e=50&w=50&dep=60&s=40&fake=1&still');
-await waitFor("!!document.querySelector('#gdGo')",40000,'guide');
+await pump("!!document.querySelector('#gdGo')",60000,'guide');
 await ev("document.querySelector('#gdSkip').click()");   // day 2 start: inbox guide
 await waitFor("window.__spoken.length>0",40000,'first utterance');
 const sp=await ev("window.__spoken.slice()");
@@ -22,7 +22,7 @@ const c0=await ev("window.__cancels");
 await key(' ');await sleep(300);
 ok(await ev("window.__cancels")>c0,'Space stops the voice');
 // reach a choice, pick, check HEARTH voice
-await waitFor("document.querySelectorAll('#choices .choice').length===3",60000,'choices');
+await pump("document.querySelectorAll('#choices .choice').length===3",120000,'choices');
 await sleep(900);await key('1');
 await waitFor("window.__spoken.some(s=>s.voice==='Samantha')",20000,'HEARTH line');
 const h=await ev("window.__spoken.find(s=>s.voice==='Samantha')");

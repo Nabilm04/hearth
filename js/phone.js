@@ -2,21 +2,30 @@
    A pixel phone with a thumb. When they hesitate, the thumb wobbles between the options for as long as the
    call was close (see decide() in moments.js). Space / NEXT skips. Test hook: #phone=lock|home|thread|decide|checkout */
 const Phone=(()=>{
-  let skip=false,still=false,kd=null;
-  const sleepP=ms=>new Promise(r=>{if(skip||AUTO){r();return}const t0=performance.now();const s=n=>{if(skip||n-t0>=ms){r();return}requestAnimationFrame(s)};requestAnimationFrame(s)});
+  let skip=false,still=false,kd=null,ended=false,proceed=false;
+  const K=1.6;   // every action runs 1.6x slower than before, so the player can follow what the thumb does
+  const sleepP=ms=>new Promise(r=>{if(skip||AUTO){r();return}ms*=K;const t0=performance.now();const s=n=>{if(skip||n-t0>=ms){r();return}requestAnimationFrame(s)};requestAnimationFrame(s)});
+  /* Space / NEXT: while the beat is animating it fast-forwards to the end state; once the beat has ended it moves on */
+  const press=()=>{if(ended)proceed=true;else skip=true};
   const scr=()=>$('#phScreen');
   async function open(caption){
-    skip=still;const el=$('#phone');el.hidden=false;el.style.opacity=1;
+    skip=still;ended=false;proceed=false;$('#phNote').textContent='';$('#phNext').classList.remove('pulse');const el=$('#phone');el.hidden=false;el.style.opacity=1;
     $('#phCap').textContent=T(caption);$('#thumb').hidden=true;$('#thumb').classList.remove('tap');
-    $('#phNext').onclick=()=>{skip=true};
-    kd=e=>{if(e.code==='Space'||e.key==='Enter'){e.preventDefault();skip=true}};document.addEventListener('keydown',kd);
+    $('#phNext').onclick=press;
+    kd=e=>{if(e.code==='Space'||e.key==='Enter'){e.preventDefault();press()}};document.addEventListener('keydown',kd);
     await sleepP(500);
   }
-  async function close(){
+  /* the phone stays on screen after the last action: a line says what just happened, and it only closes on NEXT */
+  async function close(narration){
     if(still)return;
-    await sleepP(1300);
+    ended=true;skip=false;
+    $('#phNote').textContent=T(narration||'');
+    if(!AUTO&&!FAST){
+      $('#phNext').classList.add('pulse');
+      await new Promise(r=>{const f=()=>{if(proceed){r();return}requestAnimationFrame(f)};f()});
+    }
     document.removeEventListener('keydown',kd);
-    const el=$('#phone');el.style.opacity=0;await new Promise(r=>setTimeout(r,skip?0:420));el.hidden=true;$('#thumb').hidden=true;
+    const el=$('#phone');el.style.opacity=0;await new Promise(r=>setTimeout(r,(AUTO||FAST)?0:420));el.hidden=true;$('#thumb').hidden=true;
   }
   const showThumb=()=>{const th=$('#thumb');th.src=thumbURL(CH.look.skin);th.hidden=false;th.style.transition='none';th.style.left='86%';th.style.top='96%';void th.offsetWidth;th.style.transition=''};
   function thumbTo(el,dx=0,dy=0){
@@ -35,7 +44,7 @@ const Phone=(()=>{
       const [day,time]=T(o.caption).split(' · ');
       scr().innerHTML=`<div class="lock"><div class="lt">${esc(time||'9:41')}</div><div class="ld">${esc(day||'')}</div><div class="ns" id="ns"></div></div>`;
       for(const n of o.notifs){await sleepP(900);$('#ns').insertAdjacentHTML('beforeend',`<div class="n${n.app==='HEARTH'?' pk':''}">${icon(n.app==='HEARTH'?'HEARTH':n.app,n.c==='hearth'?null:n.c)}<div><b>${esc(n.app)}</b><span>${esc(n.text)}</span></div></div>`);if(n.app==='HEARTH')Sfx.ping()}
-      await close();
+      await close("A welcome from HEARTH lands on {name}'s lock screen, just under {fam}'s good-luck text.");
     },
     /* home screen: they move HEARTH to the dock themselves */
     async home(o){
@@ -50,7 +59,7 @@ const Phone=(()=>{
       ic.style.transition=skip?'none':'transform .6s steps(12)';ic.style.transform=`translate(${r2.left-r1.left}px,${r2.top-r1.top}px)`;
       thumbTo(ds);await sleepP(750);
       $('#thumb').hidden=true;
-      await close();
+      await close('{name} drags HEARTH down to the dock, where it is one tap away. Nobody asked them to; they did it themselves.');
     },
     /* a message thread: they type a reply, delete it, and open HEARTH instead */
     async thread(o){
@@ -60,7 +69,7 @@ const Phone=(()=>{
       await typeText($('#thi'),o.draft,75);await sleepP(700);await eraseText($('#thi'),40);await sleepP(500);
       scr().innerHTML=`<div class="th"><div class="thh pk"><img src="${hearthyURL(0)}" alt="">HEARTH</div><div class="thb"></div><div class="thi" id="thi"></div></div>`;
       await sleepP(500);await typeText($('#thi'),T(o.ask),50);
-      await close();
+      await close('{name} typed a reply to {friend}, deleted it, and opened HEARTH instead.');
     },
     /* two options, one thumb: it hovers for as long as the call was close, then taps */
     async decide(o){
@@ -70,9 +79,9 @@ const Phone=(()=>{
       const A=$('#bA'),B=$('#bB'),want=o.choice==='a'?A:B;
       const end=performance.now()+o.hes;let toA=Math.random()<.5;
       while(!skip&&performance.now()<end){thumbTo(toA?A:B,(Math.random()-.5)*10,(Math.random()-.5)*6);await sleepP(430);toA=!toA}
-      thumbTo(want);await sleepP(650);await tap();want.classList.add('sel');Sfx.click();
+      thumbTo(want);await sleepP(1100);await tap();want.classList.add('sel');Sfx.click();
       await sleepP(500);
-      await close();return o.choice;
+      await close('{name} weighed it up for a while, then chose: '+T(o.choice==="a"?o.a:o.b)+'.');return o.choice;
     },
     /* Day 7: Premium. Same hesitation, same rule */
     async checkout(o){
@@ -82,13 +91,13 @@ const Phone=(()=>{
       const A=$('#bA'),B=$('#bB'),want=o.choice==='a'?A:B;
       const end=performance.now()+o.hes;let toA=Math.random()<.5;
       while(!skip&&performance.now()<end){thumbTo(toA?A:B,(Math.random()-.5)*10,(Math.random()-.5)*6);await sleepP(430);toA=!toA}
-      thumbTo(want);await sleepP(650);await tap();want.classList.add('sel');Sfx.click();
+      thumbTo(want);await sleepP(1100);await tap();want.classList.add('sel');Sfx.click();
       await sleepP(500);
-      await close();return o.choice;
+      await close('{name} looked at the offer for a long moment, then chose: '+(o.choice==='a'?'Subscribe':'Not now')+'.');return o.choice;
     },
     /* test hook: render the final frame of a screen and leave it open */
     async test(name){
-      still=true;await new Promise(r=>setTimeout(r,60));
+      still=!/[#&]live/.test(location.hash);await new Promise(r=>setTimeout(r,60));   // #phone=thread&live plays the beat for real
       const o={caption:'Saturday · 9:40 AM'};
       if(name==='lock')await this.lock({caption:'Monday · 6:40 PM',notifs:[{app:'{fam}',text:'good luck!! ♥',c:'#c05a8a'},{app:'HEARTH',text:"Welcome, {name}! I'm here whenever you want to chat ♥",c:'hearth'}]});
       else if(name==='home')await this.home({caption:'Friday · 8:05 AM'});

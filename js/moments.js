@@ -15,7 +15,7 @@ function leaning(){
 /* 'hearth' = the more HEARTH-ish option. hes: how long they hesitate, longest when the call is close */
 function decide(extra=0){
   const L=clamp(leaning()+extra,0,1);
-  return{L,choice:L>.5?'hearth':'self',hes:Math.round(clamp(2600*(1-Math.abs(L-.5)*2),500,2600))};
+  return{L,choice:L>.5?'hearth':'self',hes:Math.round(1800+1800*clamp(1-Math.abs(L-.5)*2,0,1))};   // 1.8s (clear call) to 3.6s (close call)
 }
 function logMoment(time,text){S.timeline.push({day:S.day,time,text:T(text)});Bus.emit('moment')}
 

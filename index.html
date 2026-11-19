@@ -41,7 +41,7 @@
       <div class="phScreen" id="phScreen"></div>
       <img class="thumb" id="thumb" alt="" hidden>
     </div>
-    <div class="phSide"><div class="phCap" id="phCap"></div><button class="btn" id="phNext">NEXT &#9654;</button><div class="phHint">[SPACE] skip</div></div>
+    <div class="phSide"><div class="phCap" id="phCap"></div><div class="phNote" id="phNote" aria-live="polite"></div><button class="btn" id="phNext">NEXT &#9654;</button><div class="phHint">[SPACE] speed up, then continue</div></div>
   </div>
 </div>
 <div id="boot" hidden>
@@ -50,7 +50,7 @@
   <div class="bootBar"><i id="bootFill"></i></div>
   <button class="btn pulse" id="bootGo" hidden>START SHIFT &#9654;</button>
 </div>
-<div id="daycard" hidden><div class="dcN" id="dcN"></div><div class="dcT" id="dcT"></div></div>
+<div id="daycard" hidden><div class="dcN" id="dcN"></div><div class="dcT" id="dcT"></div><div class="dcReq" id="dcReq"></div><button class="btn pulse" id="dcGo" hidden>BEGIN &#9654;</button></div>
 
 <!-- HEARTH OS -->
 <div id="os" hidden>
@@ -69,7 +69,7 @@
       <div class="chead"><img class="cimg" id="chatPortrait" alt="" title="Open profile"><div><div class="nm" id="chatName"></div><div class="st" id="chatStatus">online</div></div><button class="roomBtn" id="chatRoomBtn" title="Open Life"><img id="chatRoom" alt=""><span>LIVE &middot; their room</span></button></div>
       <div id="log" aria-live="polite"></div>
       <div id="choices"></div>
-      <div class="hint">[SPACE] skip line &middot; [1-3] choose &middot; [TAB] next app &middot; C L M P I G</div>
+      <div class="hint">[SPACE] continue &middot; [1-3] choose &middot; [TAB] next app &middot; C L M P I G</div>
     </section>
 
     <section class="app" id="app-life" aria-label="Life">

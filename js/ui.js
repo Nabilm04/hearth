@@ -57,7 +57,7 @@ function toast(title,body,app){
   const rm=()=>{if(el.classList.contains('out'))return;el.classList.add('out');setTimeout(()=>el.remove(),260)};
   el.onclick=()=>{goApp(app||'inbox');rm()};
   box.appendChild(el);while(box.children.length>3)box.firstChild.remove();
-  Sfx.ping();setTimeout(rm,FAST?1500:7000);
+  Sfx.ping();setTimeout(rm,FAST?1500:10000);
 }
 
 /* ---------- effects: pixel confetti ---------- */
@@ -144,7 +144,7 @@ async function say(kind,text,o={}){
   }
   const voiced=(kind==='them'||kind==='ai')&&!o.instant&&Voice.can();
   const vp=voiced?Voice.speak(kind,text):null;
-  const cps=voiced?16:{them:30,ai:48,sys:60}[kind];    // with a voice, the text types at speaking pace
+  const cps=voiced?16:{them:24,ai:34,sys:60}[kind];    // with a voice, the text types at speaking pace
   let skipped=false;
   if(o.instant||!cps)body.textContent=text;else skipped=await typeInto(body,text,cps/settings.speed,kind==='them'&&!voiced);
   scrollLog();
@@ -158,7 +158,14 @@ async function say(kind,text,o={}){
       if(r==='skip'){skipFlag=false;Voice.stop()}else pause=o.pause??450;   // listening already covered the reading
     }
   }
-  await wait(pause);return el;
+  if(settings.advance==='click'&&!FAST&&!o.instant&&(kind==='them'||kind==='ai'||kind==='sys')){
+    // click mode: the line stays until the player says they've read it (a blinking ▼ marks the end)
+    const cont=document.createElement('span');cont.className='cont';cont.textContent='▼';body.appendChild(cont);
+    skipFlag=false;
+    await new Promise(r=>{const f=()=>{if(skipFlag){skipFlag=false;r();return}requestAnimationFrame(f)};requestAnimationFrame(f)});
+    cont.remove();
+  }else await wait(pause);
+  return el;
 }
 function choose(opts,o={}){
   return new Promise(async res=>{

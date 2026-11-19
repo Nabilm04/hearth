@@ -41,7 +41,7 @@ const lookOf=st=>(st&&st.look)||(st&&st.ch&&st.ch.look)||(CH&&CH.look)||DEF_LOOK
 /* ================= state ================= */
 let S=null;
 const _saved=store.get('retention_settings')||{};
-const settings=Object.assign({sound:true,speed:1,intro:'always',music:'med',gfx:'high',voice:true},_saved);
+const settings=Object.assign({sound:true,speed:1,intro:'always',music:'med',gfx:'high',voice:true,advance:'click'},_saved);
 if(_saved.introVer!==2){settings.intro='always';settings.introVer=2} // migrate: older builds defaulted to "first time only"
 function freshState(){
   return {day:0,w:50,e:35,d:8,s:40,c:55,flags:{},revealed:false,lastTag:'',lastE:0,log:[],hist:{w:[50],e:[35],d:[8],a:[0]},p0:null,finalLines:[],inbox:[],seenSig:'',asks:0,delegated:0,timeline:[],homeSlot:'page2',dayPass:false,subscribed:'',seed:Math.floor(Math.random()*2147483647),usedCb:[],usedAsks:[],usedFollow:[],seenGuides:{}};

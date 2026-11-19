@@ -6,10 +6,11 @@ function buildMenu(){
   if(save&&save.S&&save.S.ch&&save.done<7)items.push(['CONTINUE',()=>launch(save)]);
   items.push(['SETTINGS',()=>{
     const draw=()=>info(`<h1>SETTINGS</h1>
-      <div class="btns"><button class="btn" id="sSnd">SOUND: ${settings.sound?'ON':'OFF'}</button>${Voice.ok?`<button class="btn" id="sVoc">VOICES: ${settings.voice?'ON':'OFF'}</button>`:''}<button class="btn" id="sMus">MUSIC: ${(settings.music||'med').toUpperCase()}</button><button class="btn" id="sGfx">GRAPHICS: ${(settings.gfx||'high').toUpperCase()}</button><button class="btn" id="sSpd">TEXT SPEED: ${settings.speed===1?'NORMAL':settings.speed>1?'SLOW':'FAST'}</button><button class="btn" id="sIntro">INTRO: ${({first:'FIRST TIME ONLY',always:'ALWAYS',off:'OFF'})[settings.intro||'always']}</button></div>`);
+      <div class="btns"><button class="btn" id="sSnd">SOUND: ${settings.sound?'ON':'OFF'}</button>${Voice.ok?`<button class="btn" id="sVoc">VOICES: ${settings.voice?'ON':'OFF'}</button>`:''}<button class="btn" id="sMus">MUSIC: ${(settings.music||'med').toUpperCase()}</button><button class="btn" id="sGfx">GRAPHICS: ${(settings.gfx||'high').toUpperCase()}</button><button class="btn" id="sAdv">TEXT: ${settings.advance==='auto'?'AUTO':'CLICK TO CONTINUE'}</button><button class="btn" id="sSpd">TEXT SPEED: ${settings.speed===1?'NORMAL':settings.speed>1?'SLOW':'FAST'}</button><button class="btn" id="sIntro">INTRO: ${({first:'FIRST TIME ONLY',always:'ALWAYS',off:'OFF'})[settings.intro||'always']}</button></div>`);
     draw();
     $('#info').onclick=e=>{
       if(e.target.id==='sSnd'){Sfx.setOn(!settings.sound);draw()}
+      if(e.target.id==='sAdv'){settings.advance=settings.advance==='auto'?'click':'auto';store.set('retention_settings',settings);draw()}
       if(e.target.id==='sVoc'){Voice.setOn(!settings.voice);draw()}
       if(e.target.id==='sMus'){settings.music=({off:'low',low:'med',med:'high',high:'off'})[settings.music||'med'];store.set('retention_settings',settings);Music.setLevel();draw()}
       if(e.target.id==='sGfx'){settings.gfx=(settings.gfx==='low')?'high':'low';store.set('retention_settings',settings);draw()}

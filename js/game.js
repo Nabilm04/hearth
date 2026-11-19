@@ -62,18 +62,25 @@ function bootSequence(ch){
 function dayCard(n){
   return new Promise(res=>{
     if(FAST||DBGAPP){res();return}
-    const el=$('#daycard'),tt=$('#dcT'),target=TIMES[n];
-    $('#dcN').textContent=`DAY ${n}`;el.style.opacity=1;el.hidden=false;
-    let done=false,i=0,iv;
-    const kd=e=>{if(e.code==='Space'||e.key==='Enter')fin()};
-    const fin=()=>{if(done)return;done=true;clearInterval(iv);document.removeEventListener('keydown',kd);tt.textContent=target;el.style.opacity=0;setTimeout(()=>{el.hidden=true;res()},400)};
-    document.addEventListener('keydown',kd);el.onclick=fin;
+    const el=$('#daycard'),tt=$('#dcT'),target=TIMES[n],go=$('#dcGo'),rq=$('#dcReq');
+    $('#dcN').textContent=`DAY ${n}`;el.style.opacity=1;el.hidden=false;go.hidden=true;rq.textContent='';
+    let done=false,settled=false,i=0,iv;
+    const reqs=(DAY_REQS[n]||[]).map(r=>REQ_LABEL[r]);
+    const settle=()=>{      // the clock stops on tonight's time, and today's required checks appear
+      if(settled)return;settled=true;clearInterval(iv);tt.textContent=target;
+      rq.innerHTML=reqs.length?`<b>TODAY</b> ${reqs.map(r=>esc(r)).join(' &middot; ')}`:'';
+      go.hidden=false;
+    };
+    const fin=()=>{if(done||!settled)return;done=true;document.removeEventListener('keydown',kd);el.style.opacity=0;setTimeout(()=>{el.hidden=true;res()},400)};
+    // Space/Enter: first press stops the spinning clock, the next one begins the day
+    const kd=e=>{if(e.code==='Space'||e.key==='Enter'){e.preventDefault();if(!settled)settle();else fin()}};
+    document.addEventListener('keydown',kd);go.onclick=fin;
     iv=setInterval(()=>{
       i++;
-      if(i>13||RM){clearInterval(iv);tt.textContent=target;setTimeout(fin,FAST?800:1600);return}
+      if(i>13||RM){settle();return}
       const h=1+Math.floor(Math.random()*12),m=String(Math.floor(Math.random()*60)).padStart(2,'0');
       tt.textContent=`${target.split(' · ')[0]} · ${h}:${m} ${Math.random()<.5?'AM':'PM'}`;
-    },70);
+    },110);
   });
 }
 
