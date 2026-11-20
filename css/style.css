@@ -1235,3 +1235,6 @@ body::after{background:repeating-linear-gradient(0deg,rgba(20,32,46,.035) 0 1px,
 .dk.sel .dklb{color:#fff}
 .lhead,.lhead *{color:var(--pk-ink)!important;text-shadow:none!important}
 .letter .btn#mailIns{background:var(--slate);color:#fff!important}
+/* title, gate, loading, boot sit on the dark substrate: their accents use the light teal at every drift step */
+#gate,#title,#loading,#intro,#boot,#daycard{--acc:#5ef0e0;--ink:#eef2f6;--dim:#a8b8c9;--ok:#5ef0e0}
+#gate .gs,.tl p,#loadLab,.ltop{color:var(--acc)}
