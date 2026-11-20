@@ -63,13 +63,13 @@ function showEnding(){
 function drawChart(prog=1){
   const c=$('#chart'),x=c.getContext('2d');x.imageSmoothingEnabled=false;
   const W=c.width,H=c.height,L=22,B=14,T=6,Rr=6;
-  x.fillStyle='#080714';x.fillRect(0,0,W,H);
-  x.font='8px monospace';x.fillStyle='#8d84c8';x.strokeStyle='#2a2560';x.lineWidth=1;
+  x.fillStyle='#0a0d11';x.fillRect(0,0,W,H);
+  x.font='8px monospace';x.fillStyle='#8da4bf';x.strokeStyle='#344251';x.lineWidth=1;
   [0,25,50,75,100].forEach(v=>{const y=Math.round(H-B-(v/100)*(H-B-T))+.5;x.beginPath();x.moveTo(L,y);x.lineTo(W-Rr,y);x.stroke();x.fillText(v,2,y+3)});
   const n=S.hist.w.length,px=i=>L+(i/(n-1))*(W-L-Rr),py=v=>H-B-(v/100)*(H-B-T);
   for(let i=0;i<n;i++)x.fillText(i,Math.round(px(i))-2,H-3);
   const line=(a,col)=>{x.strokeStyle=col;x.lineWidth=2;x.beginPath();a.forEach((v,i)=>i?x.lineTo(px(i),py(v)):x.moveTo(px(i),py(v)));x.stroke();x.fillStyle=col;a.forEach((v,i)=>x.fillRect(Math.round(px(i))-2,Math.round(py(v))-2,4,4))};
-  x.save();x.beginPath();x.rect(0,0,L+(W-L-Rr)*prog+3,H);x.clip();line(S.hist.e,'#ff7ab6');line(S.hist.w,'#a99cff');line(S.hist.d,'#ffd36a');x.restore();
+  x.save();x.beginPath();x.rect(0,0,L+(W-L-Rr)*prog+3,H);x.clip();line(S.hist.e,'#7be0d6');line(S.hist.w,'#c0cddb');line(S.hist.d,'#ffd36a');x.restore();
 }
 
 

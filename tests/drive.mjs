@@ -39,3 +39,4 @@ export const open=async url=>{await send('Runtime.enable');await send('Page.enab
 export const done=()=>{try{proc.kill()}catch(e){}try{rmSync(dir,{recursive:true,force:true})}catch(e){}return logs};   // also remove this run's Chrome profile (they pile up otherwise)
 process.on('exit',()=>{try{proc.kill()}catch(e){}try{rmSync(dir,{recursive:true,force:true})}catch(e){}});
 export {sleep,send};
+export const shot=async file=>{const r=await send('Page.captureScreenshot',{format:'png'});(await import('node:fs')).writeFileSync(file,Buffer.from(r.result.data,'base64'))};

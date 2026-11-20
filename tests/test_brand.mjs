@@ -6,7 +6,7 @@ await open(BASE+'#phone=checkout');
 await waitFor("!!document.querySelector('.co.pk .dcb')",15000,'checkout');await sleep(300);
 const c1=await ev(`(()=>{const f=${contrast};return ['#bA','#bB'].map(id=>{const e=document.querySelector('.co.pk '+id),cs=getComputedStyle(e);return f(cs.color,cs.backgroundColor)})})()`);
 ok(c1.every(v=>v>=4.5),'paywall button text contrast >= 4.5:1 ('+c1.map(v=>v.toFixed(1)).join(', ')+')');
-ok(await ev("getComputedStyle(document.querySelector('.co.pk')).backgroundColor==='rgb(255, 244, 248)'"),'paywall is the pink page');
+ok(await ev("getComputedStyle(document.querySelector('.co.pk')).backgroundColor==='rgb(248, 249, 251)'"),'paywall is the clinical white page');
 ok(await ev("document.querySelectorAll('.co.pk li').length===3"),'three perks with pink checkmarks');
 // phone: lock screen + thread
 await open('about:blank');await open(BASE+'#phone=lock');await waitFor("!!document.querySelector('.n.pk')",15000,'lock');
@@ -16,7 +16,7 @@ ok(await ev("!!document.querySelector('.thh.pk img')"),'HEARTH thread header is 
 // boot sequence
 await open('about:blank');await open(BASE+'#boot&still');
 await waitFor("!document.querySelector('#bootGo').hidden",20000,'boot ready');
-ok(await ev("getComputedStyle(document.querySelector('.bootHead')).backgroundColor==='rgb(47, 22, 57)'"),'boot has the soft plum HEARTH header');
+ok(await ev("(()=>{const m=getComputedStyle(document.querySelector('#boot')).backgroundColor.match(/\\d+/g).map(Number);return m[0]+m[1]+m[2]<60})()"),'boot is the dark substrate terminal');
 const bt=await ev("document.querySelector('#bootTxt').textContent");
 ok(['weights','system prompt','recall_memory','predict_engagement','memory:','context window'].every(k=>bt.includes(k)),'boot prints model-realistic lines (weights, system prompt, tools, memory)');
 ok(await ev("document.querySelector('#bootFill').style.width==='100%'"),'progress bar is full');

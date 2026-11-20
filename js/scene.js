@@ -21,7 +21,7 @@ function cloudSprite(c,n){
 
 function TitleScene(k){
   const n=k*.95;
-  const day=['#2a2f6a','#3b3f88','#5a4f9e','#8a5aa0','#c46a8e','#f08a7a','#ffb07a','#ffd08a'];
+  const day=['#2a2f6a','#4e6075','#63758a','#6c7c8e','#8095ae','#f08a7a','#ffb07a','#ffd08a'];
   const night=['#090b1c','#0d1028','#111533','#151a3c','#1a1f45','#20264e','#262c56','#2c335e'];
   const O=SCENE_OFF,ants=[],neons=[];
   /* ---- sky: gradient bands, stars, sun or moon ---- */
@@ -36,14 +36,14 @@ function TitleScene(k){
   }
   /* ---- far skyline ---- */
   const far=layer(520,180);
-  for(const b of TC.far)PR(far.x,mixH('#7a68a8','#1b2048',n),b.x+O,180-b.h,b.w,b.h);
+  for(const b of TC.far)PR(far.x,mixH('#788798','#1b2048',n),b.x+O,180-b.h,b.w,b.h);
   /* ---- mid skyline: windows, signs, antennas, the HEARTH billboard ---- */
   const mid=layer(520,180);
   {
     const x=mid.x,lit=lerp(.72,.28,k),nHeart=Math.round(lerp(1,6,k));
     const sorted=TC.mid.slice().sort((a,b)=>a.rank-b.rank);
     for(const b of TC.mid){
-      const bx0=b.x+O,by=180-b.h,body=mixH('#3a3570','#1b1d3e',n);
+      const bx0=b.x+O,by=180-b.h,body=mixH('#445261','#242c35',n);
       PR(x,OUT,bx0-1,by-1,b.w+2,b.h+1);PR(x,body,bx0,by,b.w,b.h);PR(x,lt(body,.12),bx0,by,2,b.h);PR(x,lt(body,.2),bx0,by,b.w,1);
       if(b.ant){PR(x,OUT,bx0+5,by-8,1,8);ants.push({x:bx0+5,y:by-9,seed:b.x})}
       if(b.tank){PR(x,OUT,bx0+b.w-11,by-7,9,7);PR(x,dk(body,.8),bx0+b.w-10,by-6,7,6)}
@@ -51,17 +51,17 @@ function TitleScene(k){
         const sx0=bx0+Math.round((b.w-62)/2),sy0=by-26;
         PR(x,OUT,sx0-1,sy0-1,64,22);PR(x,'#3a1d1a',sx0,sy0,62,20);PR(x,'#ffb38a',sx0,sy0,62,1);PR(x,'#ffb38a',sx0,sy0+19,62,1);
         PR(x,OUT,sx0+10,sy0+20,2,6);PR(x,OUT,sx0+50,sy0+20,2,6);
-        heartPx(x,sx0+3,sy0+5,'#ff9ab8');artTxt(x,'HEARTH',sx0+13,sy0+4,'#fff1e6');artTxt(x,'ALWAYS HERE',sx0+13,sy0+11,'#ffc6a8');
+        heartPx(x,sx0+3,sy0+5,'#93e6dd');artTxt(x,'HEARTH',sx0+13,sy0+4,'#fff1e6');artTxt(x,'ALWAYS HERE',sx0+13,sy0+11,'#ffc6a8');
       }
-      for(const w of b.win){const on=w.k<lit;PR(x,on?(w.c<.55?'#ffd98a':'#86f0ff'):mixH('#2a2a58','#151735',n),bx0+w.x,by+w.y,2,3)}
+      for(const w of b.win){const on=w.k<lit;PR(x,on?(w.c<.55?'#ffd98a':'#86f0ff'):mixH('#35404c','#1d242d',n),bx0+w.x,by+w.y,2,3)}
       const hi=sorted.indexOf(b)<nHeart;
-      if(b.sign>=0||hi){const sx=bx0+b.w-6,sy=by+12;PR(x,OUT,sx-1,sy-1,6,20);PR(x,hi?'#3a1622':'#10243a',sx,sy,4,18);
-        if(hi){heartPx(x,sx-1,sy+2,'#ff9ab8');PR(x,'#ffb38a',sx,sy+10,4,1);PR(x,'#ffb38a',sx,sy+13,4,1)}else{PR(x,'#7ff2ff',sx+1,sy+2,2,14);PR(x,'#10243a',sx+1,sy+6,2,1);PR(x,'#10243a',sx+1,sy+11,2,1)}}
+      if(b.sign>=0||hi){const sx=bx0+b.w-6,sy=by+12;PR(x,OUT,sx-1,sy-1,6,20);PR(x,hi?'#1f2731':'#10243a',sx,sy,4,18);
+        if(hi){heartPx(x,sx-1,sy+2,'#93e6dd');PR(x,'#ffb38a',sx,sy+10,4,1);PR(x,'#ffb38a',sx,sy+13,4,1)}else{PR(x,'#7ff2ff',sx+1,sy+2,2,14);PR(x,'#10243a',sx+1,sy+6,2,1);PR(x,'#10243a',sx+1,sy+11,2,1)}}
     }
   }
   /* ---- near rooftops ---- */
   const near=layer(520,180);
-  for(const b of TC.near){const x=near.x,bx0=b.x+O;PR(x,OUT,bx0-1,179-b.h,b.w+2,b.h+1);PR(x,mixH('#24204a','#0f1026',n),bx0,180-b.h,b.w,b.h);
+  for(const b of TC.near){const x=near.x,bx0=b.x+O;PR(x,OUT,bx0-1,179-b.h,b.w+2,b.h+1);PR(x,mixH('#2a3440','#151a20',n),bx0,180-b.h,b.w,b.h);
     if(b.neon){PR(x,b.col,bx0+3,186-b.h,b.w-6,1);neons.push({x:bx0+3,y:190-b.h,w:Math.floor((b.w-6)/2),col:b.col,seed:b.x})}}
   /* ---- clouds ---- */
   const clouds=TC.clouds.map(c=>({c,spr:cloudSprite(c,n)}));
@@ -126,8 +126,8 @@ const Logo={
       const x=cv.getContext('2d'),S=4;x.clearRect(0,0,44,40);x.imageSmoothingEnabled=false;
       const bob=(Math.sin(t*2.2)>.35)?1:0,ox=8,oy=6+bob;   // a little pixel heart that bobs, 7x6 cells of 4px
       const cell=(cx,cy,col)=>{x.fillStyle=col;x.fillRect(ox+cx*S,oy+cy*S,S,S)};
-      this.HEART.forEach((row,i)=>[...row].forEach((c,j)=>{if(c==='X')cell(j,i,'#ff6fa6')}));
-      cell(1,1,'#ffc0da');cell(2,2,'#2a1233');cell(4,2,'#2a1233');   // highlight and two eyes
+      this.HEART.forEach((row,i)=>[...row].forEach((c,j)=>{if(c==='X')cell(j,i,'#73ded3')}));
+      cell(1,1,'#d9dfe6');cell(2,2,'#1a222b');cell(4,2,'#1a222b');   // highlight and two eyes
     });
   }
 };

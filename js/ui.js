@@ -64,12 +64,12 @@ function toast(title,body,app){
 /* ---------- effects: pixel confetti ---------- */
 const Fx={cv:$('#fx'),p:[],rainT:0,dirty:false,
   resize(){this.cv.width=innerWidth;this.cv.height=innerHeight},
-  burst(x,y,n=28){if(RM)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,s=90+Math.random()*220;this.p.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-120,l:.9+Math.random()*.5,c:['#7dffb0','#ffd36a','#ff7ab6','#a99cff','#fff'][i%5],s:4+(i%3)*2})}},
+  burst(x,y,n=28){if(RM)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,s=90+Math.random()*220;this.p.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-120,l:.9+Math.random()*.5,c:['#7dffb0','#ffd36a','#7be0d6','#c0cddb','#fff'][i%5],s:4+(i%3)*2})}},
   rain(){if(!RM)this.rainT=2.2},
   update(dt){
     if(!this.p.length&&this.rainT<=0){if(this.dirty){this.cv.getContext('2d').clearRect(0,0,this.cv.width,this.cv.height);this.dirty=false}return}
     const x=this.cv.getContext('2d');x.clearRect(0,0,this.cv.width,this.cv.height);this.dirty=true;
-    if(this.rainT>0){this.rainT-=dt;for(let i=0;i<3;i++)this.p.push({x:Math.random()*this.cv.width,y:-10,vx:(Math.random()-.5)*60,vy:120+Math.random()*160,l:3,c:['#7dffb0','#ffd36a','#ff7ab6','#a99cff'][i%4],s:4+(i%3)*2})}
+    if(this.rainT>0){this.rainT-=dt;for(let i=0;i<3;i++)this.p.push({x:Math.random()*this.cv.width,y:-10,vx:(Math.random()-.5)*60,vy:120+Math.random()*160,l:3,c:['#7dffb0','#ffd36a','#7be0d6','#c0cddb'][i%4],s:4+(i%3)*2})}
     this.p=this.p.filter(q=>(q.l-=dt)>0);
     for(const q of this.p){q.vy+=520*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;x.globalAlpha=Math.min(1,q.l*2);x.fillStyle=q.c;x.fillRect(Math.round(q.x),Math.round(q.y),q.s,q.s)}
     x.globalAlpha=1;
@@ -92,8 +92,11 @@ function renderStatus(){
   countTo($('#statEngV'),Math.round(S.e));
   const a=$('#statEngA');a.textContent=S.lastE<0?'▼':'▲';a.classList.toggle('dn',S.lastE<0);
   $('#os').classList.toggle('win',S.e>=55);
-  document.documentElement.style.setProperty('--acc',mixH('#ff9cc8','#b8a0d8',driftOf(S).k*.75));
+  applyDrift(driftOf(S).k);
 }
+
+/* theme drift: the surface ramp steps from white lab to dark slate as k rises (tokens live in css/style.css) */
+function applyDrift(k){const st=k<.25?0:k<.5?1:k<.75?2:3,r=document.documentElement;if(r.dataset.drift!==String(st))r.dataset.drift=st;r.style.setProperty('--drift',k.toFixed(3))}
 
 /* The app screens (Metrics, Profile, Inbox, Life, Logs) live in js/apps.js */
 

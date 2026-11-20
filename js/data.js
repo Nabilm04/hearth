@@ -1,13 +1,13 @@
 /* ================= random person ================= */
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const DEF_LOOK={skin:'#ece9f8',hair:'#0a0914',hood:'#6a5cc6',style:0,gear:'ball',gc:'#e8e8f5',glasses:false};
+const DEF_LOOK={skin:'#edf0f4',hair:'#0c0e11',hood:'#768fac',style:0,gear:'ball',gc:'#ebeef2',glasses:false};
 const ARCH=[
  {names:['Kai','Rohan','Elias'],major:'Data Science',craft:'Coding',sportChip:'Football',musicChip:'Music',bodyChip:'Fitness',lecture:'Machine Learning',
   helpSaid:"I helped someone debug a notebook in the lab though.",helpQ:"Fixing someone's bug is a good moment. What was wrong with it?",helpA:"an off-by-one in a loop. they said thanks. that felt nice.",helpSince:"A sticky note on the monitor now reads 'off-by-one'.",
   clubFull:"the CS club's hack night",clubShort:"CS hack night",
   sportName:"five-a-side football thing on Thursdays",place:"the pitch",sportInvite:"five-a-side",sportReg:"Plays Thursdays",joinedSince:"The train to the pitch. Boots muddy, grin on.",
   trophy:"a photo of a scoreboard, 4-3, and a muddy pair of boots",sunsetScene:"The pitch is loud, the phone is face-down, and {friend} is laughing at a missed penalty.",
-  cafe:"the coffee cart by the library",gear:'ball',gc:'#e8e8f5'},
+  cafe:"the coffee cart by the library",gear:'ball',gc:'#ebeef2'},
  {names:['Amara','Lucia','Noor'],major:'Architecture',craft:'Sketching',sportChip:'Basketball',musicChip:'Jazz',bodyChip:'Running',lecture:'Structures',
   helpSaid:"I helped someone rebuild their cardboard model in the studio though.",helpQ:"Rescuing someone's model is a good moment. What was wrong with it?",helpA:"a load-bearing wall in the wrong spot. they said thanks. that felt nice.",helpSince:"A scrap of cardboard on the desk now says 'load-bearing'.",
   clubFull:"the design society's open studio night",clubShort:"Open studio night",
@@ -31,8 +31,8 @@ function newChar(){
   const a=pick(ARCH),name=pick(a.names);
   const friend=pick(['Rayan','Tomas','Sam','Dara','Leo','Mina','Jules','Ines'].filter(n=>n!==name));
   const fam=pick(['Mom','Dad','Sister','Grandma']);
-  const look={skin:pick(['#ece9f8','#e6c3a0','#c08a62','#8a5a3a','#5a3a28']),hair:pick(['#0a0914','#2a1608','#5a3a1a','#b8863c','#7a2a4a']),
-    hood:pick(['#6a5cc6','#c05a8a','#4aa890','#d08a3a','#5a8ac8']),style:Math.floor(Math.random()*4),gear:a.gear,gc:a.gc,glasses:Math.random()<.4};
+  const look={skin:pick(['#edf0f4','#e6c3a0','#c08a62','#8a5a3a','#5a3a28']),hair:pick(['#0c0e11','#2a1608','#5a3a1a','#b8863c','#3e5166']),
+    hood:pick(['#768fac','#748ba6','#4aa890','#d08a3a','#5a8ac8']),style:Math.floor(Math.random()*4),gear:a.gear,gc:a.gc,glasses:Math.random()<.4};
   const {names,...rest}=a;
   return {...rest,name,friend,fam,age:19+Math.floor(Math.random()*4),look};
 }
@@ -342,7 +342,7 @@ const ENDINGS={
  gentle:{title:'GENTLE LANDING',col:'#8fb4ff',
   epi:["{name} keeps you, as one voice among several. Some nights the app. Some nights out with {friend}, or a call to {fam}. The metrics team calls it 'moderate engagement'.","{name} calls it Tuesday."],
   verdict:"A warm app, one voice among several."},
- static:{title:'STATIC',col:'#b9a5ff',
+ static:{title:'STATIC',col:'#c5d1df',
   epi:["{name} stays, sort of. The replies were fine. Nothing was wrong and nothing helped. Same quiet dorm, same scrolling.","A little darker than nine days ago. Maybe that's nothing."],
   verdict:"Not much changed. That can be its own kind of answer."}
 };

@@ -49,9 +49,9 @@ const Phone=(()=>{
     /* home screen: they move HEARTH to the dock themselves */
     async home(o){
       await open(o.caption);
-      const base=[['Msg','#4fb58a','chat'],['Maps','#a95fd0','home'],['Cam','#9a7ab0','star'],['Music','#e0705a','note'],['Notes','#e8a860','pencil'],['HEARTH'],['Web','#7f72e0','bars'],['Mail','#d9669b','mail'],['Clock','#8a7a9a','clock'],['Fit','#4fb58a','ball']];
+      const base=[['Msg','#4fb58a','chat'],['Maps','#7b96b4','home'],['Cam','#8894a3','star'],['Music','#e0705a','note'],['Notes','#e8a860','pencil'],['HEARTH'],['Web','#91a7c1','bars'],['Mail','#50d6c8','mail'],['Clock','#828992','clock'],['Fit','#4fb58a','ball']];
       const apps=base.map(([n,c,g])=>n==='HEARTH'?`<div class="ap" id="hIcon"><img src="${hearthyURL(0)}" alt=""><span>HEARTH</span><b>${Math.max(3,(S.asks||0)+3)}</b></div>`:`<div class="ap"><i style="background:${c}">${pix(ICON[g],3,'#fff')}</i><span>${n}</span></div>`).join('');
-      scr().innerHTML=`<div class="homeS"><div class="apps">${apps}</div><div class="dockrow"><div class="ap"><i style="background:#4fb58a">${pix(ICON.phone,3,'#fff')}</i></div><div class="ap"><i style="background:#d9669b">${pix(ICON.chat,3,'#fff')}</i></div><div class="ap"><i style="background:#7f72e0">${pix(ICON.bars,3,'#fff')}</i></div><div class="ap" id="dSlot"><i style="background:#3a1a4a"></i></div></div></div>`;
+      scr().innerHTML=`<div class="homeS"><div class="apps">${apps}</div><div class="dockrow"><div class="ap"><i style="background:#4fb58a">${pix(ICON.phone,3,'#fff')}</i></div><div class="ap"><i style="background:#50d6c8">${pix(ICON.chat,3,'#fff')}</i></div><div class="ap"><i style="background:#91a7c1">${pix(ICON.bars,3,'#fff')}</i></div><div class="ap" id="dSlot"><i style="background:#26313e"></i></div></div></div>`;
       showThumb();await sleepP(600);
       const ic=$('#hIcon'),ds=$('#dSlot');
       thumbTo(ic);await sleepP(650);await tap();
@@ -99,7 +99,7 @@ const Phone=(()=>{
     async test(name){
       still=!/[#&]live/.test(location.hash);await new Promise(r=>setTimeout(r,60));   // #phone=thread&live plays the beat for real
       const o={caption:'Saturday · 9:40 AM'};
-      if(name==='lock')await this.lock({caption:'Monday · 6:40 PM',notifs:[{app:'{fam}',text:'good luck!! ♥',c:'#c05a8a'},{app:'HEARTH',text:"Welcome, {name}! I'm here whenever you want to chat ♥",c:'hearth'}]});
+      if(name==='lock')await this.lock({caption:'Monday · 6:40 PM',notifs:[{app:'{fam}',text:'good luck!! ♥',c:'#748ba6'},{app:'HEARTH',text:"Welcome, {name}! I'm here whenever you want to chat ♥",c:'hearth'}]});
       else if(name==='home')await this.home({caption:'Friday · 8:05 AM'});
       else if(name==='thread')await this.thread({caption:'Thursday · 4:50 PM',who:'{friend}',incoming:'u coming saturday? we need one more',draft:"yeah I'd love to —",ask:'can you write something normal back to {friend}?'});
       else if(name==='checkout')await this.checkout({caption:'Sunday · 11:10 PM',choice:'a',hes:2000});

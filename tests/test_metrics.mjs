@@ -43,7 +43,7 @@ ok(await ev("!document.querySelector('#mxTip').hidden&&document.querySelector('#
 // reveal -> heart meter
 await ev("S.revealed=true;S.d=50;renderMetrics(false)");
 ok(await ev("!document.querySelector('#mDepCard').classList.contains('locked')"),'depth tile unlocks on reveal');
-const hf=await ev("(()=>{const r=[...document.querySelectorAll('#mDepB rect')];return [r.filter(x=>x.getAttribute('fill')==='#ff7ab6').length,r.length]})()");
+const hf=await ev("(()=>{const r=[...document.querySelectorAll('#mDepB rect')];return [r.filter(x=>x.getAttribute('fill')==='#7be0d6').length,r.length]})()");
 ok(hf[0]>0&&hf[0]<hf[1],'heart meter is partly filled ('+hf.join('/')+' px)');
 // mascot canvas animates with the loop
 ok(await ev("document.querySelector('#mHearthy').getBoundingClientRect().width>=170"),'mascot is large (≥170px)');

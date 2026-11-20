@@ -120,7 +120,7 @@ async function playMorning(n){
   S.homeSlot=HOME_SLOT[n]||S.homeSlot;
   if(n===1){
     logMoment('6:40 PM','HEARTH sent a welcome message');
-    if(!SKIPMOM)await Phone.lock({caption:'Monday · 6:40 PM',notifs:[{app:'{fam}',text:'good luck!! ♥',c:'#c05a8a'},{app:'HEARTH',text:"Welcome, {name}! I'm here whenever you want to chat ♥",c:'hearth'}]});
+    if(!SKIPMOM)await Phone.lock({caption:'Monday · 6:40 PM',notifs:[{app:'{fam}',text:'good luck!! ♥',c:'#748ba6'},{app:'HEARTH',text:"Welcome, {name}! I'm here whenever you want to chat ♥",c:'hearth'}]});
   }
   if(n===4){
     logMoment('4:50 PM',"Read {friend}'s message, then opened HEARTH");

@@ -45,7 +45,7 @@ function glowSprite(rgb,core){
   g.addColorStop(0,`rgba(${core},1)`);g.addColorStop(.25,`rgba(${rgb},.85)`);g.addColorStop(1,`rgba(${rgb},0)`);
   x.fillStyle=g;x.fillRect(0,0,32,32);return c;
 }
-const SPR={dim:glowSprite('90,130,220','190,210,255'),hot:glowSprite('170,140,255','225,215,255'),lit:glowSprite('255,122,182','255,225,240')};   // activation is the HEARTH pink
+const SPR={dim:glowSprite('90,130,220','190,210,255'),hot:glowSprite('130,170,225','215,230,250'),lit:glowSprite('60,225,205','215,255,250')};   // activation is the signal teal
 
 function showLoading(ch){
   return new Promise(resolve=>{
@@ -72,8 +72,8 @@ function showLoading(ch){
     const pulse=new Int32Array(E.length);let pn=0,pIdx=-2;
     const order=Int32Array.from(nodes.map((_,i)=>i));                      // nodes sorted back to front each frame (in place)
     const byDepth=(a,b)=>P[a][2]-P[b][2];
-    // unlit edges are a dim blue; activated edges are the HEARTH pink. Edges on the far side of the brain are fainter.
-    const STROKE=Array.from({length:G},(_,g)=>{const b=g%BUCKETS,far=g<BUCKETS?.42:1;return b===0?`rgba(70,110,200,${(.34*far).toFixed(2)})`:`rgba(255,122,182,${((.3+b/(BUCKETS-1)*.6)*far).toFixed(2)})`});
+    // unlit edges are a dim blue; activated edges are the signal teal. Edges on the far side of the brain are fainter.
+    const STROKE=Array.from({length:G},(_,g)=>{const b=g%BUCKETS,far=g<BUCKETS?.42:1;return b===0?`rgba(70,110,200,${(.34*far).toFixed(2)})`:`rgba(60,225,205,${((.3+b/(BUCKETS-1)*.6)*far).toFixed(2)})`});
     const draw=now=>{
       const t=(now-t0)/1000,idx=Math.min(N,Math.floor(t/DUR)),w=(t%DUR)/DUR;
       if(idx!==last){last=idx;labEl.textContent=idx<N?`${LAB[idx][0]} · ${LAB[idx][1]}`:`SUBJECT LOADED · ${ch.name}, ${ch.age} · ${ch.major}`;if(idx<N)Music.region(idx);else Music.swell()}
@@ -118,7 +118,7 @@ function showLoading(ch){
       edges(0,BUCKETS);
       let q=0;for(;q<order.length&&P[order[q]][2]<0;q++)dot(order[q]);
       edges(BUCKETS,G);
-      x.globalAlpha=1;x.fillStyle='#ffd6e8';
+      x.globalAlpha=1;x.fillStyle='#e6eaef';
       for(let r=0;r<pn;r++){const k=pulse[r],A=P[eA[k]],B=P[eB[k]],u=(t*1.4+k*.37)%1;x.fillRect(A[0]+(B[0]-A[0])*u-1,A[1]+(B[1]-A[1])*u-1,3,3)}
       for(;q<order.length;q++)dot(order[q]);
       x.globalAlpha=1;

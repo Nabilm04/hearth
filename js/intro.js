@@ -59,8 +59,8 @@ function shotWindow(x,c,stage){
 /* shot 3: the HEARTH app page, in the brand pinks */
 function shotPhone(x,c){
   const p=c.p,skin=c.ch.look.skin;
-  IR(x,'#06050f',0,0,160,100);
-  IR(x,PK[700],52,3,56,94);IR(x,PK[50],54,5,52,90);IR(x,'#12000a',72,5,16,2);
+  IR(x,'#080a0c',0,0,160,100);
+  IR(x,PK[700],52,3,56,94);IR(x,PK[50],54,5,52,90);IR(x,'#05090d',72,5,16,2);
   IR(x,PK[400],54,8,52,3);                                              // status band
   // app icon: a cream tile with the mascot
   IR(x,PK[300],58,15,20,20);IR(x,PK[100],59,16,18,18);miniHearthy(x,62,20,2,(c.t%4)<.14);
@@ -91,7 +91,7 @@ function shotPhone(x,c){
 /* shot 4: three screens showing the HEARTH Insights dashboard in miniature. The grey survey monitor is ignored on purpose. */
 function shotOffice(x,c){
   const p=c.p,e=iease(p),tick=c.tick;
-  IR(x,'#0b0716',0,0,160,100);IR(x,'#120c20',0,78,160,22);
+  IR(x,'#0b0e12',0,0,160,100);IR(x,'#11161b',0,78,160,22);
   const panel=(px,w,title)=>{IR(x,PK[300],px-1,9,w+2,50);IR(x,PK[50],px,10,w,48);IR(x,PK[400],px,10,w,8);IR(x,PK[500],px,17,w,1);pxText(x,title,px+3,12,'#fff')};
   // A: engagement gauge filling to the target
   panel(6,46,'ENGAGEMENT');
@@ -123,17 +123,17 @@ function shotOffice(x,c){
       const r=rng(7);for(let i=0;i<14;i++){const cx=110+Math.floor(r()*42),cy=((r()*40+c.t*28)%40)+12;IR(x,[PK[400],PK[300],PK.mint,'#ffd36a'][i%4],cx,Math.floor(cy),2,2)}}
   }
   // the grey column nobody is looking at
-  IR(x,'#1a1838',115,66,40,24);IR(x,'#0b0a22',116,67,38,22);
-  pxText(x,'SURVEY',118,70,'#6a6a96');
-  IR(x,'#1a1838',118,82,34,3);IR(x,'#4a4670',118,82,3,3);
+  IR(x,'#202730',115,66,40,24);IR(x,'#10161c',116,67,38,22);
+  pxText(x,'SURVEY',118,70,'#757f8b');
+  IR(x,'#202730',118,82,34,3);IR(x,'#505a66',118,82,3,3);
   // three people watching the screens (backs to us)
   [24,58,92].forEach((fx,i)=>{
     const up=p>.7&&i===1&&tick%2===0?1:0;
-    IR(x,'#100e2e',fx,68,14,26);IR(x,'#100e2e',fx+3,60,8,9);
-    IR(x,'#a3336d',fx+3,60,8,1);IR(x,'#a3336d',fx,68,14,1);
-    if(p>.7&&i===1){IR(x,'#100e2e',fx-3,60-up,3,10);IR(x,'#100e2e',fx+14,60-up,3,10)}
+    IR(x,'#161d26',fx,68,14,26);IR(x,'#161d26',fx+3,60,8,9);
+    IR(x,'#4f6987',fx+3,60,8,1);IR(x,'#4f6987',fx,68,14,1);
+    if(p>.7&&i===1){IR(x,'#161d26',fx-3,60-up,3,10);IR(x,'#161d26',fx+14,60-up,3,10)}
   });
-  x.fillStyle='rgba(255,122,182,.07)';x.fillRect(0,0,160,60);
+  x.fillStyle='rgba(123,224,214,.07)';x.fillRect(0,0,160,60);
 }
 function shotRole(x,c){
   x.fillStyle='#000';x.fillRect(0,0,320,180);
