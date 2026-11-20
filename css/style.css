@@ -1238,3 +1238,11 @@ body::after{background:repeating-linear-gradient(0deg,rgba(20,32,46,.035) 0 1px,
 /* title, gate, loading, boot sit on the dark substrate: their accents use the light teal at every drift step */
 #gate,#title,#loading,#intro,#boot,#daycard{--acc:#5ef0e0;--ink:#eef2f6;--dim:#a8b8c9;--ok:#5ef0e0}
 #gate .gs,.tl p,#loadLab,.ltop{color:var(--acc)}
+#gate,#title,#loading,#intro,#boot,#daycard{--pink:#5ef0e0;--pur2:#a9bbcf;--pur:#6b87a6;--edge:#3a4e64;color:var(--ink)}
+.icap,.icap.big{color:#eef2f6}
+.icap:not(.big){background:#1d2a38;box-shadow:inset 0 0 0 2px #58718c}
+.icap.big::after{color:#5ef0e0}
+#daycard .dcT,#daycard .dcN{color:#fff}
+.sheet h1,.sheet .ptitle{color:var(--ink);text-shadow:none}
+.celebrate{color:var(--ink);background:var(--panel);box-shadow:inset 0 0 0 2px var(--line)}
+.celebrate.bad{color:var(--dim)}
