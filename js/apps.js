@@ -241,7 +241,7 @@ function renderLife(){
   if(!S)return;
   const last=S.log[S.log.length-1],d=Math.max(1,S.day);
   $('#lifeCap').innerHTML=`<img src="${chibiURL(S)}" alt=""><div><div class="lbl2">SINCE LAST NIGHT</div><div class="since">${esc(last&&last.since?last.since:'Nothing yet. The first night is still ahead.')}</div></div>`;
-  $('#lifeClock').textContent=`DAY ${d} · ${(TIMES[d]||'').split(' · ')[1]||''}`;
+  {const c=clockParts(S,0);$('#lifeClock').textContent=`DAY ${d} · ${c.h}:${c.m} ${c.ap}`}
   const light=Math.round(S.w*.6+S.s*.4),on=Math.round(light/100*8);
   $('#lightMeter').innerHTML=Array.from({length:8},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('');
   document.querySelector('.lightLbl').innerHTML=pix(ICON.bulb,2)+' ROOM LIGHT';$('#lightPct').textContent=light+'%';

@@ -14,6 +14,7 @@ node tests/test_brand.mjs     # pink phone/boot screens, contrast ratios
 node tests/test_pacing.mjs    # click-to-continue, phone stays up, day card waits
 node tests/test_checks.mjs    # required app checks and the locked end-of-night gate
 node tests/test_runtime.mjs   # the HEARTH Runtime reply console
+node tests/test_room.mjs      # LED clock, habit props, phone positions, cat and bowl, #still, Life label
 node tests/perf.mjs           # frame cadence on title, loading and intro shots
 ```
 

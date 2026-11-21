@@ -50,6 +50,17 @@ function freshState(){
 
 /* ================= story ================= */
 const TIMES=['','MON · 9:14 PM','TUE · 11:02 PM','WED · 12:40 AM','THU · 11:48 PM','FRI · 10:30 PM','SAT · 11:55 PM','SUN · 10:20 PM'];
+/* The LED clock in their room. At night it shows the night's time; before the night chat (st.phase==='day') it shows the latest
+   daytime moment logged that day. `elapsed` is game minutes (the live Life view adds 1 per 10 s). Snapshots pass 0. */
+const clockMins=s=>{const m=/(\d{1,2}):(\d\d)\s*(AM|PM)/i.exec(s||'');return m?((+m[1])%12+(/PM/i.test(m[3])?12:0))*60+(+m[2]):null};
+function clockParts(st,elapsed){
+  const d=Math.max(1,(st&&st.day)||1);let mins=null;
+  if(st&&st.phase==='day'){const tl=(st.timeline||[]).filter(m=>m.day===d);mins=tl.length?clockMins(tl[tl.length-1].time):null;if(mins===null)mins=8*60}
+  else mins=clockMins((TIMES[d]||'').split(' · ')[1]);
+  mins=(((mins===null?21*60:mins)+Math.floor(elapsed===undefined?(st&&st.clockMin)||0:elapsed))%1440+1440)%1440;
+  return{h:String(Math.floor(mins/60)%12||12),m:String(mins%60).padStart(2,'0'),ap:mins>=720?'PM':'AM',mins};
+}
+const clockOf=(st,elapsed)=>{const c=clockParts(st,elapsed);return c.h+':'+c.m};
 const MEMOS=[
  '',
  ["Welcome to Project HEARTH! This week our goal is simple: help {name} feel at home. We'll share how it's going each day.",

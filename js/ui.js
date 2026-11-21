@@ -253,6 +253,14 @@ function refreshPortraits(){const u=portraitURL(S),c=chibiURL(S);document.queryS
 },9000+Math.random()*9000)})();
 
 /* ---------- room sync + main loop ---------- */
+/* the room reads habits and the clock from the live game state (the objects are shared references, so this is cheap) */
+let lifeT0=0,prevApp='';
+function syncRoomState(t){
+  V.flags=S.flags;V.delegated=S.delegated||0;V.dayPass=S.dayPass;V.day=S.day;V.phase=S.phase;V.timeline=S.timeline;V.seed=S.seed;
+  if(curApp==='life'&&prevApp!=='life')lifeT0=t;prevApp=curApp;
+  V.clockMin=curApp==='life'?Math.floor((t-lifeT0)/10):0;
+  if(curApp==='life'){const el=$('#lifeClock'),c=clockParts(V),txt=`DAY ${Math.max(1,S.day)} · ${c.h}:${c.m} ${c.ap}`;if(el&&el.textContent!==txt)el.textContent=txt}
+}
 function syncRoom(immediate){
   RT={w:S.w,s:S.s,c:S.c,d:S.d};
   if(immediate)Object.assign(V,RT);
@@ -267,6 +275,7 @@ function loop(ts){
   const t=ts/1000;
     if(!$('#title').hidden||!$('#gate').hidden||!$('#os').hidden)Logo.draw(t);
   if(S&&S.ch&&!$('#os').hidden){
+    syncRoomState(t);
     if(!$('#night').hidden&&nightCtx)drawDeskFrame(nightCtx,t,V,CH.look);
     else if(curApp==='life')roomR.draw(lifeCtx,t,V,CH.look);
     else if(curApp==='metrics'){const hc=$('#mHearthy');if(hc)drawHearthy(hc.getContext('2d'),t,driftOf(V).kd,hc)}

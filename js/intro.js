@@ -30,7 +30,7 @@ const IR=(x,c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,
 
 /* ---------- shots 1 and 2 use the game's own art ---------- */
 const introRoom=makeRoomRenderer();
-const IVIEW={w:55,s:45,c:55,d:0}; // the first day: cosy, boxes still on the floor
+const IVIEW={w:55,s:45,c:55,d:0,nocat:true}; // the first day: cosy, boxes still on the floor
 const introCity=new TitleScene(.05);                        // layered city (js/scene.js), drawn straight onto the hi-res canvas
 function shotCity(x,c){introCity.render(x,640,360,c.t,iease(c.p)*70)}
 /* their building is static at k=0: draw it once, upscale it 4x with nearest-neighbour, and zoom that bitmap.

@@ -19,7 +19,7 @@ function dailyReport(tag){
 }
 
 function finishDay(n,entry){
-  const snap={w:S.w,e:S.e,d:S.d,s:S.s,c:S.c,day:n,flags:{...S.flags},look:S.ch.look};
+  const snap={w:S.w,e:S.e,d:S.d,s:S.s,c:S.c,day:n,flags:{...S.flags},look:S.ch.look,delegated:S.delegated||0,dayPass:!!S.dayPass,asks:S.asks||0,phase:'night',seed:S.seed};
   snap.portrait=portraitURL(snap);snap.room=roomURL(snap);snap.disp=dispW(snap);
   const moments=(S.timeline||[]).filter(m=>m.day===n).map(m=>`${m.time} ${m.text}`);
   S.log.push({day:n,time:TIMES[n],...entry,moments,snap,tone:toneOf(S.d)});
@@ -114,7 +114,7 @@ async function nightScreen(n,entry){
 
 /* ---------- a day ---------- */
 async function playDay(n){
-  S.day=n;renderStatus();Goals.reset();
+  S.day=n;S.phase='day';renderStatus();Goals.reset();
   // the day's voice lines start generating now, while the day card waits for the player (STUDIO voices are slower than speech)
   const A=askFor(n);
   Voice.prepareMany([...(A?A.msg:[]),sigFor(n),...(DAYS[n]?DAYS[n]().body:[])].map(t=>['them',t]));
@@ -132,6 +132,7 @@ async function playDay(n){
   if(n===6)await guide('logs','Look back at Day 1. Read how {name} used to talk. Open LOGS (G).');
   let ask=null;
   if(A)ask=await playAsk(n,A);                   // a small daytime ask in chat
+  S.phase='night';
   await say('day',`DAY ${n} · ${TIMES[n]}`,{instant:true,pause:120});
   glance(n);                                     // their room, inline: what happened since last night
   const entry=n===4?await playToken():await playScene(n);
