@@ -164,58 +164,47 @@ function drawBag(x,x0,y0,open){
   if(open){ipoly(x,[IP(x0+.08,y0+.08,3.4),IP(x0+.82,y0+.08,3.4),IP(x0+.82,y0+.52,3.4),IP(x0+.08,y0+.52,3.4)],'#1d2c3a');ibox(x,x0+.12,y0+.1,3.4,.65,.12,.5,'#4f86a8')}
   else ibox(x,x0+.1,y0+.05,3.4,.7,.5,.5,'#2a5a7a');
 }
-const phoneAt=P=>P.phone===2?[4.95,.5,9.2]:[.85,4.38,15.6];
+const phoneAt=P=>P.phone===2?[5.95,.35,9.2]:[.85,4.38,15.6];
 /* ---------- the dark cat: where it sits tells you how they are, no caption needed ---------- */
 function catFor(kl,kd){const k=clamp(.65*kl+.5*kd,0,1);
   if(kl>.7&&kd>.65)return{pose:'sit',spot:'door'};
   if(k>=.6)return{pose:'sit',spot:'desk'};
-  if(k>=.3)return{pose:'curl',spot:'rug'};
-  return{pose:'curl',spot:'bed'};}
+  if(k>=.3)return{pose:'lie',spot:'rug'};
+  return{pose:'lie',spot:'bed'};}
 function catPose(st){const D=driftOf(st);return catFor(Math.round(D.kl*20)/20,Math.round(D.kd*20)/20)}
-const CAT_SPOT={bed:[6.6,1.2,7.7],rug:[4.2,4.0,.2],desk:[.62,2.5,15.6],door:[.85,6.45,0]};
-const CAT_PAL={o:'#15191c',b:'#3a3d44',l:'#565a63',e:'#c8e05a',T:'#3a3d44'};
+const CAT_SPOT={bed:[6.6,2.2,7.7],rug:[4.2,4.0,.2],desk:[.62,2.5,15.6],door:[.85,6.45,0]};
+/* the cat is the user's reference sprite sheet, pixel for pixel: o outline, w light fur, g shade */
+const CAT_PAL={o:'#2f2f2e',w:'#e0e0e0',g:'#b5b5b5'};
 const CAT_G={
-  curl:['..o.o........',
-        '.obbbooooo...',
-        'obbbbbbbbbo..',
-        'oebbbbbbbbbbo',
-        'obbbbbllbbbbo',
-        '.obbbbbbbbbTo',
-        '..ooooooooooo'],
-  sit:['oo....oo..',
-       'obo..obo..',
-       'obbbbbbo..',
-       'obebbebo..',
-       'obbbbbbo..',
-       '.obbbbo...',
-       '.obllbo...',
-       'obbllbbo..',
-       'obbbbbboo.',
-       'obbbbbbbTo',
-       '.ooooooooo']};
+  lie:['........oo...oo.','........ogooogo.','......ooowwwwwo.','....oowwooogooo.','...owwwwowwwwwo.','.oooowwwoooogoo.','owwwgowogwwwowwo','oooooooooooooooo'],
+  sit:[['.....oo...oo','.....ogooogo','.....ogwwwwo','.....ogoggoo','.....ogwwwwo','.....ogggggo','....oggwwwo.','....oggwwwo.','....ogwwwwo.','.oooggwowowo','oggoggwowowo','oooooooooooo'],
+       ['......oo..oo','......ogoogo','.....ogwwwo.','.....ogwoggo','.....ogwwwwo','.....ogggggo','....oggwwwo.','....oggwwwo.','....ogwwwwo.','.oooggwowowo','oggoggwowowo','oooooooooooo']],
+  sitFlick:['.....oo...oo.','.....ogooogo.','.....ogwwwwo.','.....ogoogoo.','.....ogwwwwo.','.....ogggggo.','....oggwwooo.','....oggwogwwo','....ogwwoooo.','.oooggwowo...','oggoggwowo...','oooooooooo...']};
 const _CATC=new Map();
-/* o: {breath, flick, blink, back, sil}. Cached: only a handful of tiny canvases ever exist */
+/* o has frame, flick, flip, shade (0-3, how dark the room is) and sil (night-desk silhouette). Cached: a handful of tiny canvases */
 function catSprite(pose,o){
-  const key=pose+(o.breath?'B':'')+(o.flick?'F':'')+(o.blink?'K':'')+(o.back?'R':'')+(o.sil?'S':'');
+  const key=pose+(o.frame?'B':'')+(o.flick?'F':'')+(o.flip?'L':'')+(o.sil?'S':o.shade||0);
   let c=_CATC.get(key);if(c)return c;
-  let g=CAT_G[pose].map(r=>[...r]);
-  if(o.breath&&pose==='curl')g.splice(2,0,g[2].slice());              // one row taller while it breathes in
-  const W=g[0].length+1,H=g.length+2;
-  g=[['.'],['.']].map(()=>Array(W).fill('.')).concat(g.map(r=>r.concat(['.'])));
-  for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++)if(g[y][xx]==='T'){
-    if(o.flick){g[y][xx]='b';g[y-1][xx]='b';g[y-2][xx]='o';g[y-1][xx+1]='o'}else g[y][xx]='b'}
+  let g=pose==='lie'?CAT_G.lie.slice():o.flick?CAT_G.sitFlick:CAT_G.sit[o.frame?1:0];
+  if(pose==='lie'&&o.frame)g.splice(4,0,g[4]);                         // one row taller while it breathes in
+  g=g.map(r=>o.flip?[...r].reverse():[...r]);
+  const f=o.sil?.32:[1,.88,.76,.64][o.shade||0],H=g.length,W=g[0].length;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){let ch=g[y][xx];if(ch==='.')continue;
-    if(ch==='e'){if(o.blink)ch='o';else if(o.back)ch='b'}
-    x.fillStyle=o.sil&&ch!=='e'?'#0d1014':CAT_PAL[ch];x.fillRect(xx,y,1,1)}
+  for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){const ch=g[y][xx];if(ch==='.'||!CAT_PAL[ch])continue;x.fillStyle=ch==='o'?CAT_PAL.o:dk(CAT_PAL[ch],f);x.fillRect(xx,y,1,1)}
   _CATC.set(key,cv);return cv;
 }
 function drawCat(x,S,st,t){
   const{pose,spot}=S.cat,calm=CALM()||!t,ph=((st.seed||7)%4)+4;           // flick every 4-7 s, decided by the seed
-  const o={breath:!calm&&pose==='curl'&&Math.floor(t/.8)%2===1,flick:!calm&&((t+ph*.37)%ph)<.3,blink:!calm&&pose==='sit'&&((t+1.3)%5.5)<.14,back:spot==='door'};
+  const o={frame:!calm&&Math.floor(t/.8)%2===1,flick:!calm&&pose==='sit'&&((t+ph*.37)%ph)<.3,flip:spot==='door',shade:Math.round(S.k*3)};
   const sp=CAT_SPOT[spot],p=IP(sp[0],sp[1],sp[2]),cv=catSprite(pose,o);
   x.drawImage(cv,Math.round(p[0]-cv.width/2),Math.round(p[1]-cv.height));
 }
+/* the food bowl: a real little sprite on open floor by the foot of the bed (full, half or empty by wellbeing) */
+const BOWL_P={o:'#15191c',w:'#e8ecf0',B:'#5a8ab0',K:'#d8a050',k:'#b8803a',d:'#3a2418'};
+const BOWL_G=[['.ooooooooo.','odddddddddo','owwwwwwwwwo','oBBBBBBBBBo','.oBBBBBBBo.','..ooooooo..'],
+              ['.ooooooooo.','oddKkKkKddo','owwwwwwwwwo','oBBBBBBBBBo','.oBBBBBBBo.','..ooooooo..'],
+              ['...oKKKo...','.oKkKkKkKo.','owwwwwwwwwo','oBBBBBBBBBo','.oBBBBBBBo.','..ooooooo..']];
+function drawBowl(x,level,px,py){BOWL_G[level].forEach((r,i)=>[...r].forEach((ch,j)=>{if(ch!=='.')PR(x,BOWL_P[ch],px+j,py+i,1,1)}))}
 /* the HEARTH interface on a tiny screen: title bar, the heart, chat bubbles that multiply as they lean on it */
 const HS_HEART=['X.X','XXX','.X.'];
 function drawHearthScreen(c,w,h,kd,t){
@@ -262,23 +251,27 @@ function makeRoomRenderer(){
       ibox(x,.15,4.3,15.6,.25,.25,.6,'#2a2a30');ibox(x,.24,4.38,16.2,.06,.06,7,'#2a2a30');ibox(x,.15,4.25,23,.45,.4,2.2,'#c8a050');
       ibox(x,.9,2.45,15.6,.22,.22,1.8,'#e8e0d0');ibox(x,.9,4.0,15.6,.2,.2,1.6,'#4a6a8a');
       ibox(x,.75,3.0,15.6,.45,1.2,.4,'#3d4043');});
-    if(S.hab.team==='dropped')ink(a,x=>drawBag(x,4.9,2.2,false));      // they turned the team down: the bag is shoved half under the bed
-    ink(a,x=>{ibox(x,4.6,0,0,3.4,2.4,5,'#6a4430');faceY(x,2.4,4.6,8,0,5,34,5,c=>{PR(c,'#5a3826',0,0,34,5);PR(c,'#7a5236',3,1,9,3);PR(c,'#7a5236',14,1,9,3);PR(c,'#7a5236',25,1,8,3)});
-      ibox(x,4.7,.1,5,3.2,2.2,2.6,'#e8e0d8');
-      faceT(x,7.7,5.6,8,.1,2.3,24,22,c=>{PR(c,'#2a5a4a',0,0,24,22);for(let i=0;i<24;i+=4)PR(c,'#1e4436',i,0,1,22);for(let j=0;j<22;j+=4)PR(c,'#1e4436',0,j,24,1);for(let i=2;i<24;i+=8)PR(c,'#4a8a6a',i,0,1,22);
+    /* the rug is drawn BEFORE the boxes and furniture, so nothing it touches can ever be covered by it */
+    ink(a,x=>{ipoly(x,[IP(2.3,2.9,.1),IP(5.1,2.9,.1),IP(5.1,5.1,.1),IP(2.3,5.1,.1)],'#2e5a4c');ipoly(x,[IP(2.55,3.15,.12),IP(4.85,3.15,.12),IP(4.85,4.85,.12),IP(2.55,4.85,.12)],'#3a6e5c');
+      ipoly(x,[IP(2.75,3.35,.14),IP(4.65,3.35,.14),IP(4.65,4.65,.14),IP(2.75,4.65,.14)],'#2e5a4c')});
+    if(S.hab.team==='dropped')ink(a,x=>drawBag(x,6.0,3.3,false));      // they turned the team down: the bag is shoved against the foot of the bed, half hidden by it
+    /* the bed now runs out from the window wall (head under the window), instead of along it */
+    ink(a,x=>{ibox(x,5.4,0,0,2.4,3.4,5,'#6a4430');faceY(x,3.4,5.4,7.8,0,5,24,5,c=>{PR(c,'#5a3826',0,0,24,5);PR(c,'#7a5236',2,1,6,3);PR(c,'#7a5236',9,1,6,3);PR(c,'#7a5236',16,1,6,3)});
+      ibox(x,5.5,.1,5,2.2,3.2,2.6,'#e8e0d8');
+      faceT(x,7.7,5.5,7.7,1.15,3.3,22,22,c=>{PR(c,'#2a5a4a',0,0,22,22);for(let i=0;i<22;i+=4)PR(c,'#1e4436',i,0,1,22);for(let j=0;j<22;j+=4)PR(c,'#1e4436',0,j,22,1);for(let i=2;i<22;i+=8)PR(c,'#4a8a6a',i,0,1,22);
         if(S.unmade){PR(c,'#21493b',3,4,9,6);PR(c,'#3a7a5c',4,4,7,1)}});
-      ibox(x,5.6,.1,7.6,.05,2.2,.1,'#1e4436');ibox(x,4.8,.2,7.6,.75,.9,1.6,'#e3e8ed');ibox(x,4.8,1.2,7.6,.75,.9,1.6,'#3a6a5a');});
-    ink(a,x=>{ibox(x,7.2,2.6,0,.8,.8,6,'#7a4e34');faceY(x,3.4,7.2,8,0,6,8,6,c=>{PR(c,'#6a4430',0,0,8,6);PR(c,'#8a5e3e',1,1,6,1);PR(c,'#8a5e3e',1,4,6,1);PR(c,'#d8b060',3,2,2,1)});
+      ibox(x,5.5,1.1,7.6,2.2,.05,.1,'#1e4436');ibox(x,5.7,.15,7.6,.75,.9,1.6,'#e3e8ed');ibox(x,6.65,.15,7.6,.75,.9,1.6,'#3a6a5a');});
+    /* the bedside table with the LED clock, at the head of the bed, right under the window */
+    ink(a,x=>{ibox(x,4.35,.1,0,.8,.8,6,'#7a4e34');faceY(x,.9,4.35,5.15,0,6,8,6,c=>{PR(c,'#6a4430',0,0,8,6);PR(c,'#8a5e3e',1,1,6,1);PR(c,'#8a5e3e',1,4,6,1);PR(c,'#d8b060',3,2,2,1)})});
+    ink(a,x=>{
       ibox(x,2.2,5.4,0,1,.9,6.5,'#b0824e');ibox(x,2.35,5.55,6.5,.7,.6,4.5,'#c4945c');ibox(x,3.4,5.8,0,.8,.8,4.5,'#b0824e'); // the moving boxes, never move
       ipoly(x,[IP(2.2,5.4,6.5),IP(3.2,5.4,6.5),IP(3.2,5.52,6.5),IP(2.2,5.52,6.5)],'#e0c088');});
-    ink(a,x=>{ipoly(x,[IP(2.4,2.8,.1),IP(6,2.8,.1),IP(6,5.2,.1),IP(2.4,5.2,.1)],'#2e5a4c');ipoly(x,[IP(2.65,3.05,.12),IP(5.75,3.05,.12),IP(5.75,4.95,.12),IP(2.65,4.95,.12)],'#3a6e5c');
-      ipoly(x,[IP(2.85,3.25,.14),IP(5.55,3.25,.14),IP(5.55,4.75,.14),IP(2.85,4.75,.14)],'#2e5a4c')});
     ink(a,x=>{ibox(x,6.7,5.4,0,.7,.7,4.5,'#c87a54');ibox(x,6.75,5.45,4.5,.6,.6,.5,'#4a3020')});plantInk(a,7.05,5.75,10,7,S.plant);
     ink(a,x=>{const p=IP(5.3,6.1,0);disc(x,'#4f5459',p[0],p[1]-3,6);disc(x,'#60656b',p[0],p[1]-5,5);PR(x,'#3e4348',p[0]-6,p[1]-2,13,2)});
     if(S.cans)ink(a,x=>{[[1.5,4.9],[3.1,4.4],[5.2,3.4],[6.4,4.6],[1.8,5.6],[4.4,5.0]].slice(0,S.cans).forEach(([cx,cy],i)=>ibox(x,cx,cy,0,.14,.14,2.6,i%2?'#b8c0c8':'#c86060'))});
     /* ----- the door, the HEARTH-era props, and what their habits left behind ----- */
     ink(a,x=>{faceX(x,.03,5.95,6.95,0,29,10,29,c=>{PR(c,'#7a5238',0,0,10,29);PR(c,'#8a6244',1,1,8,12);PR(c,'#8a6244',1,15,8,13);PR(c,'#c8a860',8,16,1,2)})});
-    const bp=IP(7.6,3.05,6),bx=Math.round(bp[0]),by=Math.round(bp[1]);                  // the LED clock's case (its digits are drawn live)
+    const bp=IP(4.75,.55,6),bx=Math.round(bp[0]),by=Math.round(bp[1]);                  // the LED clock's case (its digits are drawn live)
     ink(a,x=>{PR(x,'#2e3138',bx-9,by-9,19,9)});
     if(S.hab.team!=='dropped')ink(a,x=>{drawBag(x,4.1,2.6,S.hab.team==='joined');if(S.hab.team==='joined'){ibox(x,4.25,3.25,0,.3,.5,.8,'#e8e0d0');ibox(x,4.62,3.3,0,.3,.5,.8,'#d8dde3')}});
     {const H=S.hab,BG=[[.25,5.0,'#d8503a',3.4],[.95,5.2,'#c4945c',2.8],[.3,5.65,'#e8e0d0',2.4]];
@@ -286,18 +279,16 @@ function makeRoomRenderer(){
      if(H.photo==='up')ink(a,x=>{ibox(x,.4,2.28,15.6,.08,.5,5.5,'#8a5a3a');faceX(x,.485,2.31,2.77,16.4,20.6,6,8,c=>{PR(c,'#e8e0c8',0,0,6,8);PR(c,'#c86a4a',2,1,2,2);PR(c,'#4a7a9a',1,4,4,3)})});
      if(H.photo==='down')ink(a,x=>{ibox(x,.4,2.28,15.6,.55,.5,.12,'#6a4430')});
      if(H.receipt)ink(a,x=>{ibox(x,1.2,3.3,15.6,.13,.3,.06,'#f2efe4')});
-     ink(a,x=>{ibox(x,1.85,.3,0,.55,.45,.8,'#c86a4a');
-       const top=IP(1.9,.35,.8),f=H.bowl;ipoly(x,[IP(1.91,.34,.81),IP(2.34,.34,.81),IP(2.34,.69,.81),IP(1.91,.69,.81)],f?'#b8803a':'#4a2a20');
-       if(f===1)ipoly(x,[IP(1.91,.34,.82),IP(2.34,.34,.82),IP(2.34,.5,.82),IP(1.91,.5,.82)],'#4a2a20')});}
+     {const bq=IP(7.3,4.4,0);drawBowl(a,H.bowl,Math.round(bq[0])-5,Math.round(bq[1])-6)}}
     {const ph=phoneAt(S);
      ink(a,x=>{ibox(x,ph[0],ph[1],ph[2],.3,.45,.25,'#22262c');ipoly(x,[IP(ph[0]+.03,ph[1]+.03,ph[2]+.25),IP(ph[0]+.27,ph[1]+.03,ph[2]+.25),IP(ph[0]+.27,ph[1]+.42,ph[2]+.25),IP(ph[0]+.03,ph[1]+.42,ph[2]+.25)],S.phone?'#8fe8e0':'#1b1e23')});
      if(S.phone===0)cable(a,'#0e1114',[IP(.9,4.7,15.65),IP(.2,4.72,15.65),IP(.05,4.78,6)]);
-     if(S.phone===2)cable(a,'#0e1114',[IP(5.1,.95,9.2),IP(4.65,2.4,7.6),IP(4.57,2.7,.12),IP(3.2,3.9,.12),IP(1.6,4.9,.12),IP(.12,5.0,.12)])}
+     if(S.phone===2)cable(a,'#0e1114',[IP(5.95,.6,9.2),IP(5.5,1.0,7.6),IP(5.35,1.3,.12),IP(3.4,3.7,.12),IP(1.6,4.9,.12),IP(.12,5.0,.12)])}
     const l=LM.x;l.globalCompositeOperation='source-over';l.fillStyle=`rgb(${S.amb.join(',')})`;l.fillRect(0,0,320,180);l.globalCompositeOperation='lighter';
     const glow=(p,r,c)=>{const g=l.createRadialGradient(p[0],p[1],1,p[0],p[1],r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');l.fillStyle=g;l.fillRect(p[0]-r,p[1]-r,r*2,r*2)};
     if(S.lamp>0)glow(IP(.4,4.4,22),95,`rgba(255,170,90,${(.85*S.lamp).toFixed(2)})`);
     if(S.candle)glow(IP(6.0,.3,19.5),40,'rgba(255,170,80,.55)');
-    if(S.phone>=1){const q=S.phone===2?IP(5.1,.7,9.5):IP(1,4.6,16);glow(q,18,'rgba(120,230,255,.22)')}
+    if(S.phone>=1){const q=S.phone===2?IP(6.1,.55,9.5):IP(1,4.6,16);glow(q,18,'rgba(120,230,255,.22)')}
     glow(IP(.9,3.5,20),40+60*S.mon,`rgba(90,200,255,${(.15+.45*S.mon).toFixed(2)})`);
     glow(IP(5.1,.6,24),70,`rgba(${Math.round(lerp(130,220,S.k))},${Math.round(lerp(150,90,S.k))},${Math.round(lerp(220,180,S.k))},.32)`);
     l.globalCompositeOperation='source-over';
@@ -326,7 +317,7 @@ function makeRoomRenderer(){
     if(S.lamp>0){const b=IP(.4,4.45,23.5);PR(x,lt('#ffd08a',.2),b[0]-2,b[1],5,2)}
     if(S.candle){const c=IP(6.02,.22,19.5);PR(x,Math.sin(t*12)>0?'#ffe08a':'#ffb84a',c[0],c[1]-2,1,2)}
     if(S.phone>=1&&Math.floor(t*1.3)%3===0){const ph=phoneAt(S),q=IP(ph[0]+.15,ph[1]+.22,ph[2]+.3);PR(x,'#ffb38a',q[0]-1,q[1]-1,2,2)}   // the phone's notification blink
-    {const ck=clockParts(st),q=IP(7.6,3.05,6),cx=Math.round(q[0]),cy=Math.round(q[1]),col='#ff4a36';                      // the LED clock: digits are screen-space, never skewed
+    {const ck=clockParts(st),q=IP(4.75,.55,6),cx=Math.round(q[0]),cy=Math.round(q[1]),col='#ff4a36';                      // the LED clock: digits are screen-space, never skewed
      artTxt(x,ck.h.padStart(2,' '),cx-8,cy-7,col);artTxt(x,ck.m,cx+2,cy-7,col);if(CALM()||Math.floor(t)%2===0){PR(x,col,cx,cy-6,1,1);PR(x,col,cx,cy-4,1,1)}}
     bloom(x,lerp(.3,.42,S.k));grain(x,lerp(.015,.035,S.k),CALM()?0:Math.floor(t*12));
   }};

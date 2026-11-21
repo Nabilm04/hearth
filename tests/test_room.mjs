@@ -37,8 +37,8 @@ ok(urls==='[true,true,true]','three phone positions render three different rooms
 
 /* ---- cat: pose and spot per k band, bowl per wellbeing ---- */
 const pose=async(w,s,d)=>JSON.parse(await ev(`JSON.stringify(catPose({w:${w},s:${s},d:${d}}))`));
-let c=await pose(70,65,5);ok(c.spot==='bed'&&c.pose==='curl','cat curled on the bed when k < .3',JSON.stringify(c));
-c=await pose(42,32,35);ok(c.spot==='rug'&&c.pose==='curl','cat curled on the rug for .3 <= k < .6',JSON.stringify(c));
+let c=await pose(70,65,5);ok(c.spot==='bed'&&c.pose==='lie','cat lies on the bed when k < .3',JSON.stringify(c));
+c=await pose(42,32,35);ok(c.spot==='rug'&&c.pose==='lie','cat lies on the rug for .3 <= k < .6',JSON.stringify(c));
 c=await pose(30,20,50);ok(c.spot==='desk'&&c.pose==='sit','cat sits on the desk when k >= .6',JSON.stringify(c));
 c=await pose(12,6,70);ok(c.spot==='door'&&c.pose==='sit','cat waits by the door when kl > .7 and kd > .65',JSON.stringify(c));
 const bowl=await ev(`JSON.stringify([60,45,44,30,29,5].map(w=>habitsOf({w}).bowl))`);
