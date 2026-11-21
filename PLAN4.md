@@ -359,3 +359,5 @@ Everything in Phase 4 is implemented. These are the places the code deliberately
    falls less than the number of false facts suggests.
 7. Hardening triggers as planned (recall, a reading it tilts, the reasoning citing it, one free "prior" a night). Under `#auto` recall_memory counts as called
    once per reply. Nothing ever decays.
+
+8. **The Runtime panel keeps its original light styling.** Phase 2 gave it a dark monitor bezel with a teal LED (plan B.4); that was dropped at the user's request. Its new Phase 3/4 pieces (pipeline strip, interpretation box, memory marks, popover) use the page colour tokens, so they follow drift like the rest of the chat.
