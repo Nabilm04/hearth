@@ -1365,3 +1365,36 @@ html,body{background:repeating-conic-gradient(var(--bg) 0 25%,color-mix(in oklab
 .inspBox{margin:2px 0 8px auto;padding:6px 10px 9px;background:var(--panel);color:var(--ink);font-size:19px;line-height:1.1;box-shadow:var(--frame);max-width:min(78%,620px);display:grid;gap:3px}
 .inspBox b{font-family:var(--px);font-size:8px;color:var(--acc);margin-right:6px;letter-spacing:.06em}
 @media (max-width:760px){.interp{grid-template-columns:1fr}.inspBox{max-width:92%}}
+
+/* ===================================================================
+   PLAN 4 · PHASE 4. Memory distortion. HEARTH's own inferences sit in the same list as recorded facts, marked while they are weak
+   (~ inferred, ≈ assumed) and unmarked once they have hardened. Click one to see what was SAID and what is STORED.
+   =================================================================== */
+#rtMem li{display:flex;gap:6px;align-items:flex-start;cursor:pointer;padding:2px 4px;margin:0 -4px}
+#rtMem li .m{font-family:var(--px);font-size:9px;color:var(--acc);width:12px;flex:none;padding-top:3px;font-style:normal}
+#rtMem li.inf{color:var(--dim);font-style:italic}
+#rtMem li.asm{color:#c4d1de}
+#rtMem li.cor span:not(.m){text-decoration:line-through}
+#rtMem li.open{background:#1d3a40;box-shadow:inset var(--u) 0 0 0 #5ef0e0}
+#rtMem li:hover:not(.open){background:#1a2a38}
+.rtPop{display:flex;flex-direction:column;gap:7px;padding:10px 12px 12px;background:var(--sb-800);color:#cfd8e3;box-shadow:0 0 0 var(--u) #5ef0e0}
+.rtPop[hidden]{display:none}
+.rtPop h5{margin:0;font-family:var(--px);font-size:8px;letter-spacing:.1em;color:#5ef0e0}
+.rtPop .q{font-size:21px;line-height:1.05;color:#fff}
+.rtPop .st{font-size:21px;line-height:1.05}
+.rtPop .stt{font-style:normal;font-family:var(--px);font-size:8px;padding:2px 5px 3px;margin-left:4px;vertical-align:2px;color:#08242a;background:#a9bbcf}
+.rtPop .stt.assumed{background:#e8c27a}.rtPop .stt.fact{background:#ff8f7f}.rtPop .stt.corrected{background:#5ef0e0}
+.rtPop .cb{height:12px;background:#0b1016;display:flex;gap:2px;padding:2px}
+.rtPop .cb i{flex:1;background:#2a3a4d}.rtPop .cb i.on{background:#e8c27a}
+.rtPop .cbn{display:flex;justify-content:space-between;font-size:17px;color:#93a5b8}
+.rtPop .dots{display:flex;gap:6px}
+.rtPop .dots span{display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--px);font-size:7px;color:#7b93ad}
+.rtPop .dots i{width:14px;height:14px;background:#16212d;box-shadow:inset 0 0 0 var(--u) #2a3a4d}
+.rtPop .dots i.i{background:#6b87a6;box-shadow:none}.rtPop .dots i.a{background:#e8c27a;box-shadow:none}.rtPop .dots i.f{background:#ff8f7f;box-shadow:none}.rtPop .dots i.c{background:#5ef0e0;box-shadow:none}
+.rtPop .popact{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.rtPop .popact .btn{white-space:nowrap}.rtPop .popact small{font-size:17px;color:#93a5b8}
+/* Logs: the memory audit */
+.audits{display:grid;gap:6px}
+.aud{padding:6px 10px 9px;background:var(--panel);box-shadow:var(--frame)}
+.aud .aq{font-size:21px;line-height:1.05}
+.aud .apath{font-size:18px;line-height:1.1;color:var(--dim);margin-top:3px}
+.aud .apath .ev{color:var(--acc)}

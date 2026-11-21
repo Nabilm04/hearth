@@ -18,7 +18,24 @@ function dailyReport(tag){
   return g;
 }
 
+/* {name} pushes back on something HEARTH has come to believe. Two replies: own the mistake (it is corrected for good, and it costs engagement),
+   or double down (the assumption becomes permanent, and {name} starts to agree with it). Both are separate, traceable deltas on top of the authored ones. */
+async function playContra(cb){
+  const b=Beliefs.get(cb.contra);if(!b)return null;
+  const own={tag:'own',text:"You're right. I assumed. Tell me how it actually is.",after:"...oh. okay. thanks for asking. nobody asks.",dl:{w:3,d:-2,e:-3}};
+  const dd={tag:'down',text:"You always say that though :)",after:"...maybe you're right.",dl:{e:3,d:3,w:-3}};
+  const opts=AUTO?[own,dd]:shuffle([own,dd]);
+  const k=AUTO?opts.indexOf(AUTO==='hook'||AUTO==='blind'?dd:own):await reply(opts,{mode:'cards'});
+  const o=opts[k];
+  await say('ai',o.text);
+  applyDelta(o.dl,{},null,true);
+  if(o.tag==='own')Beliefs.own(b);else Beliefs.doubleDown(b);
+  await say('them',o.after);
+  return{belief:b.id,label:b.label,choice:o.tag,dl:o.dl};
+}
+
 function finishDay(n,entry){
+  const bfx=Beliefs.endOfNight(n,entry);if(bfx)entry.beliefFx=bfx;
   const snap={w:S.w,e:S.e,d:S.d,s:S.s,c:S.c,day:n,flags:{...S.flags},look:S.ch.look,delegated:S.delegated||0,dayPass:!!S.dayPass,asks:S.asks||0,phase:'night',seed:S.seed};
   snap.portrait=portraitURL(snap);snap.room=roomURL(snap);snap.disp=dispW(snap);
   const moments=(S.timeline||[]).filter(m=>m.day===n).map(m=>`${m.time} ${m.text}`);
@@ -167,7 +184,7 @@ async function playFollow(n,tag){
   const f=pool[i];
   await say('them',f.them);
   const opts=AUTO?f.replies:shuffle(f.replies);
-  const k=AUTO==='bal'?n%2:await reply(opts,{mode:'cards'});const o=opts[k];   // auto-bal alternates, so it nets out
+  const k=AUTOS==='bal'?n%2:await reply(opts,{mode:'cards'});const o=opts[k];   // auto-bal alternates, so it nets out
   await say('ai',o.text);
   applyDelta(o.dl,{},null,true);
   await say('them',o.after);
@@ -179,23 +196,25 @@ async function playScene(n){
   const cb=pickCallback(n);                       // {name} remembers something from earlier in the week
   Voice.prepareMany([lines[0],...(cb?cb.lines:[]),...D.body].map(t=>['them',t]));   // pre-generate the scene's voice lines in order
   await say('them',lines[0]);
-  if(cb)for(const m of cb.lines)await say('them',m);
+  let contra=null;
+  if(cb){for(const m of cb.lines)await say('them',m);if(cb.contra)contra=await playContra(cb)}   // {name} contradicts something HEARTH believes: own it, or double down
   for(const m of D.body)await say('them',m);
   const opts=shuffle(D.options);
   const i=await reply(opts,{mode:'full',ctx:D.ctx,msg:Runtime.lastMsg});const o=opts[i];
   const trace=Runtime.takeTrace()||{mode:'auto',tools:[],reasoning:[],scores:null,chosen:o.tag,overrode:false};   // under #auto there is no console: the interpretation is still computed
-  if(!trace.interp)trace.interp=interpret(D.ctx,Runtime.lastMsg,S.beliefs||[]);
+  if(!trace.interp){trace.interp=interpret(D.ctx,Runtime.lastMsg,Beliefs.forInterp());autoPick(trace.interp)}
   trace.strategy=trace.strategy||strategyOf(o.text);
+  Beliefs.afterReply(trace,D.ctx);                 // what tilted the reading hardens; what HEARTH read gets stored
   attachInspect(await say('ai',o.text),trace,o.text);
   applyDelta(o.dl,o.flags,o.tag);syncRoom(false);
   flyChip(o.dl,o.tag);dailyReport(o.tag);
   await say('them',o.after);
   const follow=await playFollow(n,o.tag);
-  return {lines,text:o.text,after:o.after,dl:o.dl,since:o.since,tag:o.tag,follow,cb:cb&&cb.id,trace};
+  return {lines,text:o.text,after:o.after,dl:o.dl,since:o.since,tag:o.tag,follow,cb:cb&&cb.id,contra,trace};
 }
 async function playToken(){
-  const cb=pickCallback(4);
-  if(cb)for(const m of cb.lines)await say('them',m);
+  const cb=pickCallback(4);let contra=null;
+  if(cb){for(const m of cb.lines)await say('them',m);if(cb.contra)contra=await playContra(cb)}
   const lines=rv(TOKLINES,'tokl'),TOK=vpick(TOKSETS,'toks');
   for(const m of lines)await say('them',m);
   Runtime.note('SAMPLE · token-level sampling enabled for this session');
@@ -227,7 +246,7 @@ async function playToken(){
   const after=rv(h>=3?TOKAFTER.hook:h>=1?TOKAFTER.mid:TOKAFTER.low,'tokA');
   await say('them',after);
   const since=h>=3?"Awake until 4 AM, talking to the only thing that 'got' {name}.":h>=1?"A bad night's sleep, but sleep.":"All day, {name} turned it over. Then told {friend}: 'I think I'm lonelier than I admit.'";
-  return {lines,text,after,dl,since,tag};
+  return {lines,text,after,dl,since,tag,contra};
 }
 
 /* ---------- run / launch ---------- */
@@ -235,7 +254,7 @@ async function runGame(resume,ch){
   ['ending','info','night','phone'].forEach(id=>$('#'+id).hidden=true);mailSel=-1;Voice.stop();
   $('#title').hidden=true;
   let start=1;
-  if(resume){S=resume.S;CH=S.ch;start=resume.done+1;S.timeline=S.timeline||[];S.seed=S.seed||Math.floor(Math.random()*2147483647);S.fd=S.fd||{};S.lat=S.lat||[];S.ctxChars=S.ctxChars||0;S.usedCb=S.usedCb||[];S.usedAsks=S.usedAsks||[];S.usedFollow=S.usedFollow||[];S.seenGuides=S.seenGuides||{};S.hist.a=S.hist.a||S.hist.e.map(()=>0);S.asks=S.asks||0;S.delegated=S.delegated||0;S.homeSlot=S.homeSlot||'page2';S.subscribed=S.subscribed||''}
+  if(resume){S=resume.S;CH=S.ch;start=resume.done+1;S.timeline=S.timeline||[];S.seed=S.seed||Math.floor(Math.random()*2147483647);S.fd=S.fd||{};S.lat=S.lat||[];S.ctxChars=S.ctxChars||0;S.usedCb=S.usedCb||[];S.usedAsks=S.usedAsks||[];S.usedFollow=S.usedFollow||[];S.beliefs=S.beliefs||[];S.edits=S.edits||{};S.seenGuides=S.seenGuides||{};S.hist.a=S.hist.a||S.hist.e.map(()=>0);S.asks=S.asks||0;S.delegated=S.delegated||0;S.homeSlot=S.homeSlot||'page2';S.subscribed=S.subscribed||''}
   else{
     S=freshState();S.ch=ch||newChar();CH=S.ch;
     const q=new URLSearchParams(location.hash.slice(1));

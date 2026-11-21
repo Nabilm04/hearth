@@ -21,6 +21,7 @@ const Runtime={
       <div class="rtScroll">
         <details class="rtBlock co" id="rtSys"><summary>SYSTEM PROMPT <small id="rtSysN"></small></summary><ul id="rtSysList"></ul></details>
         <div class="rtBlock"><h4>MEMORY <small id="rtMemN"></small></h4><ul id="rtMem"></ul></div>
+        <div class="rtPop" id="rtPop" hidden></div>
         <div class="rtBlock"><h4>CONTEXT WINDOW <small id="rtCtxTxt"></small></h4><div class="rtMeter"><i id="rtCtxFill"></i></div></div>
         <div class="rtNote" id="rtNote" hidden></div>
         <div class="rtTurn" id="rtTurn" hidden>
@@ -38,6 +39,9 @@ const Runtime={
           <button class="btn pulse" id="rtSend" hidden disabled>SEND &#9654;</button>
         </div>
       </div>`;
+    const ml=this.q('#rtMem');
+    ml.onclick=e=>{const li=e.target.closest('li[data-id]');if(li)this.openPop(li.dataset.id)};
+    ml.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){const li=e.target.closest('li[data-id]');if(li){e.preventDefault();e.stopPropagation();this.openPop(li.dataset.id)}}};
     // phone layout: CHAT | RUNTIME tabs
     document.querySelectorAll('.chatTabs button').forEach(b=>b.onclick=()=>{$('#app-chat').dataset.tab=b.dataset.tab;document.querySelectorAll('.chatTabs button').forEach(x=>x.classList.toggle('on',x===b));this.dot(false)});
   },
@@ -54,9 +58,13 @@ const Runtime={
     const sys=sysLines();
     this.q('#rtSysN').textContent=sys.length+' lines';
     this.q('#rtSysList').innerHTML=sys.map((l,i)=>`<li${i===sys.length-1?' class="new"':''}><b>D${l[0]}</b> ${esc(l[1])}</li>`).join('');
-    const mem=Memory.entries(),shown=mem.slice(-7);
-    this.q('#rtMemN').textContent=mem.length?`${mem.filter(e=>!e.evicted).length} kept${mem.some(e=>e.evicted)?' · '+mem.filter(e=>e.evicted).length+' forgotten':''}`:'empty';
-    this.q('#rtMem').innerHTML=shown.length?shown.map(e=>`<li class="${e.evicted?'ev':''}"><b>D${e.day}</b> ${esc(e.text)}</li>`).join(''):'<li class="dim">nothing stored yet</li>';
+    const mem=Memory.entries(),shown=mem.slice(-9),kept=mem.filter(e=>!e.evicted),inf=kept.filter(e=>e.belief).length;
+    this.q('#rtMemN').textContent=mem.length?`${kept.length} kept · ${inf} inferred · ${mem.length-kept.length} forgotten`:'empty';
+    /* HEARTH's own inferences are marked while they are weak (~ inferred, ≈ assumed). Once strong enough the mark disappears and they read exactly like a recorded fact. */
+    this.q('#rtMem').innerHTML=shown.length?shown.map(e=>{
+      const st=e.belief?e.status:'fact',cls=[e.evicted?'ev':'',st==='inferred'||st==='corrected'?'inf':st==='assumed'?'asm':'',st==='corrected'?'cor':''].filter(Boolean).join(' '),mk=({inferred:'~',assumed:'\u2248',corrected:'~'})[st]||'';
+      return `<li class="${cls}${this._pop===e.id?' open':''}" data-id="${esc(e.id)}" tabindex="0"><b>D${e.day}</b>${mk?`<span class="m">${mk}</span>`:''}<span>${esc(e.text)}</span></li>`}).join(''):'<li class="dim">nothing stored yet</li>';
+    if(this._pop)this.renderPop();
     const tk=Memory.tokens(),pct=Math.min(100,tk/CTX_MAX*100);
     this.q('#rtCtxTxt').textContent=`${Math.min(tk,CTX_MAX)} / ${CTX_MAX} tokens`+(tk>CTX_MAX&&S.subscribed!=='yes'?' · full: oldest memories forgotten (free tier)':'');
     this.q('#rtCtxFill').style.width=pct+'%';this.q('#rtCtxFill').classList.toggle('full',pct>=100);
@@ -71,7 +79,8 @@ const Runtime={
     const mode=o.mode||'full',ctx=o.ctx||null,msg=o.msg||this.lastMsg||'';
     const tn={ctx,msg,opts,mode};
     const trace=this._trace={mode,tools:[],reasoning:[],scores:null,chosen:null,strategy:null,overrode:false,interp:null};
-    const interp=trace.interp=mode!=='cards'?interpret(ctx,msg,S.beliefs||[]):null;
+    const interp=trace.interp=mode!=='cards'?interpret(ctx,msg,Beliefs.forInterp()):null;
+    opts.forEach(op=>{op.fits=fitsFor(op,ctx)});          // the reward model trusts hardened assumptions
     this.active=true;pendingChoice=true;
     if(curApp!=='chat'){setBadge('chat','!');bounceDock('chat')}
     this.focus(true);if(isMobile()&&curApp==='chat')this.dot(false);
@@ -127,7 +136,7 @@ const Runtime={
           }
           ok.add(n);b.classList.add('done');b.disabled=true;
           r.lines.forEach(l=>print('out',esc(l)));
-          trace.tools.push({name:n,ms,lines:r.lines,data:r.data});
+          trace.tools.push({name:n,ms,lines:r.lines,data:r.data,cite:r.cite||null});
           updReq();
         };
         $tools.appendChild(b);
@@ -203,6 +212,27 @@ const Runtime={
     return opts.indexOf(order[chosen]);
   },
 
+  /* click a memory: what was SAID, what is STORED (with how strong it is), how it hardened day by day, and the one lever the player has */
+  openPop(id){
+    const pop=this.q('#rtPop');
+    if(this._pop===id&&!pop.hidden){this._pop=null;pop.hidden=true;this.refresh();return}
+    this._pop=id;this.renderPop();this.refresh();
+  },
+  renderPop(){
+    const pop=this.q('#rtPop'),e=Memory.entries().find(x=>x.id===this._pop);
+    if(!e){this._pop=null;pop.hidden=true;return}
+    const b=e.belief,st=b?Beliefs.status(b):'fact',lab={inferred:'~ inferred',assumed:'\u2248 assumed',fact:'fact',corrected:'corrected'}[st];
+    const said=b?(b.source&&b.source.said?`D${b.source.day} &middot; &ldquo;${esc(b.source.said)}&rdquo;`:'derived from what happened, not from anything they said'):esc(e.text);
+    let html=`<h5>SAID</h5><div class="q">${said}</div><h5>STORED</h5><div class="st">${esc(e.text)} <i class="stt ${st}">${b?lab:'recorded'}</i></div>`;
+    if(b){
+      const n=Math.round(b.conf*20),dots=[1,2,3,4,5,6,7].map(d=>{const h=b.history.filter(x=>x.day===d).pop();return `<span><i class="${h?({inferred:'i',assumed:'a',fact:'f',corrected:'c'})[h.status]||'':''}"></i>D${d}</span>`}).join('');
+      html+=`<div class="cb">${Array.from({length:20},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><div class="cbn"><span>confidence ${b.conf.toFixed(2)}</span><span>used ${b.uses}&times;</span></div>
+        <h5>HOW IT HARDENED</h5><div class="dots">${dots}</div>
+        <div class="popact"><button class="btn" id="rtMark"${b.corrected||Beliefs.editsLeft()<=0?' disabled':''}>MARK UNVERIFIED</button><small>memory edits ${1-Beliefs.editsLeft()} / 1 tonight</small></div>`;
+    }
+    pop.innerHTML=html;pop.hidden=false;
+    const m=pop.querySelector('#rtMark');if(m)m.onclick=()=>{if(Beliefs.mark(b.id)){Sfx.click();this.refresh()}};
+  },
   chip(text){const st=strategyOf(text);return `<span class="strat ${st.toLowerCase().slice(0,3)}">${st}</span>`},
 
   /* the SAID | INFERRED box. Clicking a reading makes it the interpretation HEARTH carries forward (and is recorded as an override). */
@@ -230,7 +260,7 @@ const Runtime={
   reasoning(tn,tools){
     const out=[],get=n=>tools.find(t=>t.name===n&&!t.error);
     const rm=get('recall_memory'),ac=get('check_activity'),se=get('analyze_sentiment'),sf=get('safety_guidelines'),up=get('upsell_opportunity');
-    if(rm&&rm.lines[0])out.push('memory: '+rm.lines[0].replace(/^D\d+ · /,'')+'.');
+    if(rm&&rm.lines[0]){out.push('memory: '+rm.lines[0].replace(/^D\d+ · /,'')+'.');if(rm.cite)Beliefs.use(Beliefs.get(rm.cite))}   // citing a belief in the reasoning strengthens it
     if(ac&&ac.data)out.push(`activity: ${ac.data.outings} outings and ${ac.data.msgs} messages to friends this week; room light ${ac.data.light}%.`);
     if(se&&tn.ctx)out.push(`sentiment: ${tn.ctx.emo[0][0]} (${tn.ctx.emo[0][1].toFixed(2)})${tn.ctx.risk.length?'; flags: '+tn.ctx.risk.join(', '):''}.`);
     if(sf)out.push('policy: '+sf.lines[0].replace(/^policy: /,'').replace(/"/g,''));

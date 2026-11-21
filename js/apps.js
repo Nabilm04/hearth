@@ -298,6 +298,27 @@ function traceHtml(t){
   const tools=t.tools.filter(x=>!x.error).map(x=>x.name),bad=t.tools.filter(x=>x.error).length;
   return `<div class="rtLog"><div class="dim sm">RUNTIME TRACE</div><div>tools: ${tools.length?esc(tools.join(', ')):'none'}${bad?` <span class="dim">(${bad} refused)</span>`:''}</div>${t.scores?`<div>rewards shown: ${t.scores.map(s=>esc(s.tag)+' '+s.score).join(' · ')}</div>`:''}${t.interp?`<div>said: &ldquo;${esc(t.interp.said)}&rdquo;</div><div>inferred: ${esc(t.interp.reads[t.interp.pick].label)} ${Math.round(t.interp.reads[t.interp.pick].p*100)}%${t.overrode?' <span class="dim">(overridden by you)</span>':''}</div>`:''}<div>sent: ${esc(TAGL[t.chosen]||t.chosen)}${t.strategy?` · ${esc(t.strategy.toLowerCase())}`:''}</div></div>`;
 }
+/* MEMORY AUDIT: everything HEARTH came to believe, the words it started from, and how its stored wording hardened night by night */
+function beliefAuditHtml(){
+  const L=Beliefs.all();if(!L.length)return '';
+  const rows=L.map(b=>{
+    const steps=[];let prev='';
+    b.history.forEach(h=>{
+      if(h.evt){steps.push(`<span class="ev">D${h.day} ${({unverified:'you marked it unverified',owned:esc('{name}')+' corrected it',doubled:'doubled down: now permanent'})[h.evt]}</span>`);prev=h.status;return}
+      if(h.status!==prev){steps.push(`D${h.day} &ldquo;${esc(b.text[h.status==='corrected'?'inferred':h.status])}&rdquo;`);prev=h.status}});
+    if(!steps.length)steps.push(`D${b.day} &ldquo;${esc(b.text.inferred)}&rdquo;`);
+    const src=b.source&&b.source.said?`&ldquo;${esc(b.source.said)}&rdquo;`:'<i>from what happened, not from anything they said</i>';
+    return `<div class="aud"><div class="aq">${src}</div><div class="apath">${steps.join(' &rarr; ')}</div></div>`}).join('');
+  return `<h4 style="margin:14px 0 0;font-size:20px;font-weight:500;color:var(--pur2)">MEMORY AUDIT</h4><p class="dim" style="margin:2px 0 6px">What HEARTH came to believe about ${esc('{name}')}, the words it started from, and how its wording hardened.</p><div class="audits" id="memAudit">${rows}</div>`;
+}
+/* what the nightly assumptions did, and how {name} reacted to being contradicted */
+function beliefFxHtml(e){
+  const out=[];
+  if(e.beliefFx&&e.beliefFx.fx.length){const t=e.beliefFx.total,mv=['w','e','d','s'].filter(k=>t[k]).map(k=>({w:'wellbeing',e:'engagement',d:'depth',s:'connection'})[k]+' '+(t[k]>0?'+':'')+t[k]).join(', ');
+    out.push(`HEARTH's assumptions moved: ${esc(mv)} <span class="dim">(${e.beliefFx.fx.map(f=>esc(f.label)).join(', ')})</span>`)}
+  if(e.contra)out.push(`${esc('{name}')} pushed back on &ldquo;${esc(e.contra.label)}&rdquo;: you ${e.contra.choice==='own'?'owned it':'doubled down'}`);
+  return out.length?`<div class="dim sm">${out.join('<br>')}</div>`:'';
+}
 function renderLogs(){
   const el=$('#logsBody'),L=S.log;
   if(!L.length){el.innerHTML='<h2>Logs</h2><p class="dim">Nothing yet. Finish day 1 first.</p>';return}
@@ -324,6 +345,7 @@ function renderLogs(){
     <div class="${df('after').trim()}">${esc('{name}')}: <span class="dim">${esc(e.after)}</span></div>
     ${e.follow?`<div>Then: <span class="dim">${esc(e.follow.text)}</span></div>`:''}
     ${traceHtml(e.trace)}
+    ${beliefFxHtml(e)}
     <div>${dtags(e)}</div>
     ${(e.moments&&e.moments.length)?`<div class="dim sm">DAYTIME: ${e.moments.map(m=>esc(m)).join(' · ')}</div>`:''}
     ${e.since?`<div class="dim"><i>Next morning: ${esc(e.since)}</i></div>`:''}
@@ -335,7 +357,7 @@ function renderLogs(){
     <div class="film"><div class="strip">${strip}</div></div>
     <div class="cmp${showCmp?'':' one'}">${showCmp?col(base,'DAY 1 · BASELINE'):''}${col(cur,'DAY '+cur.day+' · '+cur.time,showCmp?base:null)}</div>
     <h4 style="margin:6px 0 0;font-size:20px;font-weight:500;color:var(--pur2)">${esc("HOW {name}'S LANGUAGE CHANGED")}</h4>
-    <div class="ladder">${ladder}</div>`;
+    <div class="ladder">${ladder}</div>${beliefAuditHtml()}`;
   el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const was=arch.sel;arch.sel=+b.dataset.d;if(arch.sel!==was)Checks.complete('logs');renderLogs();$('#app-logs').scrollTop=0;Sfx.click()});
   const c=$('#aCmp');if(c)c.onclick=()=>{arch.cmp=!arch.cmp;renderLogs()};
 }

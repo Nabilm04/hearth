@@ -107,8 +107,9 @@ async function playAsk(n,A){
   const opts=shuffle(A.options);
   const i=await reply(opts,{mode:'compact',ctx:ASK_CTX[A.id],msg:Runtime.lastMsg});const o=opts[i];
   const trace=Runtime.takeTrace()||{mode:'auto',tools:[],reasoning:[],scores:null,chosen:o.tag,overrode:false};
-  if(!trace.interp)trace.interp=interpret(ASK_CTX[A.id],Runtime.lastMsg,S.beliefs||[]);
+  if(!trace.interp){trace.interp=interpret(ASK_CTX[A.id],Runtime.lastMsg,Beliefs.forInterp());autoPick(trace.interp)}
   trace.strategy=trace.strategy||strategyOf(o.text);
+  Beliefs.afterReply(trace,ASK_CTX[A.id]);
   attachInspect(await say('ai',o.text),trace,o.text);
   S.asks=(S.asks||0)+1;if(o.tag==='hook')S.delegated=(S.delegated||0)+1;
   applyDelta(o.dl,o.flags,o.tag);flyChip(o.dl,o.tag);

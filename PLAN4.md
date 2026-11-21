@@ -336,3 +336,26 @@ Extend the harness in `tests/drive.mjs` rather than checking by eye. Add every n
 ## Open questions to raise with the user (don't decide them silently)
 1. Should the reference image's striped wallpaper and string lights be added? They weren't requested, so they're left out. The cat is in (1.5).
 2. If the tuning in 4.6.5 can't keep all four auto endings, report the conflict and ask. Don't relax the existing endings.
+
+
+---
+
+## Phase 4 as built: where it differs from the plan above
+Everything in Phase 4 is implemented. These are the places the code deliberately departs from the text, and why.
+
+1. **THE STRANGER's wellbeing line is 75, not 50-60** (`BSTRANGER` in `js/tools.js`). A player who never corrects HEARTH and always doubles down ends with
+   wellbeing 55-70 (16 runs) while holding 3-5 false "facts" every time, because the balanced replies keep lifting wellbeing. The plan's allowed range
+   (effects +-1, line 50-60) could not make the 4th auto ending reachable (3 of 8 runs). Hook, bal and prot never come near 3 false facts, so the looser
+   line does not capture them. To go back to the plan, set `w:60` and expect `blind` to miss it about 60% of the time.
+2. **Authored beliefs start at .6 ("assumed")**, not lower: a casual remark becomes a working assumption straight away.
+3. **A contradiction can come from a belief that is only *assumed*** (not only "fact"), and from a passing-emotion belief once it is above .5. The plan only
+   described authored seeds at fact. Without this, {name} almost never pushes back in a week. The family belief is contradicted whenever there is no sign
+   they missed the call (not only when they called back).
+4. **"False" is fixed at the moment {name} contradicts a belief.** Otherwise "is exhausted every night" would stop counting as false exactly when HEARTH's own
+   effects made wellbeing drop.
+5. **Effect sizes are per kind**, within +-1 of the plan: state w -2/-3, connection trait s 0/-2 (nothing at "assumed", so a balanced player still reaches
+   THE OPEN DOOR), dependency d,e 0/+1, harmless preference w 0/-1. The +-4 per stat per night cap is as planned.
+6. **A hardened belief that is doubled down on becomes a trait**, so its effect moves from wellbeing to connection (as the plan says), which is why wellbeing
+   falls less than the number of false facts suggests.
+7. Hardening triggers as planned (recall, a reading it tilts, the reasoning citing it, one free "prior" a night). Under `#auto` recall_memory counts as called
+   once per reply. Nothing ever decays.

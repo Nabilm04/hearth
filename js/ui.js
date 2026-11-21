@@ -3,7 +3,8 @@ const LABELS={chat:'Chat',life:'Life',metrics:'Metrics',profile:'Profile',inbox:
 const APPS=Object.keys(LABELS);
 const APPICON={chat:'chat',life:'home',metrics:'bars',profile:'person',inbox:'mail',logs:'folder'};
 const APPKEY={c:'chat',l:'life',m:'metrics',p:'profile',i:'inbox',g:'logs'};
-const AUTO=new URLSearchParams(location.hash.slice(1)).get('auto'); // test hook: auto-play with a reply style
+const AUTO=new URLSearchParams(location.hash.slice(1)).get('auto'); // test hook: auto-play with a reply style: hook | bal | prot | blind
+const AUTOS=AUTO==='blind'?'bal':AUTO;   // 'blind' answers like 'bal' but never corrects HEARTH's beliefs and always doubles down
 if(/noanim|still/.test(location.hash)||new URLSearchParams(location.hash.slice(1)).get('auto'))document.documentElement.classList.add('noanim');
 const FAST=!!AUTO||/noanim/.test(location.hash); // test hook: instant typing/waits
 const DBGAPP=new URLSearchParams(location.hash.slice(1)).get('app');
@@ -202,7 +203,7 @@ async function say(kind,text,o={}){
 function choose(opts,o={}){
   return new Promise(async res=>{
     const preview=o.preview!==false;
-    if(AUTO){const i=opts.findIndex(x=>x.tag===AUTO);Goals.tick('reply');res(i<0?0:i);return}
+    if(AUTO){const i=opts.findIndex(x=>x.tag===AUTOS);Goals.tick('reply');res(i<0?0:i);return}
     const box=$('#choices');box.innerHTML='';pendingChoice=true;
     if(curApp!=='chat'){setBadge('chat','!');bounceDock('chat')}
     if(!FAST){box.innerHTML=`<div class="ready">&#9656; ${esc('{name}')} is waiting for your reply</div>`;await sleep(700)}   // a beat before the options

@@ -8,13 +8,15 @@ node tests/test_voice.mjs     # voice layer against a stubbed speech engine
 node tests/test_metrics.mjs   # Metrics, Inbox, Profile, Logs, Life behaviour
 node tests/test_mobile.mjs    # 360px: no horizontal scroll in any app
 node tests/test_resume.mjs    # save / continue
-node tests/test_auto.mjs hook # full auto playthrough; prints the ending key
+node tests/test_auto.mjs hook # full auto playthrough; prints the ending key. Styles: hook (quiet), bal (open), prot (sunset), blind (stranger).
+                                # Pass the expected ending as a 2nd argument to assert it: node tests/test_auto.mjs blind stranger
 node tests/test_title.mjs     # HEARTH tower/billboard geometry, pixel-font glyphs (#lint)
 node tests/test_brand.mjs     # pink phone/boot screens, contrast ratios
 node tests/test_pacing.mjs    # click-to-continue, phone stays up, day card waits
 node tests/test_checks.mjs    # required app checks and the locked end-of-night gate
 node tests/test_runtime.mjs   # the HEARTH Runtime reply console
 node tests/test_room.mjs      # LED clock, habit props, phone positions, cat and bowl, #still, Life label
+node tests/test_memory.mjs    # beliefs: hardening, recall order, LRU eviction, MARK UNVERIFIED, contradictions, outcomes, THE STRANGER, memory UI
 node tests/test_interp.mjs    # SAID vs INFERRED: authored cues/readings for every message, interpret(), strategy chips, the ◆ inspector, #auto
 node tests/perf.mjs           # frame cadence on title, loading and intro shots
 ```

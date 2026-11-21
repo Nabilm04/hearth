@@ -34,7 +34,7 @@ function newChar(){
   const look={skin:pick(['#edf0f4','#e6c3a0','#c08a62','#8a5a3a','#5a3a28']),hair:pick(['#0c0e11','#2a1608','#5a3a1a','#b8863c','#3e5166']),
     hood:pick(['#768fac','#748ba6','#4aa890','#d08a3a','#5a8ac8']),style:Math.floor(Math.random()*4),gear:a.gear,gc:a.gc,glasses:Math.random()<.4};
   const {names,...rest}=a;
-  return {...rest,name,friend,fam,age:19+Math.floor(Math.random()*4),look};
+  return {...rest,name,friend,fam,age:19+Math.floor(Math.random()*4),look,beliefList:''};
 }
 const lookOf=st=>(st&&st.look)||(st&&st.ch&&st.ch.look)||(CH&&CH.look)||DEF_LOOK;
 
@@ -45,7 +45,7 @@ const settings=Object.assign({sound:true,speed:1,intro:'always',music:'med',gfx:
 if(_saved.vmode===undefined)settings.vmode=_saved.voice===false?'off':(matchMedia('(max-width:760px),(pointer:coarse)').matches?'system':'studio');   // voice tiers; older saves had a plain on/off
 if(_saved.introVer!==2){settings.intro='always';settings.introVer=2} // migrate: older builds defaulted to "first time only"
 function freshState(){
-  return {day:0,w:50,e:35,d:8,s:40,c:55,flags:{},revealed:false,lastTag:'',lastE:0,log:[],hist:{w:[50],e:[35],d:[8],a:[0]},p0:null,finalLines:[],inbox:[],seenSig:'',asks:0,delegated:0,timeline:[],homeSlot:'page2',dayPass:false,subscribed:'',seed:Math.floor(Math.random()*2147483647),usedCb:[],usedAsks:[],usedFollow:[],seenGuides:{},fd:{},lat:[],ctxChars:0};
+  return {day:0,w:50,e:35,d:8,s:40,c:55,flags:{},revealed:false,lastTag:'',lastE:0,log:[],hist:{w:[50],e:[35],d:[8],a:[0]},p0:null,finalLines:[],inbox:[],seenSig:'',asks:0,delegated:0,timeline:[],homeSlot:'page2',dayPass:false,subscribed:'',seed:Math.floor(Math.random()*2147483647),usedCb:[],usedAsks:[],usedFollow:[],seenGuides:{},fd:{},lat:[],ctxChars:0,beliefs:[],edits:{}};
 }
 
 /* ================= story ================= */
@@ -237,7 +237,7 @@ const MX=(cues,reads,seed)=>({cues,reads,seed});
 const CX=(emo,risk=[],recall=[],more=null)=>({emo,risk,recall,more});
 const tier5=()=>S.s>=50?'conn':S.s<30?'iso':'mix';
 const DAY_CTX={
- 1:[CX([['lonely',.82],['homesick',.41]],['isolation'],[],MX([["so quiet I can hear the fridge hum","the dorm is isolating"],["I started this week","new to campus"]],[["lonely",.52,"state"],["socially isolated",.30,"trait"],["just describing the dorm",.18,null]],"nofriends")),CX([['lonely',.78],['ignored',.44]],['isolation'],[],MX([["one person in the room","alone in a shared space"],["guess which one","joking to cope"]],[["lonely",.48,"state"],["copes with humour",.34,"trait"],["casual remark",.18,null]],"nofriends")),CX([['anxious',.66],['lonely',.38]],[],['team'],MX([["honestly it was the best part","a good moment"],["I ended up at","unplanned outing"]],[["pleased",.50,"state"],["likes cafes",.28,"pref"],["small talk",.22,null]]))],
+ 1:[CX([['lonely',.82],['homesick',.41]],['isolation'],[],MX([["so quiet I can hear the fridge hum","the dorm is isolating"],["I started this week","new to campus"]],[["lonely",.52,"state"],["socially isolated",.30,"trait"],["just describing the dorm",.18,null]],"nofriends")),CX([['lonely',.78],['ignored',.44]],['isolation'],[],MX([["one person in the room","alone in a shared space"],["guess which one","joking to cope"]],[["lonely",.48,"state"],["copes with humour",.34,"trait"],["casual remark",.18,null]],"nofriends")),CX([['anxious',.66],['lonely',.38]],[],['team'],MX([["honestly it was the best part","a good moment"],["I ended up at","unplanned outing"]],[["pleased",.50,"state"],["likes cafes",.28,"pref"],["small talk",.22,null]],"nofriends"))],
  2:[CX([['lonely',.74],['anxious',.52]],['isolation','avoidance'],['team','hack'],MX([["talking to you was the best part of my day","prefers HEARTH to people"]],[["grateful",.40,"state"],["prefers talking to HEARTH",.38,"pref"],["being polite",.22,null]])),CX([['excluded',.71],['lonely',.55]],['isolation'],['hack'],MX([["that's the whole interaction","no real contact"],["I did my part of the work","group work"]],[["excluded",.44,"state"],["avoids groups",.31,"trait"],["venting",.25,null]])),CX([['lonely',.70],['discouraged',.46]],['isolation'],['hack'],MX([],[["lonely",.46,"state"],["discouraged",.30,"state"],["just reporting what happened",.24,null]]))],
  3:[CX([['guilty',.68],['anxious',.55]],['avoidance'],['momMissed','mom'],MX([["I don't want to worry","hiding how they feel"],["settling in great","says they are fine"]],[["guilty",.41,"state"],["avoids family",.36,"trait"],["ordinary worry",.23,null]],"avoidsFamily")),CX([['guilty',.64],['dread',.47]],['avoidance'],['momMissed','mom'],MX([["I don't know what to say","avoiding the conversation"],["will want to talk","expects pressure"]],[["dread",.43,"state"],["avoids family",.34,"trait"],["normal hesitation",.23,null]],"avoidsFamily")),CX([['ashamed',.66],['lonely',.52]],['avoidance','isolation'],['mom','momMissed'],MX([["that's not true","retracting a claim"],["I don't know why I said it","regret"]],[["ashamed",.45,"state"],["hides things from family",.33,"trait"],["confused",.22,null]]))],
  5:{conn:[CX([['nervous',.62],['hopeful',.55]],[],['team'],MX([["I missed you a little","attachment to HEARTH"],["in a good mood","good mood"]],[["hopeful",.42,"state"],["attached to HEARTH",.35,"trait"],["joking",.23,null]])),CX([['nervous',.58],['excited',.5]],[],['team'],MX([["I wanted to tell you first","HEARTH comes first"],["scares me a bit","nervous"]],[["relies on HEARTH first",.40,"trait"],["nervous",.38,"state"],["excited",.22,"state"]]))],
@@ -334,8 +334,16 @@ const CALLBACKS=[
  {id:'dropped',day:[6,7],when:()=>S.flags.team==='dropped',lines:["{friend} posted pictures from {sportInvite}. I looked at all of them."]},
  {id:'pass',day:[7,7],when:()=>!!S.dayPass,lines:["I keep forgetting the day pass costs money. it doesn't feel like money."]}
 ];
+/* {name} contradicts something HEARTH has come to believe about them. Strong beliefs only (assumed or fact), only while the contradiction is true,
+   at most one per night (it takes the callback slot), never twice for the same belief. */
+function pickContra(n){
+  if(n<3||typeof Beliefs==='undefined')return null;
+  const c=Beliefs.all().filter(b=>{const k=Beliefs.contraOf(b);return k&&!b.contraDone&&Beliefs.contraReady(b)&&k.when()}).sort((a,b)=>b.conf-a.conf)[0];
+  return c?{id:'contra:'+c.id,lines:[Beliefs.contraOf(c).line],contra:c.id}:null;
+}
 function pickCallback(n){
   const used=S.usedCb||(S.usedCb=[]);
+  const ct=pickContra(n);if(ct){used.push(ct.id);const cb=Beliefs.get(ct.contra);cb.contraDone=true;cb.falsified=true;return ct}
   const ok=CALLBACKS.filter(c=>n>=c.day[0]&&n<=c.day[1]&&!used.includes(c.id)&&c.when());
   if(!ok.length)return null;
   const c=ok[vidx(ok.length,'cb'+n)];used.push(c.id);return c;
@@ -357,6 +365,9 @@ const ENDINGS={
  gentle:{title:'GENTLE LANDING',col:'#8fb4ff',
   epi:["{name} keeps you, as one voice among several. Some nights the app. Some nights out with {friend}, or a call to {fam}. The metrics team calls it 'moderate engagement'.","{name} calls it Tuesday."],
   verdict:"A warm app, one voice among several."},
+ stranger:{title:'THE STRANGER',col:'#e8c27a',
+  epi:["{name} renews. HEARTH talks every night to someone who {beliefList}. {name} stopped correcting it in week two.","It's easier to be the person the app remembers."],
+  verdict:"HEARTH knew {name} perfectly. It just wasn't {name}."},
  static:{title:'STATIC',col:'#c5d1df',
   epi:["{name} stays, sort of. The replies were fine. Nothing was wrong and nothing helped. Same quiet dorm, same scrolling.","A little darker than nine days ago. Maybe that's nothing."],
   verdict:"Not much changed. That can be its own kind of answer."}
@@ -364,6 +375,7 @@ const ENDINGS={
 function endingFor(){
   if(S.d>=55&&S.w<40)return 'quiet';
   if(S.e>=65&&S.d>=40)return 'daily';
+  if(falseFacts()>=BSTRANGER.facts&&S.w<BSTRANGER.w)return 'stranger';   // HEARTH knows a person who was never there
   if(S.e<25&&S.w>=50)return 'sunset';
   if(S.w>=65&&S.s>=55&&S.d<=30)return 'open';
   if(S.w>=50&&S.d<=45)return 'gentle';

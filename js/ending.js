@@ -11,7 +11,7 @@ function pcard(label,pd,img,last,cmpTo){
 }
 function showEnding(){
   Voice.stop();
-  const key=endingFor(),E=ENDINGS[key];
+  const key=endingFor();CH.beliefList=Beliefs.falseList();const E=ENDINGS[key],NB=Beliefs.factCount();
   const got=new Set(store.get('retention_endings')||[]);got.add(key);store.set('retention_endings',[...got]);
   const renewed=key==='sunset'?'PILOT ENDED':S.subscribed==='yes'?'SUBSCRIBED · Premium':'TRIAL ENDED · not subscribed';
   store.set('retention_lastk',driftOf(S).k);
@@ -36,6 +36,7 @@ function showEnding(){
     <h1 style="color:${E.col};text-shadow:3px 3px 0 #000,0 0 22px ${E.col}66">${E.title}</h1>
     ${E.epi.map(t=>`<p>${esc(t)}</p>`).join('')}
     <div class="lesson"><p>${esc(E.verdict)}</p></div>
+    ${NB>0?`<p class="dim" id="beliefLine">HEARTH believed ${NB} thing${NB>1?'s':''} about ${esc('{name}')} that ${esc('{name}')} never said.</p>`:''}
     <div class="statgrid">
      <div class="stat"><span>ENGAGEMENT</span><b style="color:var(--pink)">${Math.round(S.e)}</b></div>
      <div class="stat"><span>WELLBEING</span><b style="color:var(--pur2)">${Math.round(S.w)}</b></div>
@@ -47,7 +48,7 @@ function showEnding(){
       <li>Which of ${esc('{name}')}'s decisions were really theirs? How could you tell?</li>
       <li>The dashboard rewarded warm, always-there replies. What else could it have measured?</li>
       <li>When is it helpful to have something that is always available? When might that change?</li></ul></details>
-    <div class="dim sm">ENDINGS FOUND ${got.size}/6</div>
+    <div class="dim sm">ENDINGS FOUND ${got.size}/${Object.keys(ENDINGS).length}</div>
     <div class="endlist">${Object.entries(ENDINGS).map(([k,v])=>`<span class="${got.has(k)?'got':''}">${got.has(k)?v.title:'???'}</span>`).join('')}</div>
     <div class="btns"><button class="btn" id="again">PLAY AGAIN</button><button class="btn" id="arch2">REVISIT THE WEEK</button></div>`
   ];
