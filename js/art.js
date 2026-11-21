@@ -262,7 +262,7 @@ function makeRoomRenderer(){
         if(S.unmade){PR(c,'#21493b',3,4,9,6);PR(c,'#3a7a5c',4,4,7,1)}});
       ibox(x,5.5,1.1,7.6,2.2,.05,.1,'#1e4436');ibox(x,5.7,.15,7.6,.75,.9,1.6,'#e3e8ed');ibox(x,6.65,.15,7.6,.75,.9,1.6,'#3a6a5a');});
     /* the bedside table with the LED clock, at the head of the bed, right under the window */
-    ink(a,x=>{ibox(x,4.35,.1,0,.8,.8,6,'#7a4e34');faceY(x,.9,4.35,5.15,0,6,8,6,c=>{PR(c,'#6a4430',0,0,8,6);PR(c,'#8a5e3e',1,1,6,1);PR(c,'#8a5e3e',1,4,6,1);PR(c,'#d8b060',3,2,2,1)})});
+    ink(a,x=>{ibox(x,3.8,.1,0,.8,.8,6,'#7a4e34');faceY(x,.9,3.8,4.6,0,6,8,6,c=>{PR(c,'#6a4430',0,0,8,6);PR(c,'#8a5e3e',1,1,6,1);PR(c,'#8a5e3e',1,4,6,1);PR(c,'#d8b060',3,2,2,1)})});
     ink(a,x=>{
       ibox(x,2.2,5.4,0,1,.9,6.5,'#b0824e');ibox(x,2.35,5.55,6.5,.7,.6,4.5,'#c4945c');ibox(x,3.4,5.8,0,.8,.8,4.5,'#b0824e'); // the moving boxes, never move
       ipoly(x,[IP(2.2,5.4,6.5),IP(3.2,5.4,6.5),IP(3.2,5.52,6.5),IP(2.2,5.52,6.5)],'#e0c088');});
@@ -271,9 +271,9 @@ function makeRoomRenderer(){
     if(S.cans)ink(a,x=>{[[1.5,4.9],[3.1,4.4],[5.2,3.4],[6.4,4.6],[1.8,5.6],[4.4,5.0]].slice(0,S.cans).forEach(([cx,cy],i)=>ibox(x,cx,cy,0,.14,.14,2.6,i%2?'#b8c0c8':'#c86060'))});
     /* ----- the door, the HEARTH-era props, and what their habits left behind ----- */
     ink(a,x=>{faceX(x,.03,5.95,6.95,0,29,10,29,c=>{PR(c,'#7a5238',0,0,10,29);PR(c,'#8a6244',1,1,8,12);PR(c,'#8a6244',1,15,8,13);PR(c,'#c8a860',8,16,1,2)})});
-    const bp=IP(4.75,.55,6),bx=Math.round(bp[0]),by=Math.round(bp[1]);                  // the LED clock's case (its digits are drawn live)
+    const bp=IP(4.2,.55,6),bx=Math.round(bp[0]),by=Math.round(bp[1]);                  // the LED clock's case (its digits are drawn live)
     ink(a,x=>{PR(x,'#2e3138',bx-9,by-9,19,9)});
-    if(S.hab.team!=='dropped')ink(a,x=>{drawBag(x,4.1,2.6,S.hab.team==='joined');if(S.hab.team==='joined'){ibox(x,4.25,3.25,0,.3,.5,.8,'#e8e0d0');ibox(x,4.62,3.3,0,.3,.5,.8,'#d8dde3')}});
+    if(S.hab.team==='joined')ink(a,x=>{drawBag(x,1.3,5.8,true);ibox(x,1.45,6.45,0,.3,.45,.8,'#e8e0d0');ibox(x,1.82,6.5,0,.3,.45,.8,'#d8dde3')});   // no bag lying around unless their choices put it there
     {const H=S.hab,BG=[[.25,5.0,'#d8503a',3.4],[.95,5.2,'#c4945c',2.8],[.3,5.65,'#e8e0d0',2.4]];
      if(H.bags)ink(a,x=>{for(let i=0;i<H.bags;i++){const[q,r,c,h]=BG[i];ibox(x,q,r,0,.5,.4,h,c);ibox(x,q+.05,r+.05,h,.4,.3,.15,lt(c,.45))}});
      if(H.photo==='up')ink(a,x=>{ibox(x,.4,2.28,15.6,.08,.5,5.5,'#8a5a3a');faceX(x,.485,2.31,2.77,16.4,20.6,6,8,c=>{PR(c,'#e8e0c8',0,0,6,8);PR(c,'#c86a4a',2,1,2,2);PR(c,'#4a7a9a',1,4,4,3)})});
@@ -317,7 +317,7 @@ function makeRoomRenderer(){
     if(S.lamp>0){const b=IP(.4,4.45,23.5);PR(x,lt('#ffd08a',.2),b[0]-2,b[1],5,2)}
     if(S.candle){const c=IP(6.02,.22,19.5);PR(x,Math.sin(t*12)>0?'#ffe08a':'#ffb84a',c[0],c[1]-2,1,2)}
     if(S.phone>=1&&Math.floor(t*1.3)%3===0){const ph=phoneAt(S),q=IP(ph[0]+.15,ph[1]+.22,ph[2]+.3);PR(x,'#ffb38a',q[0]-1,q[1]-1,2,2)}   // the phone's notification blink
-    {const ck=clockParts(st),q=IP(4.75,.55,6),cx=Math.round(q[0]),cy=Math.round(q[1]),col='#ff4a36';                      // the LED clock: digits are screen-space, never skewed
+    {const ck=clockParts(st),q=IP(4.2,.55,6),cx=Math.round(q[0]),cy=Math.round(q[1]),col='#ff4a36';                      // the LED clock: digits are screen-space, never skewed
      artTxt(x,ck.h.padStart(2,' '),cx-8,cy-7,col);artTxt(x,ck.m,cx+2,cy-7,col);if(CALM()||Math.floor(t)%2===0){PR(x,col,cx,cy-6,1,1);PR(x,col,cx,cy-4,1,1)}}
     bloom(x,lerp(.3,.42,S.k));grain(x,lerp(.015,.035,S.k),CALM()?0:Math.floor(t*12));
   }};
