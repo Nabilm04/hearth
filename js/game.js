@@ -100,7 +100,7 @@ async function nightScreen(n,entry){
       <div class="ncol pe"><div class="h">${esc('{name}').toUpperCase()}</div><div>${esc(since)}</div><div class="dim sm">Language: ${esc(toneOf(S.d))}</div></div>
     </div>
     <button class="btn sleepbtn" id="sleepBtn" hidden>${last?'SEE THE REVIEW ▶':'SLEEP ▶'}</button></div>`;
-  el.hidden=false;el.scrollTop=0;nightCtx=$('#nightCv').getContext('2d');
+  el.hidden=false;el.scrollTop=0;nightCtx=$('#nightCv').getContext('2d');watchIntScale($('#nightCv'),160,90);
   await new Promise(res=>{
     const btn=$('#sleepBtn');let done=false;
     const kd=e=>{if(!btn.hidden&&(e.code==='Space'||e.key==='Enter')){e.preventDefault();fin()}};

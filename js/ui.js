@@ -13,6 +13,21 @@ const V={w:50,s:40,c:55,d:8};
 let RT={w:50,s:40,c:55,d:8};
 const roomR=makeRoomRenderer();
 const lifeCtx=$('#room').getContext('2d');
+/* pixel canvases show at a whole multiple of their native size when the box allows 2x or more (no shimmer from fractional scaling);
+   below 2x they keep the CSS fit. Observes the box, so it follows window resizes and the app becoming visible. */
+function watchIntScale(cv,nw,nh){
+  const box=cv.parentElement,host=cv.closest('.lifeWin');let last='';
+  const fit=()=>{
+    cv.style.width='';cv.style.height='';if(host)host.style.width='';
+    const w=box.clientWidth,top=cv.getBoundingClientRect().top;
+    let k=Math.floor(w/nw);if(top>0)k=Math.min(k,Math.floor(Math.max(0,innerHeight-top-24)/nh));
+    const key=k>=2?k:0;if(key){cv.style.width=nw*k+'px';cv.style.height=nh*k+'px';if(host)host.style.width='fit-content'}   // the wood frame hugs a scaled canvas
+    last=String(key);
+  };
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(fit).observe(box);
+  addEventListener('resize',fit);fit();return fit;
+}
+watchIntScale($('#room'),320,180);
 let nightCtx=null;
 
 /* ---------- dock + routing ---------- */

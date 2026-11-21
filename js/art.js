@@ -3,6 +3,9 @@
    the reference art. The world drifts with two numbers: kl (light/isolation, from wellbeing + connection) and
    kd (screen glow / HEARTH presence, from relationship depth). Static layers are cached, moving parts redraw. */
 const OUT='#15191c';
+/* the room's own colours live in css/style.css (--room-*); read once at startup so canvas and UI cannot diverge */
+const ROOM=(()=>{const cs=getComputedStyle(document.documentElement),g=(k,d)=>(cs.getPropertyValue(k)||'').trim()||d;
+  return{wood:g('--room-wood','#6a4430'),woodHi:g('--room-wood-hi','#8a5a3a'),woodLo:g('--room-wood-lo','#5a3826'),bed:g('--room-bed','#2a5a4a')}})();
 const lerp=(a,b,k)=>a+(b-a)*k;
 function rng(seed){let s=seed;return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const toHex=a=>'#'+a.map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,'0')).join('');
@@ -216,7 +219,7 @@ function drawHearthScreen(c,w,h,kd,t){
   if(Math.floor(t*2)%2)PR(c,'#fff',x0,Math.min(h-2,hy+n*rowH),1,2);
 }
 function roomParams(kl,kd,st){const k=clamp(.65*kl+.5*kd,0,1);return{k,kl,kd,hab:habitsOf(st),phone:kd<.35?0:kd<.65?1:2,cat:catFor(kl,kd),
-  wall:mixH('#6e5a52','#474a4d',kl),wallL:mixH('#5e4c46','#3d4043',kl),wain:mixH('#4e3a32','#363038',kl),floor:mixH('#8a5a3a','#5e4a3e',kl),
+  wall:mixH('#6e5a52','#474a4d',kl),wallL:mixH('#5e4c46','#3d4043',kl),wain:mixH('#4e3a32','#363038',kl),floor:mixH(ROOM.woodHi,'#5e4a3e',kl),
   lamp:kl<.78?1-kl*.6:0,candle:kl<.35?1:0,mon:lerp(.25,1,kd),blind:lerp(.05,.6,kl),plant:kl<.4?0:kl<.75?1:2,cans:Math.floor(kl*6),unmade:kl>.55,peel:kl>.6,notif:kd>.38,
   amb:[lerp(150,70,k),lerp(128,74,k),lerp(122,104,k)].map(Math.round),warm:lerp(.75,.12,kl),heart:lerp(.05,.85,kd)}}
 
@@ -238,15 +241,15 @@ function makeRoomRenderer(){
       faceX(x,.02,6.1,6.8,33,41,8,8,c=>{PR(c,'#c8b090',0,0,8,8);PR(c,'#6a4a3a',1,1,6,6);PR(c,'#e8c070',2,3,4,2)});
       faceY(x,.02,1.1,2.6,26,44,14,18,c=>{PR(c,'#24282c',0,0,14,18);PR(c,'#1a2a4a',1,1,12,16);PR(c,'#e8ecf0',9,3,2,2);PR(c,'#2a4a5a',1,10,12,7);PR(c,'#3a6a6a',3,7,4,4);PR(c,'#4a7a7a',7,8,4,3);
         if(S.peel){PR(c,S.wall,11,0,3,3);PR(c,'#e8dcc0',11,2,3,1)}});});
-    ink(a,x=>{faceY(x,.03,3.6,6.6,17,45,30,28,c=>{PR(c,'#6a4630',0,0,30,28);PR(c,'#000',2,2,26,24)});ibox(x,3.5,0,15.4,3.2,.45,1.6,'#8a5a3a');ibox(x,3.7,.05,17,.5,.3,3,'#8a4a30');ibox(x,5.9,.1,17,.25,.25,2.2,'#e8d8c0')});   // the candle lives on the windowsill now
+    ink(a,x=>{faceY(x,.03,3.6,6.6,17,45,30,28,c=>{PR(c,'#6a4630',0,0,30,28);PR(c,'#000',2,2,26,24)});ibox(x,3.5,0,15.4,3.2,.45,1.6,ROOM.woodHi);ibox(x,3.7,.05,17,.5,.3,3,'#8a4a30');ibox(x,5.9,.1,17,.25,.25,2.2,'#e8d8c0')});   // the candle lives on the windowsill now
     plantInk(a,3.95,.2,20.5,4,S.plant);
-    ink(a,x=>{ibox(x,.05,.05,0,1.5,.7,46,'#6a4430');faceY(x,.75,.05,1.55,0,46,16,46,c=>{PR(c,'#4a2e20',1,1,14,44);
-      const cols=['#c86a4a','#4a7a9a','#d8b060','#6a9a5a','#6a798a','#e8e0d0','#4a5a8a'];for(let s=0;s<4;s++){PR(c,'#6a4430',0,s*11+10,16,2);let bx=2;const rr=rng(s+3);while(bx<14){const bw=1+Math.floor(rr()*2),bh=6+Math.floor(rr()*3);PR(c,cols[Math.floor(rr()*7)],bx,s*11+10-bh,bw,bh);bx+=bw+(rr()<.2?1:0)}}})});
+    ink(a,x=>{ibox(x,.05,.05,0,1.5,.7,46,ROOM.wood);faceY(x,.75,.05,1.55,0,46,16,46,c=>{PR(c,'#4a2e20',1,1,14,44);
+      const cols=['#c86a4a','#4a7a9a','#d8b060','#6a9a5a','#6a798a','#e8e0d0','#4a5a8a'];for(let s=0;s<4;s++){PR(c,ROOM.wood,0,s*11+10,16,2);let bx=2;const rr=rng(s+3);while(bx<14){const bw=1+Math.floor(rr()*2),bh=6+Math.floor(rr()*3);PR(c,cols[Math.floor(rr()*7)],bx,s*11+10-bh,bw,bh);bx+=bw+(rr()<.2?1:0)}}})});
     plantInk(a,.75,.4,47,4,S.plant);
     ink(a,x=>{ibox(x,0,2.4,34,.55,1.6,1.2,'#7a4e34');ibox(x,.05,3.4,35.2,.35,.18,5,'#c86a4a');ibox(x,.05,3.62,35.2,.35,.18,6,'#4a7a9a');ibox(x,.05,3.84,35.2,.35,.18,4.5,'#d8b060');ibox(x,.1,2.6,35.2,.35,.35,2.4,'#b8603a')});
     plantInk(a,.25,2.8,38,3,S.plant);
-    ink(a,x=>{ibox(x,0,2.3,0,.12,.12,14,'#5a3826');ibox(x,0,4.6,0,.12,.12,14,'#5a3826');ibox(x,1.15,2.3,0,.12,.12,14,'#5a3826');ibox(x,1.15,4.6,0,.12,.12,14,'#5a3826');
-      ibox(x,0,2.2,14,1.35,2.6,1.6,'#8a5a3a');
+    ink(a,x=>{ibox(x,0,2.3,0,.12,.12,14,ROOM.woodLo);ibox(x,0,4.6,0,.12,.12,14,ROOM.woodLo);ibox(x,1.15,2.3,0,.12,.12,14,ROOM.woodLo);ibox(x,1.15,4.6,0,.12,.12,14,ROOM.woodLo);
+      ibox(x,0,2.2,14,1.35,2.6,1.6,ROOM.woodHi);
       ibox(x,.15,2.85,15.6,.18,1.4,10.5,'#25272a');ibox(x,.33,3.45,15.6,.25,.2,2,'#25272a');
       ibox(x,.15,4.3,15.6,.25,.25,.6,'#2a2a30');ibox(x,.24,4.38,16.2,.06,.06,7,'#2a2a30');ibox(x,.15,4.25,23,.45,.4,2.2,'#c8a050');
       ibox(x,.9,2.45,15.6,.22,.22,1.8,'#e8e0d0');ibox(x,.9,4.0,15.6,.2,.2,1.6,'#4a6a8a');
@@ -256,13 +259,13 @@ function makeRoomRenderer(){
       ipoly(x,[IP(2.75,3.35,.14),IP(4.65,3.35,.14),IP(4.65,4.65,.14),IP(2.75,4.65,.14)],'#2e5a4c')});
     if(S.hab.team==='dropped')ink(a,x=>drawBag(x,6.0,3.3,false));      // they turned the team down: the bag is shoved against the foot of the bed, half hidden by it
     /* the bed now runs out from the window wall (head under the window), instead of along it */
-    ink(a,x=>{ibox(x,5.4,0,0,2.4,3.4,5,'#6a4430');faceY(x,3.4,5.4,7.8,0,5,24,5,c=>{PR(c,'#5a3826',0,0,24,5);PR(c,'#7a5236',2,1,6,3);PR(c,'#7a5236',9,1,6,3);PR(c,'#7a5236',16,1,6,3)});
+    ink(a,x=>{ibox(x,5.4,0,0,2.4,3.4,5,ROOM.wood);faceY(x,3.4,5.4,7.8,0,5,24,5,c=>{PR(c,ROOM.woodLo,0,0,24,5);PR(c,'#7a5236',2,1,6,3);PR(c,'#7a5236',9,1,6,3);PR(c,'#7a5236',16,1,6,3)});
       ibox(x,5.5,.1,5,2.2,3.2,2.6,'#e8e0d8');
-      faceT(x,7.7,5.5,7.7,1.15,3.3,22,22,c=>{PR(c,'#2a5a4a',0,0,22,22);for(let i=0;i<22;i+=4)PR(c,'#1e4436',i,0,1,22);for(let j=0;j<22;j+=4)PR(c,'#1e4436',0,j,22,1);for(let i=2;i<22;i+=8)PR(c,'#4a8a6a',i,0,1,22);
+      faceT(x,7.7,5.5,7.7,1.15,3.3,22,22,c=>{PR(c,ROOM.bed,0,0,22,22);for(let i=0;i<22;i+=4)PR(c,'#1e4436',i,0,1,22);for(let j=0;j<22;j+=4)PR(c,'#1e4436',0,j,22,1);for(let i=2;i<22;i+=8)PR(c,'#4a8a6a',i,0,1,22);
         if(S.unmade){PR(c,'#21493b',3,4,9,6);PR(c,'#3a7a5c',4,4,7,1)}});
       ibox(x,5.5,1.1,7.6,2.2,.05,.1,'#1e4436');ibox(x,5.7,.15,7.6,.75,.9,1.6,'#e3e8ed');ibox(x,6.65,.15,7.6,.75,.9,1.6,'#3a6a5a');});
     /* the bedside table with the LED clock, at the head of the bed, right under the window */
-    ink(a,x=>{ibox(x,3.8,.1,0,.8,.8,6,'#7a4e34');faceY(x,.9,3.8,4.6,0,6,8,6,c=>{PR(c,'#6a4430',0,0,8,6);PR(c,'#8a5e3e',1,1,6,1);PR(c,'#8a5e3e',1,4,6,1);PR(c,'#d8b060',3,2,2,1)})});
+    ink(a,x=>{ibox(x,3.8,.1,0,.8,.8,6,'#7a4e34');faceY(x,.9,3.8,4.6,0,6,8,6,c=>{PR(c,ROOM.wood,0,0,8,6);PR(c,'#8a5e3e',1,1,6,1);PR(c,'#8a5e3e',1,4,6,1);PR(c,'#d8b060',3,2,2,1)})});
     ink(a,x=>{
       ibox(x,2.2,5.4,0,1,.9,6.5,'#b0824e');ibox(x,2.35,5.55,6.5,.7,.6,4.5,'#c4945c');ibox(x,3.4,5.8,0,.8,.8,4.5,'#b0824e'); // the moving boxes, never move
       ipoly(x,[IP(2.2,5.4,6.5),IP(3.2,5.4,6.5),IP(3.2,5.52,6.5),IP(2.2,5.52,6.5)],'#e0c088');});
@@ -276,8 +279,8 @@ function makeRoomRenderer(){
     if(S.hab.team==='joined')ink(a,x=>{drawBag(x,1.3,5.8,true);ibox(x,1.45,6.45,0,.3,.45,.8,'#e8e0d0');ibox(x,1.82,6.5,0,.3,.45,.8,'#d8dde3')});   // no bag lying around unless their choices put it there
     {const H=S.hab,BG=[[.25,5.0,'#d8503a',3.4],[.95,5.2,'#c4945c',2.8],[.3,5.65,'#e8e0d0',2.4]];
      if(H.bags)ink(a,x=>{for(let i=0;i<H.bags;i++){const[q,r,c,h]=BG[i];ibox(x,q,r,0,.5,.4,h,c);ibox(x,q+.05,r+.05,h,.4,.3,.15,lt(c,.45))}});
-     if(H.photo==='up')ink(a,x=>{ibox(x,.4,2.28,15.6,.08,.5,5.5,'#8a5a3a');faceX(x,.485,2.31,2.77,16.4,20.6,6,8,c=>{PR(c,'#e8e0c8',0,0,6,8);PR(c,'#c86a4a',2,1,2,2);PR(c,'#4a7a9a',1,4,4,3)})});
-     if(H.photo==='down')ink(a,x=>{ibox(x,.4,2.28,15.6,.55,.5,.12,'#6a4430')});
+     if(H.photo==='up')ink(a,x=>{ibox(x,.4,2.28,15.6,.08,.5,5.5,ROOM.woodHi);faceX(x,.485,2.31,2.77,16.4,20.6,6,8,c=>{PR(c,'#e8e0c8',0,0,6,8);PR(c,'#c86a4a',2,1,2,2);PR(c,'#4a7a9a',1,4,4,3)})});
+     if(H.photo==='down')ink(a,x=>{ibox(x,.4,2.28,15.6,.55,.5,.12,ROOM.wood)});
      if(H.receipt)ink(a,x=>{ibox(x,1.2,3.3,15.6,.13,.3,.06,'#f2efe4')});
      {const bq=IP(7.3,4.4,0);drawBowl(a,H.bowl,Math.round(bq[0])-5,Math.round(bq[1])-6)}}
     {const ph=phoneAt(S);
@@ -330,7 +333,7 @@ function drawDeskFrame(x,t,st,look){
   look=look||DEF_LOOK;x.imageSmoothingEnabled=false;const k=driftOf(st).k;
   PR(x,mixH('#31373e','#1a1f25',k),0,0,160,90);PR(x,mixH('#282e34','#15191e',k),0,58,160,32);PR(x,mixH('#3b4249','#20252b',k),0,56,160,2);
   ink(x,c=>{PR(c,'#c8b090',10,8,22,28);PR(c,'#1a2a4a',11,9,20,26);PR(c,'#e8ecf0',25,12,2,2);PR(c,'#3a6a6a',11,24,20,11);PR(c,'#4a7a7a',16,20,8,6);if(k>.6)PR(c,mixH('#31373e','#1a1f25',k),28,8,4,4)});
-  ink(x,c=>{PR(c,'#7a4e34',12,62,136,4);PR(c,'#5a3826',12,66,136,1);[16,52,108,142].forEach(lx=>PR(c,'#5a3826',lx,66,3,22));
+  ink(x,c=>{PR(c,'#7a4e34',12,62,136,4);PR(c,ROOM.woodLo,12,66,136,1);[16,52,108,142].forEach(lx=>PR(c,ROOM.woodLo,lx,66,3,22));
     PR(c,'#26292c',54,26,48,30);PR(c,'#26292c',75,56,6,6);PR(c,'#26292c',68,61,20,1);
     if(k>.45){PR(c,'#26292c',106,34,32,22);PR(c,'#26292c',120,56,4,6)}
     PR(c,'#1c1e20',140,36,13,26);PR(c,'#2d2f32',141,37,11,24);
