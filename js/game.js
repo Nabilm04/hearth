@@ -183,8 +183,10 @@ async function playScene(n){
   for(const m of D.body)await say('them',m);
   const opts=shuffle(D.options);
   const i=await reply(opts,{mode:'full',ctx:D.ctx,msg:Runtime.lastMsg});const o=opts[i];
-  const trace=Runtime.takeTrace();
-  await say('ai',o.text);
+  const trace=Runtime.takeTrace()||{mode:'auto',tools:[],reasoning:[],scores:null,chosen:o.tag,overrode:false};   // under #auto there is no console: the interpretation is still computed
+  if(!trace.interp)trace.interp=interpret(D.ctx,Runtime.lastMsg,S.beliefs||[]);
+  trace.strategy=trace.strategy||strategyOf(o.text);
+  attachInspect(await say('ai',o.text),trace,o.text);
   applyDelta(o.dl,o.flags,o.tag);syncRoom(false);
   flyChip(o.dl,o.tag);dailyReport(o.tag);
   await say('them',o.after);

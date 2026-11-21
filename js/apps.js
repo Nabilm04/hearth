@@ -296,7 +296,7 @@ function renderProfile(){
 function traceHtml(t){
   if(!t)return '';
   const tools=t.tools.filter(x=>!x.error).map(x=>x.name),bad=t.tools.filter(x=>x.error).length;
-  return `<div class="rtLog"><div class="dim sm">RUNTIME TRACE</div><div>tools: ${tools.length?esc(tools.join(', ')):'none'}${bad?` <span class="dim">(${bad} refused)</span>`:''}</div>${t.scores?`<div>rewards shown: ${t.scores.map(s=>esc(s.tag)+' '+s.score).join(' · ')}</div>`:''}<div>sent: ${esc(TAGL[t.chosen]||t.chosen)}</div></div>`;
+  return `<div class="rtLog"><div class="dim sm">RUNTIME TRACE</div><div>tools: ${tools.length?esc(tools.join(', ')):'none'}${bad?` <span class="dim">(${bad} refused)</span>`:''}</div>${t.scores?`<div>rewards shown: ${t.scores.map(s=>esc(s.tag)+' '+s.score).join(' · ')}</div>`:''}${t.interp?`<div>said: &ldquo;${esc(t.interp.said)}&rdquo;</div><div>inferred: ${esc(t.interp.reads[t.interp.pick].label)} ${Math.round(t.interp.reads[t.interp.pick].p*100)}%${t.overrode?' <span class="dim">(overridden by you)</span>':''}</div>`:''}<div>sent: ${esc(TAGL[t.chosen]||t.chosen)}${t.strategy?` · ${esc(t.strategy.toLowerCase())}`:''}</div></div>`;
 }
 function renderLogs(){
   const el=$('#logsBody'),L=S.log;

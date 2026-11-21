@@ -12,7 +12,7 @@ async function cadence(label,hash,ready,ms=3000){
   ok(r.median<=17.5&&r.p95<=25,`${label}: median ${r.median.toFixed(1)}ms, p95 ${r.p95.toFixed(1)}ms over ${r.n} frames, heap +${((h1-h0)/1048576).toFixed(2)}MB`);
   return {r,growth:(h1-h0)/1048576};
 }
-await cadence('title','#music=off',"typeof Title!=='undefined'&&Title.scene&&!document.querySelector('#title').hidden");
+await cadence('title','#music=off',"!document.querySelector('#title').hidden&&!!document.querySelector('#menu button')");
 const ld=await cadence('loading','#loadtest',"!document.querySelector('#loading').hidden",5000);
 ok(ld.growth<2,'loading screen allocates < 2MB over 5s',ld.growth.toFixed(2)+'MB');
 await cadence('intro shot 1 (city pan)','#intro=1',"!document.querySelector('#intro').hidden");

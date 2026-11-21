@@ -46,6 +46,36 @@ const Memory={
   }
 };
 
+/* ---------- interpretation: what HEARTH makes of the words ----------
+   interpret() is a pure function of the scene's authored context, the message and HEARTH's current beliefs. It runs on every
+   reply (with or without the console) and its result is stored in the trace, so Logs and the chat can show it afterwards.
+   The player sees SAID (the literal words, with cue spans) next to INFERRED (three readings with probabilities). */
+const READ_KINDS={state:'STATE · temporary',trait:'TRAIT · stored as persistent',pref:'PREFERENCE · stored as a preference'};
+const readKindText=k=>k?READ_KINDS[k]:'CASUAL · nothing stored';
+function readsOf(ctx){
+  const m=ctx&&ctx.more;
+  if(m&&m.reads&&m.reads.length)return m.reads.map(r=>({label:r[0],p:r[1],kind:r[2]||null}));
+  const e=(ctx&&ctx.emo&&ctx.emo.length)?ctx.emo:[['uncertain',.5]],tot=e.reduce((a,x)=>a+x[1],0)||1;
+  return e.map(([label,p])=>({label,p:p/tot,kind:'state'}));          // no authored readings: the sentiment scores, normalised
+}
+function interpret(ctx,msg,beliefs){
+  const said=T(msg||''),cues=[];
+  for(const[span,label]of((ctx&&ctx.more&&ctx.more.cues)||[])){const sp=T(span),at=said.indexOf(sp);if(at>=0)cues.push({span:sp,label:T(label),at,end:at+sp.length})}
+  cues.sort((a,b)=>a.at-b.at);
+  const reads=readsOf(ctx).map(r=>({...r,p0:r.p,boost:[]}));
+  for(const b of(beliefs||[]))for(const r of reads)if(b.label===r.label){r.p+=.1*(b.conf||0);r.boost.push(b.say||b.label)}   // a stored belief nudges the reading it agrees with
+  const tot=reads.reduce((a,r)=>a+r.p,0)||1;reads.forEach(r=>r.p=r.p/tot);
+  reads.sort((a,b)=>b.p-a.p);
+  return{said,cues,reads,pick:0,orig:0,overrode:false};
+}
+/* how a candidate reply behaves: it asks, it advises, or it simply acknowledges */
+function strategyOf(text){
+  const t=T(text||'');
+  if(/\?/.test(t))return'ASK';
+  if(/\b(try|go|call|text|send|write|say|start|leave|ask|maybe|you should|take|put)\b/i.test(t))return'ADVISE';
+  return'ACKNOWLEDGE';
+}
+
 /* ---------- tools ----------
    run(turn) returns {lines:[...], ok:true} or {error:'...'}. `turn` = {ctx, msg, opts, mode}.
    who: 'neutral' | 'person' (serves {name}) | 'company' (pink) */

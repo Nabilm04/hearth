@@ -1327,3 +1327,41 @@ html,body{background:repeating-conic-gradient(var(--bg) 0 25%,color-mix(in oklab
   box-shadow:0 calc(var(--u)*-1) 0 0 var(--wood-ink),0 var(--u) 0 0 var(--wood-ink),calc(var(--u)*-1) 0 0 0 var(--wood-ink),var(--u) 0 0 0 var(--wood-ink),
     inset var(--u) var(--u) 0 0 var(--wood-hi),inset calc(var(--u)*-1) calc(var(--u)*-1) 0 0 var(--wood-lo)}
 .idph img{box-shadow:0 0 0 var(--u) var(--wood-ink)}
+
+/* ===================================================================
+   PLAN 4 · PHASE 3. The inference inspector: a five-step pipeline, underlined cues, SAID | INFERRED with three readings,
+   strategy chips on the candidates, and a ◆ on every sent reply to look back at what HEARTH thought.
+   =================================================================== */
+.pipes,.rtInterp{display:flex}.rtInterp{flex-direction:column;gap:6px}
+.pipes[hidden],.rtInterp[hidden],.inspBox[hidden]{display:none}
+.pipes{gap:calc(var(--u)*2)}
+.pipes span{flex:1;text-align:center;font-family:var(--px);font-size:8px;letter-spacing:.04em;padding:5px 2px 6px;background:var(--sb-800);color:#7b93ad;box-shadow:inset 0 calc(var(--u)*-1) 0 0 var(--sb-950)}
+.pipes span.done{background:#233446;color:#a9bbcf}
+.pipes span.now{background:#5ef0e0;color:#08242a;box-shadow:inset 0 calc(var(--u)*-1) 0 0 #18b5a8}
+.rtChips i.cue{background:rgba(94,240,224,.16);color:#fff;box-shadow:inset 0 calc(var(--u)*-1.5) 0 0 #5ef0e0}
+.cuetags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.cuetag{display:inline-block;font-family:var(--px);font-size:8px;letter-spacing:.04em;background:#5ef0e0;color:#08242a;padding:2px 5px 3px;margin:6px 4px 0 0}
+.cuetags .cuetag{margin:0}
+.interp{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--u);background:var(--sb-950);padding:var(--u)}
+.interp>div{background:var(--sb-800);padding:8px 10px 10px;min-width:0}
+.interp h4{margin:0 0 4px}
+.interp .said{font-size:22px;line-height:1.1;color:#eef2f6}
+.interp .cue{border-bottom:calc(var(--u)*1.5) solid #5ef0e0;color:#fff;background:rgba(94,240,224,.16)}
+.rd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px;align-items:center;font-size:19px;line-height:1.05;padding:3px 4px 4px;margin:0 -4px 2px;cursor:pointer;color:#cfd8e3}
+.rd .rl{grid-column:1;grid-row:1;overflow-wrap:anywhere}.rd b{grid-column:2;grid-row:1}.rd .seg{grid-column:1/-1;grid-row:2}.rd em{grid-row:3}
+.rd .seg{display:flex;gap:2px}.rd .seg i{width:6px;height:11px;background:#2a3a4d}.rd .seg i.on{background:#6b87a6}
+.rd b{font-weight:400;text-align:right;color:#a9bbcf}
+.rd em{grid-column:1/-1;font-style:normal;font-family:var(--px);font-size:7px;letter-spacing:.04em;color:#93a5b8;padding-left:2px}
+.rd.pick{background:#1d3a40;box-shadow:inset var(--u) 0 0 0 #5ef0e0;color:#fff}
+.rd.pick .seg i.on{background:#5ef0e0}.rd.pick b,.rd.pick em{color:#5ef0e0}
+.rd:hover:not(.pick){background:#1a2a38}
+.rtInterp.locked .rd{pointer-events:none}.rtInterp.locked .rd:not(.pick){opacity:.6}
+.interp .bias{font-size:17px;color:#e8c27a;margin-top:6px;line-height:1}
+.strat{display:inline-block;font-family:var(--px);font-size:7px;letter-spacing:.06em;padding:2px 5px 3px;color:#08242a;margin-right:6px;vertical-align:1px}
+.strat.ask{background:#5ef0e0}.strat.adv{background:#e8c27a}.strat.ack{background:#a9bbcf}
+/* the ◆ under a sent reply */
+.insp{font-family:var(--px);font-size:9px;line-height:1;margin-left:8px;padding:2px 5px 3px;background:var(--panel);color:var(--acc);border:0;cursor:pointer;vertical-align:middle;box-shadow:var(--pfo)}
+.insp[aria-expanded="true"]{background:var(--acc);color:var(--bg)}
+.inspBox{margin:2px 0 8px auto;padding:6px 10px 9px;background:var(--panel);color:var(--ink);font-size:19px;line-height:1.1;box-shadow:var(--frame);max-width:min(78%,620px);display:grid;gap:3px}
+.inspBox b{font-family:var(--px);font-size:8px;color:var(--acc);margin-right:6px;letter-spacing:.06em}
+@media (max-width:760px){.interp{grid-template-columns:1fr}.inspBox{max-width:92%}}

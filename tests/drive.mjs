@@ -29,7 +29,10 @@ export const answerRuntime=async(pick='1')=>{
     await click('analyze_sentiment');await sleep(1300);await click('recall_memory');await sleep(1300);
     if(await ev("S.day>=5")){await ev("Checks.complete('life')");await click('check_activity');await sleep(1300)}
   }
-  if(mode!=='cards'){await waitFor("!document.querySelector('#rtGen').disabled",10000,'GENERATE enabled');await ev("document.querySelector('#rtGen').click()")}
+  if(mode!=='cards'){
+    await waitFor("!document.querySelector('#rtInt').disabled",10000,'INTERPRET enabled');await ev("document.querySelector('#rtInt').click()");
+    await waitFor("!document.querySelector('#rtGen').hidden&&!document.querySelector('#rtGen').disabled",40000,'GENERATE enabled');await ev("document.querySelector('#rtGen').click()");
+  }
   await waitFor("document.querySelector('#rtStep').textContent.includes('send')&&!document.querySelector('.rtCands').classList.contains('locked')",40000,'send step');
   await sleep(200);await key(pick);await sleep(150);
   await ev("document.querySelector('#rtSend').click()");

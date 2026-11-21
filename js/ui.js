@@ -226,6 +226,18 @@ function choose(opts,o={}){
   });
 }
 
+/* ---------- inspect a sent reply afterwards: what was SAID, what HEARTH INFERRED, what it SENT ---------- */
+function attachInspect(row,t,sent){
+  if(!row||!t||!t.interp)return;
+  const bub=row.querySelector('.bub');if(!bub)return;
+  const it=t.interp,rd=it.reads[it.pick],st=strategyOf(sent);
+  const b=document.createElement('button');b.type='button';b.className='insp';b.textContent='\u25C6';b.title='What HEARTH thought before replying';b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Inspect this reply');
+  const box=document.createElement('div');box.className='inspBox';box.hidden=true;
+  box.innerHTML=`<div><b>SAID</b> &ldquo;${esc(it.said)}&rdquo;</div><div><b>INFERRED</b> ${esc(rd.label)} ${Math.round(rd.p*100)}%${t.overrode?' <i>(overridden by you)</i>':''}</div><div><b>SENT</b> &ldquo;${esc(sent)}&rdquo; <span class="strat ${st.toLowerCase().slice(0,3)}">${st}</span></div>`;
+  b.onclick=()=>{box.hidden=!box.hidden;b.setAttribute('aria-expanded',String(!box.hidden));scrollLog()};
+  bub.appendChild(b);row.after(box);
+}
+
 /* ---------- flying engagement chip ---------- */
 function flyChip(dl,tag){
   const e=dl.e||0;

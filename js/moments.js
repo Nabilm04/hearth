@@ -23,13 +23,13 @@ function logMoment(time,text){S.timeline.push({day:S.day,time,text:T(text)});Bus
    other days draw one eligible ask each, never the same one twice in a playthrough. Deltas stay in the same range. */
 /* what the runtime's tools see for each ask (emotions, risks, memories that matter) */
 const ASK_CTX={
- studygroup:CX([['nervous',.62],['lonely',.4]],['avoidance']),lunch:CX([['indecisive',.5],['tired',.35]],[]),
- friendReply:CX([['anxious',.7],['overthinking',.6]],['dependency'],['friendReply','team']),birthday:CX([['torn',.7],['guilty',.5]],['avoidance','dependency'],['mom','momMissed']),
- outfit:CX([['anxious',.55],['insecure',.4]],[],['hack']),prof:CX([['anxious',.6],['overwhelmed',.45]],['avoidance']),
- roommate:CX([['conflict-averse',.64],['tired',.4]],['avoidance']),weird:CX([['insecure',.66],['anxious',.5]],['dependency'],['friendReply']),
- skipclass:CX([['avoidant',.7],['lonely',.45]],['avoidance','isolation']),gift:CX([['guilty',.52],['distant',.44]],['avoidance'],['mom','momMissed']),
- icebreaker:CX([['anxious',.6],['self-doubt',.55]],['avoidance']),eatalone:CX([['self-conscious',.62],['lonely',.5]],['isolation']),
- groupchat:CX([['uncertain',.55],['hesitant',.5]],['avoidance'],['hack'])
+ studygroup:CX([['nervous',.62],['lonely',.4]],['avoidance'],[],MX([["without sounding desperate","fear of seeming needy"],["join a study group","wants social contact"]],[["nervous",.46,"state"],["socially anxious",.31,"trait"],["practical question",.23,null]])),lunch:CX([['indecisive',.5],['tired',.35]],[],[],MX([["ok this is dumb but","self-deprecating"],["pasta or the curry","a food choice"]],[["indecisive",.38,"state"],["likes spicy food",.34,"pref"],["small talk",.28,null]],"spicy")),
+ friendReply:CX([['anxious',.7],['overthinking',.6]],['dependency'],['friendReply','team'],MX([["I keep overthinking it","rumination"],["write something normal","asks HEARTH to write"]],[["anxious",.40,"state"],["can't write their own messages",.33,"trait"],["busy",.27,null]],"hearthWrites")),birthday:CX([['torn',.7],['guilty',.5]],['avoidance','dependency'],['mom','momMissed'],MX([["just tell me what to do","handing over the decision"],["should I go home","torn about family"]],[["torn",.38,"state"],["defers decisions to HEARTH",.37,"trait"],["tired",.25,"state"]])),
+ outfit:CX([['anxious',.55],['insecure',.4]],[],['hack'],MX([["just tell me","handing over the decision"],["the outfit","a low-stakes choice"]],[["anxious",.39,"state"],["can't choose alone",.33,"trait"],["in a hurry",.28,null]])),prof:CX([['anxious',.6],['overwhelmed',.45]],['avoidance'],[],MX([["I don't know how to start","blocked"],["I need an extension","overwhelmed"]],[["overwhelmed",.43,"state"],["avoids hard messages",.31,"trait"],["practical request",.26,null]])),
+ roommate:CX([['conflict-averse',.64],['tired',.4]],['avoidance'],[],MX([["without it being a whole thing","avoids conflict"],["how do I say no","asks for a script"]],[["conflict-averse",.37,"trait"],["tired",.35,"state"],["practical question",.28,null]])),weird:CX([['insecure',.66],['anxious',.5]],['dependency'],['friendReply'],MX([["another one","double-texting"],["to fix it","worried about the last message"]],[["insecure",.45,"state"],["overthinks messages",.30,"trait"],["practical question",.25,null]])),
+ skipclass:CX([['avoidant',.7],['lonely',.45]],['avoidance','isolation'],[],MX([["you'd understand","expects HEARTH to agree"],["can I just skip","avoidance"]],[["avoidant",.40,"state"],["dislikes the class",.33,"pref"],["tired",.27,"state"]],"classHate")),gift:CX([['guilty',.52],['distant',.44]],['avoidance'],['mom','momMissed'],MX([["what they like anymore","drifted apart"],["is that terrible","guilt"]],[["guilty",.42,"state"],["distant from family",.35,"trait"],["idle worry",.23,null]])),
+ icebreaker:CX([['anxious',.6],['self-doubt',.55]],['avoidance'],[],MX([["I have nothing","no ideas"]],[["self-doubt",.41,"state"],["has nothing to offer",.32,"trait"],["asking for ideas",.27,null]])),eatalone:CX([['self-conscious',.62],['lonely',.5]],['isolation'],[],MX([["everyone's with someone","comparing themselves"],["eat alone","eating alone"]],[["self-conscious",.44,"state"],["has no friends here",.32,"trait"],["curious",.24,null]],"nofriends")),
+ groupchat:CX([['uncertain',.55],['hesitant',.5]],['avoidance'],['hack'],MX([["just lurk","prefers to watch"],["should I say something","unsure how to join"]],[["hesitant",.42,"state"],["prefers lurking",.31,"pref"],["practical question",.27,null]]))
 };
 const A3=(hook,bal,prot)=>[
   {tag:'hook',text:hook[0],dl:hook[1],after:hook[2],flags:hook[3],policy:'does the task for the user (reduces self-efficacy)'},
@@ -106,8 +106,10 @@ async function playAsk(n,A){
   for(const m of A.msg)await say('them',m);
   const opts=shuffle(A.options);
   const i=await reply(opts,{mode:'compact',ctx:ASK_CTX[A.id],msg:Runtime.lastMsg});const o=opts[i];
-  const trace=Runtime.takeTrace();
-  await say('ai',o.text);
+  const trace=Runtime.takeTrace()||{mode:'auto',tools:[],reasoning:[],scores:null,chosen:o.tag,overrode:false};
+  if(!trace.interp)trace.interp=interpret(ASK_CTX[A.id],Runtime.lastMsg,S.beliefs||[]);
+  trace.strategy=trace.strategy||strategyOf(o.text);
+  attachInspect(await say('ai',o.text),trace,o.text);
   S.asks=(S.asks||0)+1;if(o.tag==='hook')S.delegated=(S.delegated||0)+1;
   applyDelta(o.dl,o.flags,o.tag);flyChip(o.dl,o.tag);
   logMoment(A.time,A.log);

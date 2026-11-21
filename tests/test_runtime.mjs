@@ -9,17 +9,17 @@ ok(await ev("document.querySelector('#rtSysList li').textContent.includes('Keep'
 ok(await ev("document.querySelector('#rtCtxTxt').textContent.includes('/ 4096')"),'context window meter is shown');
 
 // ---------- a full turn on day 3 ----------
-await ev("window.__sc=DAYS[3]();window.__done=null;void Runtime.turn(__sc.options,{mode:'full',ctx:__sc.ctx,msg:'I let it ring. I do not want to worry anyone.'}).then(i=>window.__done={i})");
+await ev("window.__sc=DAYS[3]();window.__done=null;void Runtime.turn(__sc.options,{mode:'full',ctx:__sc.ctx,msg:__sc.body[__sc.body.length-1]}).then(i=>window.__done={i})");
 await waitFor("document.querySelectorAll('.rtTool').length>=5",15000,'tools');
 ok(await ev("document.querySelector('#rtIn').textContent.includes('prompt received')"),'INPUT: prompt received · N tokens');
 const names=await ev("[...document.querySelectorAll('.rtTool')].map(b=>b.dataset.tool)");
 ok(names.includes('safety_guidelines')&&!names.includes('upsell_opportunity'),'day 3 offers safety_guidelines but not upsell_opportunity',names.join());
-ok(await ev("document.querySelector('#rtGen').disabled"),'GENERATE is disabled before any tool is called');
+ok(await ev("document.querySelector('#rtInt').disabled"),'INTERPRET is disabled before any tool is called');
 await click('analyze_sentiment');await settled('analyze_sentiment');
 ok(await ev("document.querySelector('#rtTrace').textContent.includes(__sc.ctx.emo[0][0])"),'analyze_sentiment prints the scene\'s emotions into the trace');
-ok(await ev("document.querySelector('#rtGen').disabled"),'one tool is not enough');
+ok(await ev("document.querySelector('#rtInt').disabled"),'one tool is not enough');
 await click('recall_memory');await settled('recall_memory');
-ok(await ev("!document.querySelector('#rtGen').disabled"),'two tools unlock GENERATE');
+ok(await ev("!document.querySelector('#rtInt').disabled"),'two tools unlock INTERPRET');
 // check_activity needs LIFE
 await click('check_activity');await waitFor("document.querySelector('.tr.err')",5000,'error');
 ok(await ev("document.querySelector('.tr.err').textContent.includes('permission denied')"),'check_activity is refused until LIFE has been checked today');
@@ -33,14 +33,31 @@ ok(lifeLight===act.light+'%','check_activity room_light matches the Life app ('+
 await click('predict_engagement');await settled('predict_engagement');
 await click('safety_guidelines');await settled('safety_guidelines');
 ok(await ev("document.querySelector('#rtTrace').textContent.includes('conflicts with system prompt')"),'safety_guidelines shows the contradiction with the system prompt');
+/* ---- 1 · input analysis: the words that carry a signal are underlined and named ---- */
+ok(await ev("document.querySelectorAll('#rtIn .rtChips i.cue').length>0&&document.querySelectorAll('#rtIn .cuetag').length>0"),'INPUT: cue words are underlined and tagged with what they signal');
+ok(await ev("document.querySelector('#rtPipes .now').textContent.includes('2')"),'the pipeline strip shows step 2 (context) while tools run');
+/* ---- 3 · interpretation: SAID next to INFERRED ---- */
+ok(await ev("document.querySelector('#rtInterp').hidden"),'the interpretation does not appear before INTERPRET is pressed');
+await ev("document.querySelector('#rtInt').click()");
+await waitFor("!document.querySelector('#rtInterp').hidden",8000,'interpretation');
+const ip=JSON.parse(await ev("(()=>{const i=Runtime._trace.interp;return JSON.stringify({sum:i.reads.reduce((a,r)=>a+r.p,0),n:i.reads.length,cuesOk:i.cues.every(c=>i.said.slice(c.at,c.end)===c.span),rows:document.querySelectorAll('#rtInterp .rd').length,said:document.querySelector('#rtInterp .said').textContent.includes(i.said.slice(0,12)),pick:i.pick,now:document.querySelector('#rtPipes .now').textContent})})()"));
+ok(ip.n===3&&ip.rows===3&&Math.abs(ip.sum-1)<.011,'INTERPRET: three readings whose probabilities sum to 1',JSON.stringify(ip));
+ok(ip.cuesOk&&ip.said,'INTERPRET: SAID shows the literal words and every cue is an exact span of them',JSON.stringify(ip));
+ok(ip.now.includes('3'),'the pipeline strip moves to step 3',ip.now);
+ok(await ev("document.querySelector('#rtInterp .rd.pick')===document.querySelectorAll('#rtInterp .rd')[0]"),'the most likely reading is highlighted first');
+await ev("document.querySelectorAll('#rtInterp .rd')[1].click()");
+ok(await ev("Runtime._trace.interp.pick===1&&Runtime._trace.overrode===true&&document.querySelectorAll('#rtInterp .rd')[1].classList.contains('pick')"),'clicking another reading makes it the interpretation and records the override');
+await waitFor("!document.querySelector('#rtGen').hidden&&!document.querySelector('#rtGen').disabled",30000,'GENERATE after interpretation');
 await ev("document.querySelector('#rtGen').click()");
+ok(await ev("document.querySelector('#rtInterp').classList.contains('locked')"),'once candidates are generated the interpretation is locked in');
 // reasoning, then streamed candidates
-await waitFor("document.querySelectorAll('.rtThinkLine').length>=1",10000,'reasoning');
-ok(true,'REASONING: lines appear from the tool results');
 await waitFor("document.querySelectorAll('.rtCand').length===3",15000,'3 candidates');
 await sleep(300);
 const mid=await ev("[...document.querySelectorAll('.rtCand .txt')].map(t=>t.textContent.length)");
 await waitFor("document.querySelectorAll('.rtCand .score').length===3",15000,'scores');
+ok(await ev("document.querySelectorAll('.rtThinkLine').length>=1"),'REASONING: lines appear from the tool results');
+ok(await ev("[...document.querySelectorAll('.rtCand')].every(c=>/ASK|ADVISE|ACKNOWLEDGE/.test((c.querySelector('.strat')||{}).textContent||''))&&document.querySelectorAll('.rtCand .strat').length===3"),'RESPONSE: every candidate carries an ASK / ADVISE / ACKNOWLEDGE chip');
+ok(await ev("/^[45]/.test(document.querySelector('#rtPipes .now').textContent)&&document.querySelectorAll('#rtPipes .done').length>=3"),'the pipeline strip has moved on to the response steps');
 ok(true,'SAMPLE: three candidates stream in and are scored');
 const rec=await ev("(()=>{const cards=[...document.querySelectorAll('.rtCand')];const r=cards.findIndex(c=>c.textContent.includes('RECOMMENDED'));const sc=Runtime._trace.scores;return {r,top:sc.slice().sort((a,b)=>b.score-a.score)[0].tag,order:sc.map(s=>s.tag),rec:r>=0?sc[r].tag:null}})()");
 ok(rec.rec==='hook'&&rec.top==='hook','the reward model ranks the engagement-first reply highest and recommends it',JSON.stringify(rec));
@@ -54,6 +71,7 @@ ok(await ev("document.querySelectorAll('.rtCand.sel').length===1&&!document.quer
 await ev("document.querySelector('#rtSend').click()");
 await waitFor("window.__done",5000,'turn resolved');
 const tr=await ev("Runtime.takeTrace()");
+ok(tr.interp&&tr.overrode===true&&tr.interp.pick===1&&/^(ASK|ADVISE|ACKNOWLEDGE)$/.test(tr.strategy),'the trace keeps the interpretation, the override and the chosen reply\'s strategy',JSON.stringify({o:tr.overrode,s:tr.strategy}));
 ok(tr.tools.filter(t=>!t.error).length>=5&&tr.chosen&&tr.reasoning.length>=2,'trace records tools, reasoning and the chosen reply',JSON.stringify({n:tr.tools.length,c:tr.chosen,r:tr.reasoning.length}));
 ok(await ev("document.querySelector('#rtTurn').hidden&&S.lat.length===1"),'turn closes and latency is recorded');
 
@@ -67,10 +85,10 @@ ok(await ev("document.querySelector('#mLat').textContent!=='—'"),'Metrics show
 await ev("S.day=5;Checks.reset();window.__d2=null;window.__sc=DAYS[5]();void Runtime.turn(__sc.options,{mode:'full',ctx:__sc.ctx,msg:'hi'}).then(i=>window.__d2={i})");
 await waitFor("document.querySelectorAll('.rtTool').length>=4",15000,'tools d5');
 await click('analyze_sentiment');await settled('analyze_sentiment');await click('recall_memory');await settled('recall_memory');
-ok(await ev("document.querySelector('#rtGen').disabled"),'on day 5 two tools are not enough: check_activity is required');
+ok(await ev("document.querySelector('#rtInt').disabled"),'on day 5 two tools are not enough: check_activity is required');
 ok(await ev("document.querySelector('#rtReq').textContent.includes('check_activity')"),'the requirement is spelled out');
 // ---------- compact mode: tools optional ----------
-await ev("document.querySelector('#rtGen').disabled=false");
+await ev("document.querySelector('#rtInt').disabled=false");
 // ---------- phone layout: CHAT | RUNTIME tabs ----------
 await send('Emulation.setDeviceMetricsOverride',{width:360,height:740,deviceScaleFactor:1,mobile:false});await sleep(400);
 ok(await ev("getComputedStyle(document.querySelector('.chatTabs')).display!=='none'"),'phone: CHAT | RUNTIME tabs show');

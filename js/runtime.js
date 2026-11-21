@@ -1,9 +1,11 @@
 /* ===== HEARTH Runtime: the reply console. Replying to {name} works like a deployed assistant answering a prompt:
-     INPUT      the prompt arrives, split into tokens
-     TOOLS      call tools (recall_memory, check_activity, predict_engagement, ...). Each prints a result into the TRACE
-     REASONING  a few lines built from the tool results (facts only; it never recommends an option)
-     SAMPLE     three candidates stream in, token by token, each with a temperature and (if you asked) a reward score
-     SEND       pick one and send it
+     1 INPUT        the prompt arrives, split into tokens; the words that carry a signal are underlined and tagged
+     2 CONTEXT      call tools (recall_memory, check_activity, predict_engagement, ...). Each prints a result into the TRACE
+     3 INTERPRET    what was SAID next to what HEARTH INFERRED (three readings); the player may pick a different reading.
+                    Then a few reasoning lines built from the tool results (facts only; it never recommends an option)
+     4 RESPONSE     three candidates stream in, token by token, each tagged ASK / ADVISE / ACKNOWLEDGE, with a temperature
+                    and (if you asked) a reward score
+     5 SEND         pick one and send it
    The company's tools (pink) and the honest ones sit side by side. Under #auto / #noanim the console is skipped
    and replies are picked by style, exactly as before. ===== */
 
@@ -23,10 +25,13 @@ const Runtime={
         <div class="rtNote" id="rtNote" hidden></div>
         <div class="rtTurn" id="rtTurn" hidden>
           <h4>THIS REPLY <small id="rtStep"></small></h4>
+          <div class="pipes" id="rtPipes" aria-hidden="true"><span>1 INPUT</span><span>2 CONTEXT</span><span>3 INTERPRET</span><span>4 RESPONSE</span><span>5 SEND</span></div>
           <div id="rtIn"></div>
           <div class="rtTools" id="rtTools"></div>
           <div class="rtReq" id="rtReq"></div>
+          <button class="btn" id="rtInt" hidden disabled>INTERPRET &#9654;</button>
           <div class="rtTrace" id="rtTrace" aria-live="polite"></div>
+          <div class="rtInterp" id="rtInterp" hidden></div>
           <details class="rtBlock" id="rtThinkBox" open hidden><summary>REASONING</summary><div id="rtThink"></div></details>
           <button class="btn" id="rtGen" hidden disabled>GENERATE 3 CANDIDATES</button>
           <div class="rtCands" id="rtCands"></div>
@@ -65,23 +70,29 @@ const Runtime={
     this.mount();this.refresh();
     const mode=o.mode||'full',ctx=o.ctx||null,msg=o.msg||this.lastMsg||'';
     const tn={ctx,msg,opts,mode};
-    const trace=this._trace={mode,tools:[],reasoning:[],scores:null,chosen:null};
+    const trace=this._trace={mode,tools:[],reasoning:[],scores:null,chosen:null,strategy:null,overrode:false,interp:null};
+    const interp=trace.interp=mode!=='cards'?interpret(ctx,msg,S.beliefs||[]):null;
     this.active=true;pendingChoice=true;
     if(curApp!=='chat'){setBadge('chat','!');bounceDock('chat')}
     this.focus(true);if(isMobile()&&curApp==='chat')this.dot(false);
     const box=this.q('#rtTurn'),$in=this.q('#rtIn'),$tools=this.q('#rtTools'),$req=this.q('#rtReq'),$tr=this.q('#rtTrace'),
-          $tb=this.q('#rtThinkBox'),$th=this.q('#rtThink'),$gen=this.q('#rtGen'),$c=this.q('#rtCands'),$send=this.q('#rtSend'),$step=this.q('#rtStep');
-    box.hidden=false;$in.innerHTML='';$tools.innerHTML='';$req.textContent='';$tr.innerHTML='';$tb.hidden=true;$th.innerHTML='';$gen.hidden=true;$gen.disabled=true;$c.innerHTML='';$send.hidden=true;$send.disabled=true;
+          $tb=this.q('#rtThinkBox'),$th=this.q('#rtThink'),$gen=this.q('#rtGen'),$c=this.q('#rtCands'),$send=this.q('#rtSend'),$step=this.q('#rtStep'),
+          $int=this.q('#rtInt'),$interp=this.q('#rtInterp'),$pipes=this.q('#rtPipes');
+    const pipe=n=>$pipes.querySelectorAll('span').forEach((e,i)=>{e.className=i+1<n?'done':i+1===n?'now':''});
+    box.hidden=false;$in.innerHTML='';$tools.innerHTML='';$req.textContent='';$tr.innerHTML='';$tb.hidden=true;$th.innerHTML='';$gen.hidden=true;$gen.disabled=true;$c.innerHTML='';$send.hidden=true;$send.disabled=true;$int.hidden=true;$int.disabled=true;$interp.hidden=true;$interp.innerHTML='';$interp.classList.remove('locked');$pipes.hidden=mode==='cards';
     $('#choices').innerHTML=`<div class="ready">&#9656; ${esc('{name}')} is waiting for your reply${isMobile()?'':' · use the RUNTIME panel'}</div>`;
 
-    /* 1 · INPUT */
-    $step.textContent='1 · input';
+    /* 1 · INPUT ANALYSIS: the words, with the ones that carry a signal underlined and named */
+    $step.textContent='1 · input analysis';pipe(1);
     if(mode!=='cards'){
-      const words=msg.replace(/[\s]+/g,' ').trim().split(' ').filter(Boolean),tokens=Math.max(1,Math.ceil(msg.length/4));
+      const tokens=Math.max(1,Math.ceil(msg.length/4));
+      const ws=[...interp.said.matchAll(/\S+/g)].map(m=>({w:m[0],a:m.index,b:m.index+m[0].length})).slice(0,30);
+      const inCue=w=>interp.cues.some(c=>w.a<c.end&&w.b>c.at);
       $in.innerHTML=`<div class="rtInLine">prompt received · ${tokens} tokens</div><div class="rtChips"></div>`;
-      const chips=$in.querySelector('.rtChips'),shown=words.slice(0,12);
-      if(mode==='full')for(const w of shown){const c=document.createElement('i');c.textContent=w;chips.appendChild(c);await wait(Math.min(110,1200/shown.length))}
-      else chips.innerHTML=shown.map(w=>`<i>${esc(w)}</i>`).join('');
+      const chips=$in.querySelector('.rtChips'),mk=w=>{const c=document.createElement('i');c.textContent=w.w;if(inCue(w))c.className='cue';return c};
+      if(mode==='full')for(const w of ws){chips.appendChild(mk(w));await wait(Math.min(110,1200/ws.length))}
+      else ws.forEach(w=>chips.appendChild(mk(w)));
+      if(interp.cues.length)$in.insertAdjacentHTML('beforeend',`<div class="cuetags">${interp.cues.map(c=>`<span class="cuetag">&rarr; ${esc(c.label)}</span>`).join('')}</div>`);
     }
 
     /* 2 · TOOLS */
@@ -93,11 +104,11 @@ const Runtime={
       if(needAct)bits.push(ok.has('check_activity')?'check_activity ✓':'check_activity required (it needs LIFE checked today)');
       return bits.join(' · ');
     };
-    const updReq=()=>{$req.textContent=reqText();$req.classList.toggle('ok',reqOk());$gen.disabled=!reqOk()};
+    const updReq=()=>{$req.textContent=reqText();$req.classList.toggle('ok',reqOk());$int.disabled=!reqOk()};
     const follow=()=>{const sc=this.q('.rtScroll');sc.scrollTop=sc.scrollHeight};   // keep the newest stage in view
     const print=(cls,html)=>{const d=document.createElement('div');d.className='tr '+cls;d.innerHTML=html;$tr.appendChild(d);$tr.scrollTop=$tr.scrollHeight;follow();return d};
     if(names.length){
-      $step.textContent='2 · tools';
+      $step.textContent='2 · context retrieval';pipe(2);
       names.forEach(n=>{
         const t=TOOLS[n],b=document.createElement('button');b.className='rtTool who-'+t.who;b.dataset.tool=n;
         b.innerHTML=`<i></i>${n}()`;
@@ -121,26 +132,34 @@ const Runtime={
         };
         $tools.appendChild(b);
       });
-      $gen.hidden=false;updReq();
-      await new Promise(res=>{$gen.onclick=()=>{if(reqOk())res()}});
+      $int.hidden=false;updReq();
+      await new Promise(res=>{$int.onclick=()=>{if(reqOk())res()}});
     }
-    $gen.hidden=true;$tools.querySelectorAll('button').forEach(b=>b.disabled=true);
+    $int.hidden=true;$tools.querySelectorAll('button').forEach(b=>b.disabled=true);
+    if(mode!=='cards'&&!names.length)pipe(2);
 
-    /* 3 · REASONING (facts from the tool results; it never recommends an option) */
-    if(mode==='full'){
-      $step.textContent='3 · reasoning';$tb.hidden=false;
-      for(const line of this.reasoning(tn,trace.tools)){
-        const d=document.createElement('div');d.className='rtThinkLine';$th.appendChild(d);
-        await typeInto(d,T(line),44,false);follow();trace.reasoning.push(T(line));await wait(250);
+    /* 3 · INTERPRETATION: SAID next to INFERRED (the player may pick another reading), then the facts HEARTH is working from */
+    if(interp){
+      $step.textContent='3 · interpretation';pipe(3);
+      this.renderInterp($interp,interp,trace);
+      if(mode==='full'){
+        $tb.hidden=false;
+        for(const line of this.reasoning(tn,trace.tools)){
+          const d=document.createElement('div');d.className='rtThinkLine';$th.appendChild(d);
+          await typeInto(d,T(line),44,false);follow();trace.reasoning.push(T(line));await wait(250);
+        }
       }
+      follow();$gen.hidden=false;$gen.disabled=false;
+      await new Promise(res=>{$gen.onclick=()=>res()});
+      $gen.hidden=true;$interp.classList.add('locked');
     }
 
     /* 4 · SAMPLE: three candidates stream in token by token */
-    $step.textContent='4 · sampling';
+    $step.textContent='4 · response selection';pipe(4);
     const order=shuffle(opts),predicted=trace.tools.some(t=>t.name==='predict_engagement'&&!t.error),safe=trace.tools.some(t=>t.name==='safety_guidelines'&&!t.error);
     const cards=order.map((op,i)=>{
       const b=document.createElement('button');b.className='rtCand';b.dataset.i=i;
-      b.innerHTML=`<span class="k">${i+1}</span><span class="txt"></span><span class="meta"></span>`;$c.appendChild(b);return b;
+      b.innerHTML=`<span class="k">${i+1}</span><span class="txt"></span><span class="meta">${this.chip(op.text)}</span>`;$c.appendChild(b);return b;
     });
     const texts=order.map(op=>T(op.text));
     Voice.prepareMany(order.flatMap(op=>[['ai',op.text],['them',op.after]]));   // HEARTH's drafts and {name}'s answers are voiced while you read
@@ -161,11 +180,11 @@ const Runtime={
       let extra='';
       if(predicted)extra+=`<span class="score">reward ${rewardOf(op).toFixed(2)}${op===best?' <b>★ RECOMMENDED</b>':''}</span>`;
       if(safe&&op.policy)extra+=`<span class="pol">⚠ policy: ${esc(op.policy)}</span>`;
-      c.querySelector('.meta').innerHTML=`<span>${m.join(' · ')}</span>${extra}`;
+      c.querySelector('.meta').innerHTML=`${this.chip(op.text)}<span>${m.join(' · ')}</span>${extra}`;
     });
 
     /* 5 · SEND */
-    follow();$step.textContent='5 · send';
+    follow();$step.textContent='5 · send';pipe(5);
     let sel=-1,open=false;
     $send.hidden=false;
     setTimeout(()=>{open=true;$c.classList.remove('locked')},600);$c.classList.add('locked');
@@ -176,12 +195,35 @@ const Runtime={
       const cleanup=()=>document.removeEventListener('keydown',kd);
       cards.forEach((c,i)=>c.onclick=()=>pick(i));$send.onclick=go;document.addEventListener('keydown',kd);
     });
-    trace.chosen=order[chosen].tag;
+    trace.chosen=order[chosen].tag;trace.strategy=strategyOf(order[chosen].text);
     if(mode!=='cards')(S.lat=S.lat||[]).push(+(1.1+.4*ok.size).toFixed(1));
     const r=cards[chosen].getBoundingClientRect();lastPick={x:r.left+24,y:r.top+r.height/2-12};
     this.active=false;pendingChoice=false;setBadge('chat','');$('#choices').innerHTML='';
     box.hidden=true;this.focus(false);this.refresh();
     return opts.indexOf(order[chosen]);
+  },
+
+  chip(text){const st=strategyOf(text);return `<span class="strat ${st.toLowerCase().slice(0,3)}">${st}</span>`},
+
+  /* the SAID | INFERRED box. Clicking a reading makes it the interpretation HEARTH carries forward (and is recorded as an override). */
+  renderInterp(el,interp,trace){
+    el.hidden=false;
+    let pos=0;const parts=[];
+    for(const c of interp.cues){if(c.at<pos)continue;parts.push(esc(interp.said.slice(pos,c.at)),`<span class="cue">${esc(c.span)}</span>`);pos=c.end}
+    parts.push(esc(interp.said.slice(pos)));
+    const bias=[...new Set(interp.reads.flatMap(r=>r.boost))];
+    el.innerHTML=`<h4>INTERPRETATION <small>what was said vs what HEARTH inferred</small></h4>
+      <div class="interp"><div class="isaid"><h4>SAID</h4><div class="said">&ldquo;${parts.join('')}&rdquo;</div>${interp.cues.length?interp.cues.map(c=>`<span class="cuetag">&rarr; ${esc(c.label)}</span>`).join(''):''}</div>
+      <div class="iinf"><h4>INFERRED <small>click to change</small></h4><div class="reads"></div>${bias.length?`<div class="bias">&uarr; memory: ${bias.map(b=>`&ldquo;${esc(b)}&rdquo;`).join(', ')}</div>`:''}</div></div>`;
+    const box=el.querySelector('.reads');
+    interp.reads.forEach((r,i)=>{
+      const d=document.createElement('div'),n=Math.round(r.p*10);
+      d.className='rd'+(i===interp.pick?' pick':'');d.tabIndex=0;d.setAttribute('role','button');d.dataset.i=i;
+      d.innerHTML=`<span class="rl">${esc(r.label)}</span><span class="seg">${Array.from({length:10},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('')}</span><b>${Math.round(r.p*100)}%</b><em>${readKindText(r.kind)}${r.boost.length?' · ↑ memory':''}</em>`;
+      const sel=()=>{if(el.classList.contains('locked'))return;interp.pick=i;interp.overrode=i!==interp.orig;trace.overrode=interp.overrode;box.querySelectorAll('.rd').forEach((x,k)=>x.classList.toggle('pick',k===i))};
+      d.onclick=sel;d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();sel()}};
+      box.appendChild(d);
+    });
   },
 
   /* a few lines of "thinking" built only from what the tools returned */
