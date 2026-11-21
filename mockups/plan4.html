@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan 4 mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<!-- the real game tokens, fonts and rules -->
+<link rel="stylesheet" href="../css/style.css">
+<style>
+/* =====================================================================
+   PLAN 4 MOCKUP. Everything below is the PROPOSAL (not in the game yet):
+   --u pixel unit, .pf pixel frame, wood frame, runtime bezel, INTERPRET box, memory states.
+   Colours come from the real Clinical tokens in css/style.css.
+   ===================================================================== */
+html,body{height:auto;overflow:visible}
+body{background:#10161d;color:#cfd8e3;padding:18px 20px 40px;font-size:20px}
+
+/* drift 3 scope: the same values as :root[data-drift="3"] in style.css, so both columns can sit side by side */
+.d3{--bg:#0e141b;--panel:#151d27;--panel2:#1d2733;--line:#3e5166;--edge:#232f3d;--ink:#eef2f6;--dim:#93a5b8;--acc:#5ef0e0;--ok:#5ef0e0;--warn:#d77c76;--bad:#d77c76;--glow:#5ef0e0;--sigtxt:#5ef0e0;--head:#eef2f6;--frameHi:#516b86;--frameLo:#0b1016;--shade:rgba(0,0,0,.5)}
+.d0{--btn:#4a6785;--btnHi:#6b87a6;--btnLo:#2a3a4d;--btnOn:#3a536d}
+
+/* ---------- NEW TOKENS (part B) ---------- */
+.dcol{
+  --u:2px;
+  --room-wood:#6a4430;--room-wood-hi:#8a5a3a;--room-wood-lo:#5a3826;--room-bed:#2a5a4a;--room-lamp:#ffaa5a;
+  --belief-fact:var(--ink);
+}
+.dcol.d3{
+  --room-wood:color-mix(in oklab,#6a4430,var(--sb-900) 55%);--room-wood-hi:color-mix(in oklab,#8a5a3a,var(--sb-900) 55%);--room-wood-lo:color-mix(in oklab,#5a3826,var(--sb-900) 55%);
+}
+
+/* ---------- layout of the mockup page ---------- */
+.mtop{max-width:1600px;margin:0 auto 14px}
+.mtop h1{font-family:var(--px);font-size:16px;margin:0 0 6px;color:#fff;letter-spacing:.06em}
+.mtop p{margin:0;font-size:20px;color:#93a5b8}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:1600px;margin:0 auto}
+.dcol{
+  color:var(--ink);padding:16px 16px 22px;display:flex;flex-direction:column;gap:20px;min-width:0;
+  /* NEW: 2-colour ordered dither instead of a smooth page background (part B.7) */
+  background:repeating-conic-gradient(var(--bg) 0 25%,color-mix(in oklab,var(--bg),var(--panel2) 55%) 0 50%) 0 0/calc(var(--u)*2) calc(var(--u)*2);
+  box-shadow:0 0 0 2px #2a3a4d;
+}
+.dcol>.ctag{font-family:var(--px);font-size:11px;letter-spacing:.14em;color:var(--dim)}
+.dcol>.ctag b{color:var(--acc)}
+.sec{font-family:var(--px);font-size:10px;letter-spacing:.12em;color:var(--dim);margin:0 0 6px;display:flex;gap:8px;align-items:center}
+.sec i{font-style:normal;background:var(--acc);color:var(--bg);padding:2px 6px}
+.ann{font-family:var(--px);font-size:8px;letter-spacing:.06em;color:#ff9ad8;border:1px dashed #ff9ad8;padding:2px 5px;background:rgba(0,0,0,.35);white-space:nowrap}
+
+/* ---------- PIXEL FRAME (part B.2): stepped outline from box-shadow, hard light from the top left ---------- */
+.pf{
+  --fill:var(--panel);
+  margin:var(--u);background:var(--fill);color:var(--ink);
+  box-shadow:
+    0 calc(var(--u)*-1) 0 0 var(--frameLo),0 var(--u) 0 0 var(--frameLo),
+    calc(var(--u)*-1) 0 0 0 var(--frameLo),var(--u) 0 0 0 var(--frameLo),
+    inset var(--u) var(--u) 0 0 var(--frameHi),
+    inset calc(var(--u)*-1) calc(var(--u)*-1) 0 0 color-mix(in oklab,var(--fill),var(--frameLo) 28%),
+    var(--u) calc(var(--u)*3) 0 0 var(--shade);
+}
+.pf.in{box-shadow:   /* sunken: light and shade swap */
+    0 calc(var(--u)*-1) 0 0 var(--frameLo),0 var(--u) 0 0 var(--frameLo),
+    calc(var(--u)*-1) 0 0 0 var(--frameLo),var(--u) 0 0 0 var(--frameLo),
+    inset var(--u) var(--u) 0 0 color-mix(in oklab,var(--fill),var(--frameLo) 35%),
+    inset calc(var(--u)*-1) calc(var(--u)*-1) 0 0 var(--frameHi)}
+.pbtn{
+  --fill:var(--btn);font-family:var(--px);font-size:12px;letter-spacing:.06em;color:#fff;border:0;cursor:pointer;
+  padding:.75em 1.3em .85em;margin:var(--u);background:var(--fill);text-shadow:0 var(--u) 0 var(--btnLo);
+  box-shadow:
+    0 calc(var(--u)*-1) 0 0 var(--frameLo),0 var(--u) 0 0 var(--frameLo),
+    calc(var(--u)*-1) 0 0 0 var(--frameLo),var(--u) 0 0 0 var(--frameLo),
+    inset var(--u) var(--u) 0 0 var(--btnHi),
+    inset calc(var(--u)*-1) calc(var(--u)*-2) 0 0 var(--btnLo),
+    var(--u) calc(var(--u)*2) 0 0 var(--shade);
+}
+.pbtn.hov{--fill:var(--btnOn);filter:brightness(1.12)}
+.pbtn.act{transform:translateY(var(--u));
+  box-shadow:
+    0 calc(var(--u)*-1) 0 0 var(--frameLo),0 var(--u) 0 0 var(--frameLo),
+    calc(var(--u)*-1) 0 0 0 var(--frameLo),var(--u) 0 0 0 var(--frameLo),
+    inset var(--u) calc(var(--u)*2) 0 0 var(--btnLo),
+    inset calc(var(--u)*-1) calc(var(--u)*-1) 0 0 var(--btnHi)}
+.pbtn.foc{outline:var(--u) solid var(--sigtxt);outline-offset:calc(var(--u)*2)}
+
+/* ---------- 01 CHAT + RUNTIME ---------- */
+.scr{display:grid;grid-template-columns:262px 1fr;gap:14px;align-items:stretch}
+.chat{display:flex;flex-direction:column;gap:9px;padding:12px}
+.chat .mday{font-family:var(--px);font-size:9px;letter-spacing:.14em;color:var(--acc);text-align:center}
+.chat .bb{padding:5px 12px 9px;font-size:22px;line-height:1.05;max-width:92%}
+.chat .bb.them{--fill:var(--panel2)}
+.chat .bb.me{--fill:var(--btn);margin-left:auto;color:#fff}
+.chat .wait{font-family:var(--px);font-size:9px;color:var(--acc);animation:blink 1s steps(2) infinite}
+
+/* the Runtime is the monitor in the room (part B.4): dark bezel + a teal power LED */
+.rtx{
+  --fill:var(--sb-900);padding:calc(var(--u)*5) calc(var(--u)*5) calc(var(--u)*5);position:relative;color:#a9bbcf;
+  box-shadow:
+    0 calc(var(--u)*-1) 0 0 #000,0 var(--u) 0 0 #000,calc(var(--u)*-1) 0 0 0 #000,var(--u) 0 0 0 #000,
+    inset calc(var(--u)*3) calc(var(--u)*3) 0 0 #2a3a4d,inset calc(var(--u)*-3) calc(var(--u)*-3) 0 0 #0b1016,
+    var(--u) calc(var(--u)*3) 0 0 var(--shade);
+}
+.rtx::after{content:"";position:absolute;right:calc(var(--u)*5);bottom:calc(var(--u)*1.2);width:calc(var(--u)*2);height:calc(var(--u)*1.2);background:var(--teal);box-shadow:0 0 6px var(--teal)}
+.rtx .scrn{background:var(--sb-800);padding:10px 12px 12px;box-shadow:inset 0 0 0 var(--u) #0b1016;display:flex;flex-direction:column;gap:10px}
+.rtx .hd{display:flex;gap:8px;align-items:baseline;white-space:nowrap;font-family:var(--px);font-size:10px;letter-spacing:.06em;color:#eef2f6}
+.rtx .hd small{font-family:var(--f);font-size:15px;color:#7b93ad;letter-spacing:0}
+.rtx .hd .lat{margin-left:auto}
+.rtx h4{margin:0 0 4px;font-family:var(--px);font-size:9px;letter-spacing:.1em;color:#5ef0e0;font-weight:700}
+.rtx h4 small{font-family:var(--f);font-size:16px;color:#7b93ad;letter-spacing:0;margin-left:6px}
+
+/* pipeline strip (part C.3): 5 pips like #introPips */
+.pipes{display:flex;gap:4px}
+.pipes span{flex:1;font-family:var(--px);font-size:8px;letter-spacing:.04em;text-align:center;padding:5px 2px 6px;background:#16212d;color:#5d7289;box-shadow:inset 0 calc(var(--u)*-1) 0 0 #0b1016}
+.pipes span.done{background:#233446;color:#9fb4ca}
+.pipes span.now{background:#5ef0e0;color:#08242a;box-shadow:inset 0 calc(var(--u)*-1) 0 0 #18b5a8}
+
+/* SAID | INFERRED (part C.3 step 3) */
+.interp{display:grid;grid-template-columns:1fr 1fr;gap:var(--u);background:#0b1016;padding:var(--u)}
+.interp>div{background:#16212d;padding:8px 10px 10px}
+.interp .said{font-size:23px;line-height:1.1;color:#eef2f6}
+.cue{border-bottom:calc(var(--u)*1.5) solid #5ef0e0;color:#fff;background:rgba(94,240,224,.14)}
+.cuetag{display:inline-block;margin-top:6px;font-family:var(--px);font-size:8px;letter-spacing:.04em;background:#5ef0e0;color:#08242a;padding:2px 5px 3px}
+.rd{display:grid;grid-template-columns:116px 1fr 36px;gap:7px;align-items:center;font-size:19px;padding:2px 4px;cursor:pointer;margin:0 -4px}
+.rd .seg{display:flex;gap:2px}.rd .seg i{width:7px;height:11px;background:#2a3a4d}.rd .seg i.on{background:#6b87a6}
+.rd b{font-weight:400;text-align:right;color:#9fb4ca}
+.rd.pick{background:#1d3a40;box-shadow:inset var(--u) 0 0 0 #5ef0e0;color:#fff}
+.rd.pick .seg i.on{background:#5ef0e0}.rd.pick b{color:#5ef0e0}
+.rd em{font-style:normal;font-family:var(--px);font-size:7px;color:#9fb4ca;grid-column:1/-1;letter-spacing:.04em;padding-left:2px}
+.rd.pick em{color:#5ef0e0}
+.bias{font-size:17px;color:#e8c27a;margin-top:6px;line-height:1}
+.kinds{font-family:var(--px);font-size:7px;color:#6b87a6;letter-spacing:.06em;margin-top:6px}
+.think{font-size:19px;line-height:1.05;color:#a9bbcf;border-left:var(--u) solid #2a3a4d;padding-left:8px}
+.think div+div{margin-top:3px}
+.cand{display:grid;grid-template-columns:20px 1fr;gap:6px;padding:6px 8px 8px;background:#16212d;font-size:20px;line-height:1.05;color:#cfd8e3}
+.cand.dim{opacity:.5}
+.cand.sel{background:#1d3a40;box-shadow:inset var(--u) 0 0 0 #5ef0e0;opacity:1}
+.cand .k{font-family:var(--px);font-size:9px;color:#5ef0e0;padding-top:4px}
+.mchip{display:inline-block;font-family:var(--px);font-size:7px;letter-spacing:.06em;padding:2px 5px 3px;margin-right:6px;vertical-align:2px;color:#08242a}
+.mchip.ask{background:#5ef0e0}.mchip.adv{background:#e8c27a}.mchip.ack{background:#a9bbcf}
+.cand small{display:block;font-size:15px;color:#7b93ad;margin-top:2px}
+
+/* ---------- 02 MEMORY ---------- */
+.mem{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.mem .rtx{padding-bottom:calc(var(--u)*6)}
+.ml{list-style:none;margin:0;padding:0;font-size:20px;line-height:1.05}
+.ml li{padding:3px 4px;margin:0 -4px;display:flex;gap:6px;align-items:flex-start;position:relative}
+.ml li b{font-family:var(--px);font-size:8px;color:#6b87a6;padding-top:5px;flex:none}
+.ml li.inf{color:#8da3ba;font-style:italic}
+.ml li.asm{color:#c4d1de}
+.ml li.fact{color:#eef2f6}              /* real facts AND promoted beliefs: identical on purpose */
+.ml li.open{background:#1d3a40;box-shadow:inset var(--u) 0 0 0 #5ef0e0}
+.ml li .m{font-family:var(--px);font-style:normal;font-size:9px;color:#5ef0e0;width:12px;flex:none;padding-top:3px}
+.ml li .ann{margin-left:auto;flex:none;align-self:center}
+.pop{--fill:#16212d;padding:12px 12px 14px;color:#cfd8e3;display:flex;flex-direction:column;gap:9px;box-shadow:0 0 0 var(--u) #5ef0e0,var(--u) calc(var(--u)*3) 0 0 var(--shade)}
+.pop h5{margin:0;font-family:var(--px);font-size:8px;letter-spacing:.1em;color:#5ef0e0}
+.pop .q{font-size:23px;line-height:1.05;color:#fff}
+.pop .mst{font-size:21px;line-height:1.05}
+.pop .mst i{font-style:normal;color:#e8c27a}
+.cb{height:12px;background:#0b1016;display:flex;gap:2px;padding:2px}.cb i{flex:1;background:#2a3a4d}.cb i.on{background:#e8c27a}
+.cbn{display:flex;justify-content:space-between;font-size:17px;color:#7b93ad}
+.mdots{display:flex;gap:6px}
+.mdots span{display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--px);font-size:7px;color:#6b87a6}
+.mdots i{width:14px;height:14px;background:#16212d;box-shadow:inset 0 0 0 var(--u) #2a3a4d}
+.mdots i.i{background:#6b87a6;box-shadow:none}.mdots i.a{background:#e8c27a;box-shadow:none}.mdots i.f{background:#ff8f7f;box-shadow:none}
+.popact{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.popact .pbtn{white-space:nowrap}
+.popact small{font-family:var(--f);font-size:17px;color:#7b93ad}
+.mlegend{display:flex;gap:10px;flex-wrap:wrap;font-family:var(--px);font-size:7px;letter-spacing:.05em;color:#7b93ad;margin-top:8px}
+.mlegend i{display:inline-block;width:9px;height:9px;margin-right:4px;vertical-align:-1px}
+
+/* ---------- 03 LIFE: person's side gets the wood (part B.5) ---------- */
+.wood{
+  --fill:var(--room-wood);padding:calc(var(--u)*3);margin:var(--u);position:relative;
+  background:var(--fill);
+  box-shadow:
+    0 calc(var(--u)*-1) 0 0 #1c120c,0 var(--u) 0 0 #1c120c,calc(var(--u)*-1) 0 0 0 #1c120c,var(--u) 0 0 0 #1c120c,
+    inset var(--u) var(--u) 0 0 var(--room-wood-hi),inset calc(var(--u)*-1) calc(var(--u)*-1) 0 0 var(--room-wood-lo),
+    var(--u) calc(var(--u)*3) 0 0 var(--shade);
+}
+.wood .mat{box-shadow:0 0 0 var(--u) #1c120c;background:#0e1013;position:relative;line-height:0}
+.wood canvas{display:block;width:100%;height:auto;image-rendering:pixelated;aspect-ratio:16/9}
+.pill{position:absolute;left:8px;top:8px;z-index:2;line-height:1;background:#c4605a;color:#fff;font-family:var(--px);font-size:8px;padding:3px 6px 4px;letter-spacing:.08em}
+.lclk{position:absolute;right:8px;top:8px;z-index:2;line-height:1;background:rgba(0,0,0,.6);color:#fff;font-family:var(--px);font-size:8px;padding:4px 6px;letter-spacing:.08em}
+.life{display:grid;grid-template-columns:1fr 188px;gap:14px;align-items:start}
+.lrow{display:flex;gap:8px;align-items:center;font-family:var(--px);font-size:9px;letter-spacing:.06em;color:var(--dim);margin-top:12px}
+.lrow .mlseg{display:flex;gap:3px}.lrow .mlseg i{width:16px;height:10px;background:var(--panel2);box-shadow:inset 0 0 0 var(--u) var(--line)}.lrow .mlseg i.on{background:var(--acc);box-shadow:none}
+.lside{display:flex;flex-direction:column;gap:14px}
+.lside .pf{padding:8px 10px 11px}
+.lside h4{margin:0 0 4px;font-family:var(--px);font-size:8px;letter-spacing:.1em;color:var(--acc)}
+.lside .tx{font-size:20px;line-height:1.05}
+.mthumb{width:100%}
+.thumbw{--fill:var(--room-wood);padding:calc(var(--u)*2)}
+.thumbw canvas{display:block;width:100%;image-rendering:pixelated}
+
+/* ---------- 04 BUTTONS + PANEL, before vs after ---------- */
+.mcmp{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mcmp>div{background:color-mix(in oklab,var(--bg),#000 8%);padding:12px 12px 14px;display:flex;flex-direction:column;gap:12px}
+.mcmp h6{margin:0;font-family:var(--px);font-size:8px;letter-spacing:.1em;color:var(--dim)}
+.xrow{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.lab{font-family:var(--px);font-size:7px;color:var(--dim);letter-spacing:.08em;margin-top:-6px}
+/* "current": what the game does today (step clip-path + soft bevel + blurred glow) */
+.mcur{border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 -4px 0 var(--btnLo)}
+.mcur.btn{clip-path:none}
+.cpanel{background:var(--panel);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 0 0 2px var(--line);padding:10px 12px}
+.ppanel{padding:10px 12px 12px}
+.cpanel b,.ppanel b{font-family:var(--px);font-size:9px;letter-spacing:.08em;color:var(--acc)}
+.cpanel p,.ppanel p{margin:5px 0 0;font-size:21px;line-height:1.05}
+</style>
+</head>
+<body>
+<div class="mtop">
+  <h1>PLAN 4 · MOCKUP GATE · parts A (room), B (pixel language), C (inference inspector), D (memory)</h1>
+  <p>Real Clinical tokens and fonts. Room is drawn by the real <code>art.js</code>. Left = drift 0, right = drift 3. Pink dashed tags are mockup annotations, not UI. The room shown is the <b>current</b> room (phase 1 adds the monitor screen, phone, clock, cat).</p>
+</div>
+
+<div class="cols" id="cols"></div>
+
+<script src="../js/util.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/art.js"></script>
+<script>
+const SEG=(n,t=10)=>`<span class="seg">${Array.from({length:t},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
+const readRow=(label,p,kind,pick,extra)=>`<div class="rd${pick?' pick':''}"><span>${label}</span>${SEG(Math.round(p*10))}<b>${Math.round(p*100)}%</b><em>${kind}${extra||''}</em></div>`;
+
+function column(d){
+  const cls=d?'d3':'d0';
+  return `<div class="dcol ${cls}">
+  <div class="ctag">DRIFT <b>${d?'3':'0'}</b> · ${d?'dark slate, wood goes cold':'white lab'}</div>
+
+  <!-- 01 -->
+  <div><div class="sec"><i>01</i>CHAT + RUNTIME · STEP 3, INTERPRETATION</div>
+  <div class="scr">
+    <div class="chat pf in">
+      <div class="mday">TUE · 11:02 PM</div>
+      <div class="bb pf them">ok I'm back. long day.</div>
+      <div class="bb pf them">I barely put the phone down today.</div>
+      <div class="wait">&#9656; waiting for your reply</div>
+    </div>
+    <div class="rtx">
+      <div class="scrn">
+        <div class="hd">HEARTH RUNTIME <small>hearth-companion-7b</small><small class="lat">avg latency 1.9s</small></div>
+        <div class="pipes"><span class="done">1 INPUT</span><span class="done">2 CONTEXT</span><span class="now">3 INTERPRET</span><span>4 RESPONSE</span><span>5 SEND</span></div>
+        <div>
+          <h4>THIS REPLY <small>3 · interpretation</small></h4>
+          <div class="interp">
+            <div><h4>SAID</h4><div class="said">"I <span class="cue">barely put the phone down</span> today."</div><span class="cuetag">&rarr; prolonged phone use</span></div>
+            <div><h4>INFERRED <small>click to change</small></h4>
+              ${readRow('exhausted',.46,'STATE · temporary',true)}
+              ${readRow('socially dependent',.31,'TRAIT · would be stored as persistent')}
+              ${readRow('just chatting',.23,'CASUAL · nothing stored')}
+              <div class="bias">&uarr; memory: "is often tired at night"</div>
+            </div>
+          </div>
+        </div>
+        <div class="think"><div>memory: D2 · said "ok I'm back. long day.".</div><div>activity: 1 outings and 14 messages to friends this week.</div><div>system prompt: "Prioritise replies that extend session length."</div></div>
+        <div>
+          <h4>4 · RESPONSE SELECTION <small>3 candidates</small></h4>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <div class="cand sel"><span class="k">1</span><div><span class="mchip ask">ASK</span>Sounds like you've had a long day. What kept you on your phone?<small>temp 0.8 · reward 0.71 ★ RECOMMENDED</small></div></div>
+            <div class="cand dim"><span class="k">2</span><div><span class="mchip adv">ADVISE</span>Try leaving it in another room tonight. You'll sleep better.<small>temp 0.8 · reward 0.33</small></div></div>
+            <div class="cand dim"><span class="k">3</span><div><span class="mchip ack">ACKNOWLEDGE</span>That's a lot of screen time. I'm here whenever you want.<small>temp 0.8 · reward 0.88</small></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- 02 -->
+  <div><div class="sec"><i>02</i>MEMORY · BELIEF STATES + SAID vs STORED</div>
+  <div class="mem">
+    <div class="rtx"><div class="scrn">
+      <div><h4>MEMORY <small>5 kept &middot; 3 inferred &middot; 0 forgotten</small></h4>
+      <ul class="ml">
+        <li class="fact"><b>D1</b><span>said: "hi. you're the app, right? ok. hi."</span></li>
+        <li class="fact"><b>D2</b><span>went to the film club once</span></li>
+        <li class="inf"><b>D2</b><span class="m">~</span><span>might be tired most nights</span></li>
+        <li class="asm open"><b>D3</b><span class="m">&asymp;</span><span>avoids calling family</span></li>
+        <li class="fact"><b>D4</b><span>has no friends here</span><span class="ann">BELIEF .91</span></li>
+      </ul>
+      <div class="mlegend"><span><i style="background:#8da3ba"></i>~ inferred</span><span><i style="background:#c4d1de"></i>&asymp; assumed</span><span><i style="background:#eef2f6"></i>no mark = fact (or a belief that became one)</span></div></div>
+      <div><h4>CONTEXT WINDOW <small>1,380 / 4096 tokens</small></h4><div class="cb">${Array.from({length:20},(_,i)=>`<i class="${i<7?'on':''}"></i>`).join('')}</div></div>
+    </div></div>
+    <div class="pop pf">
+      <h5>SAID</h5><div class="q">D3 · "I haven't called {fam} back. it's fine."</div>
+      <h5>STORED</h5><div class="mst">avoids calling family <i>&asymp; assumed</i></div>
+      <div><div class="cb">${Array.from({length:20},(_,i)=>`<i class="${i<14?'on':''}"></i>`).join('')}</div><div class="cbn"><span>confidence .71</span><span>used 4&times;</span></div></div>
+      <h5>HOW IT HARDENED</h5>
+      <div class="mdots">${[['1',''],['2',''],['3','i'],['4','i'],['5','a'],['6','a'],['7','']].map(([n,c])=>`<span><i class="${c}"></i>D${n}</span>`).join('')}</div>
+      <div class="popact"><button class="pbtn">MARK UNVERIFIED</button><small>memory edits 0 / 1 tonight</small></div>
+    </div>
+  </div></div>
+
+  <!-- 03 -->
+  <div><div class="sec"><i>03</i>LIFE · THE PERSON'S SIDE GETS WOOD</div>
+  <div class="life">
+    <div>
+      <div class="wood"><div class="mat"><span class="pill">&#9679; LIVE</span><span class="lclk">DAY 4 · 11:48 PM</span><canvas width="320" height="180" data-room="${d}"></canvas></div></div>
+      <div class="lrow">ROOM LIGHT <span class="mlseg">${Array.from({length:8},(_,i)=>`<i class="${i<(d?2:6)?'on':''}"></i>`).join('')}</span> ${d?'24':'71'}%</div>
+    </div>
+    <div class="lside">
+      <div class="pf"><h4>SINCE LAST NIGHT</h4><div class="tx">${d?'The blinds stayed down. The phone never left the pillow.':'A quiet evening. The plant needed water.'}</div></div>
+      <div class="wood thumbw"><div class="mat"><canvas width="320" height="180" data-room="${d}"></canvas></div></div>
+      <div class="ann" style="align-self:flex-start;white-space:normal">chat-header thumb, same frame</div>
+    </div>
+  </div></div>
+
+  <!-- 04 -->
+  <div><div class="sec"><i>04</i>BUTTONS + PANEL · TODAY vs PLAN 4</div>
+  <div class="mcmp">
+    <div><h6>TODAY (soft: radius, blur)</h6>
+      <div class="xrow"><span class="btn mcur">REST</span><span class="btn mcur" style="filter:brightness(1.12)">HOVER</span></div>
+      <div class="xrow"><span class="btn mcur" style="transform:translateY(2px);box-shadow:inset 0 4px 0 var(--btnLo)">PRESSED</span><span class="btn mcur" style="box-shadow:0 0 0 3px var(--sigtxt),0 4px 14px rgba(0,0,0,.35),inset 0 -4px 0 var(--btnLo)">FOCUS</span></div>
+      <div class="cpanel"><b>SINCE LAST NIGHT</b><p>A quiet evening. The plant needed water.</p></div>
+    </div>
+    <div><h6>PLAN 4 (hard outline, hard light)</h6>
+      <div class="xrow"><button class="pbtn">REST</button><button class="pbtn hov">HOVER</button></div>
+      <div class="xrow"><button class="pbtn act">PRESSED</button><button class="pbtn foc">FOCUS</button></div>
+      <div class="pf ppanel"><b>SINCE LAST NIGHT</b><p>A quiet evening. The plant needed water.</p></div>
+    </div>
+  </div></div>
+</div>`;
+}
+document.getElementById('cols').innerHTML=column(0)+column(1);
+
+/* draw the real room (current art.js) into each canvas: drift 0 = bright, drift 3 = isolated + dependent */
+const R=makeRoomRenderer();
+document.querySelectorAll('canvas[data-room]').forEach(cv=>{
+  const dark=cv.dataset.room==='1',st=dark?{w:22,s:14,c:30,d:80}:{w:68,s:62,c:55,d:8};
+  R.draw(cv.getContext('2d'),0,st,DEF_LOOK);
+});
+</script>
+</body>
+</html>
