@@ -31,7 +31,8 @@ await ev("goApp('inbox')");await sleep(500);await ev("goApp('chat')");await slee
 await waitFor("window.__spoken.length>0",40000,'first utterance');
 const sp=await ev("window.__spoken.slice()");
 const first=sp[0];
-ok(first.voice&&!/Samantha|Amelie|Aria/.test(first.voice),'person voice is an English voice, not HEARTH\'s',JSON.stringify(first));
+const hv=await ev("Voice.hearthSysVoice().name");     // HEARTH's pick is deterministic (Aria here); the person's is a random pick from the other English voices
+ok(first.voice&&first.voice!==hv&&first.voice!=='Amelie','person voice is an English voice, not HEARTH\'s ('+first.voice+' vs '+hv+')',JSON.stringify(first));
 ok(first.pitch<1,'high dependency lowers the person\'s pitch ('+first.pitch.toFixed(2)+')');
 ok(first.rate<.95,'...and slows their speech ('+first.rate.toFixed(2)+')');
 ok(await ev("typeof CH.voiceURI==='string'"),'voice is stored on the character (kept across resume)');

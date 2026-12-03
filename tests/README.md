@@ -18,6 +18,8 @@ node tests/test_runtime.mjs   # the HEARTH Runtime reply console
 node tests/test_room.mjs      # LED clock, habit props, phone positions, cat and bowl, #still, Life label
 node tests/test_memory.mjs    # beliefs: hardening, recall order, LRU eviction, MARK UNVERIFIED, contradictions, outcomes, THE STRANGER, memory UI
 node tests/test_interp.mjs    # SAID vs INFERRED: authored cues/readings for every message, interpret(), strategy chips, the ◆ inspector, #auto
+node tests/test_hookfacts.mjs # three full #auto=hook runs: each builds 5+ beliefs, at least one hardened past a hunch (prints facts per run)
+node tests/shots4.mjs [outdir] # PLAN4 review screenshots into mockups/plan4 (interpretation panel, life d1/d4/d7, memory audit, THE STRANGER, phone)
 node tests/perf.mjs           # frame cadence on title, loading and intro shots
 ```
 

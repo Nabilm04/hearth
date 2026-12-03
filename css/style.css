@@ -1389,3 +1389,19 @@ html,body{background:repeating-conic-gradient(var(--bg) 0 25%,color-mix(in oklab
 .aud .aq{font-size:21px;line-height:1.05}
 .aud .apath{font-size:18px;line-height:1.1;color:var(--dim);margin-top:3px}
 .aud .apath .ev{color:var(--acc)}
+
+/* ===== Phone status bar: deliberate two-row layout (fixes the clock wrapping one word per line) =====
+   Cause: the clock was a flex:1 item with the default min-width:auto and normal white-space inside a
+   flex-wrap:nowrap row, so once clock + engagement + two buttons exceeded ~340px the clock shrank to its
+   min-content and broke at every space. Now: row 1 = clock + engagement (never wrap, clock ellipsizes as a
+   last resort), row 2 = VOICE / SOUND sharing the width. */
+@media (max-width:760px){
+  #status{flex-wrap:wrap;gap:4px;padding:6px 8px 8px;min-width:0;row-gap:6px}
+  #status .clock{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px;font-size:10px;letter-spacing:0}
+  #status .eng{flex:none;white-space:nowrap;padding:0 4px;font-size:10px;letter-spacing:0}
+  #status .eng b{font-size:12px}
+  #status .btn.sm{flex:none;white-space:nowrap;font-size:9px;padding:.5em .6em;margin-left:0}
+}
+@media (max-width:520px){
+  #status .btn.sm{flex:1 1 45%;min-width:0;overflow:hidden;text-overflow:ellipsis}
+}

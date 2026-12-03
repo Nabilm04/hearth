@@ -361,3 +361,4 @@ Everything in Phase 4 is implemented. These are the places the code deliberately
    once per reply. Nothing ever decays.
 
 8. **The Runtime panel keeps its original light styling.** Phase 2 gave it a dark monitor bezel with a teal LED (plan B.4); that was dropped at the user's request. Its new Phase 3/4 pieces (pipeline strip, interpretation box, memory marks, popover) use the page colour tokens, so they follow drift like the rest of the chat.
+9. **`#auto=hook` is not guaranteed a belief at full "fact" status** (Phase 5 asked for one). Hook drags wellbeing and connection down so fast that {name}'s contradictions stop being true, so HEARTH's assumptions come true instead of being doubled down on; about 6 runs in 10 still reach a fact by slow hardening. `tests/test_hookfacts.mjs` asserts what is guaranteed: 5+ beliefs, at least one assumed or fact.
