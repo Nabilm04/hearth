@@ -240,7 +240,10 @@ function renderInbox(auto){
 function renderLife(){
   if(!S)return;
   const last=S.log[S.log.length-1],d=Math.max(1,S.day);
-  $('#lifeCap').innerHTML=`<img src="${chibiURL(S)}" alt=""><div><div class="lbl2">SINCE LAST NIGHT</div><div class="since">${esc(last&&last.since?last.since:'Nothing yet. The first night is still ahead.')}</div></div>`;
+  // no `since` on the last entry means either no night has passed yet, or the final night is over (no next morning)
+  const over=!!last&&!last.since&&last.day>=7;
+  const sinceTxt=last&&last.since?last.since:over?'The trial is over. Whatever happens next happens without you.':'Nothing yet. The first night is still ahead.';
+  $('#lifeCap').innerHTML=`<img src="${chibiURL(S)}" alt=""><div><div class="lbl2">SINCE LAST NIGHT</div><div class="since">${esc(sinceTxt)}</div></div>`;
   {const c=clockParts(S,0);$('#lifeClock').textContent=`DAY ${d} · ${c.h}:${c.m} ${c.ap}`}
   const light=Math.round(S.w*.6+S.s*.4),on=Math.round(light/100*8);
   $('#lightMeter').innerHTML=Array.from({length:8},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('');

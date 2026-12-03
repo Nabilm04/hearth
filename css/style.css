@@ -1405,3 +1405,17 @@ html,body{background:repeating-conic-gradient(var(--bg) 0 25%,color-mix(in oklab
 @media (max-width:520px){
   #status .btn.sm{flex:1 1 45%;min-width:0;overflow:hidden;text-overflow:ellipsis}
 }
+
+/* toasts never cover the status bar, chat header or the reply choices. Desktop: bottom-right, over empty space.
+   Phone: one slim line just under the status bar, over the TODAY checklist strip (information only, never something to tap),
+   only the newest one shown; it still opens its app on tap and goes after 10 s */
+#toasts{top:auto;bottom:14px;right:max(14px,env(safe-area-inset-right,0px))}
+@media (max-width:760px){
+  #toasts{top:64px;bottom:auto;left:8px;right:8px;width:auto;gap:0}
+  #toasts .toast:not(:last-child){display:none}
+  #toasts .toast{padding:1px 8px 2px;gap:6px;width:100%}
+  #toasts .toast img{width:16px;height:16px}
+  #toasts .toast div{display:flex;gap:8px;align-items:baseline;min-width:0;white-space:nowrap;overflow:hidden}
+  #toasts .toast b{display:inline;font-size:9px;flex:none}
+  #toasts .toast span{font-size:15px;line-height:1.1;overflow:hidden;text-overflow:ellipsis}
+}
